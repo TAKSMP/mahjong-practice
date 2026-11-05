@@ -225,3 +225,34 @@ describe('型の数', () => {
     expect(['A', 'B', 'C', 'D', 'E', 'F'].map(count)).toEqual([26, 16, 18, 14, 14, 12])
   })
 })
+
+describe('解説に書いた「テンパイ（○○待ち）」が、エンジンの待ちと合っている', () => {
+  const SUIT: Record<string, string> = { 萬: 'm', 筒: 'p', 索: 's' }
+  for (const q of QUESTIONS) {
+    const m = /テンパイ[^（]*（([^）]*?)待ち/.exec(q.why)
+    if (!m) continue
+    it(q.id, async () => {
+      const { waitingKinds } = await import('../../engine/shanten')
+      let hand: number[]
+      let melds = 0
+      if (q.type === 'discard') {
+        hand = parseKinds(q.hand)
+        hand.splice(hand.indexOf(parseKinds(q.answers)[0]), 1)
+        melds = q.melds?.length ?? 0
+      } else if (q.type === 'choice' && q.facts?.some((f) => f.expect === 0)) {
+        const zero = q.facts.filter((x) => x.expect === 0)
+        const f = zero[zero.length - 1]
+        hand = parseKinds(f.hand)
+        melds = f.melds ?? 0
+      } else if (q.type === 'choice' && q.show?.[0]) {
+        hand = parseKinds(q.show[0].tiles)
+      } else return
+      const claimed = m[1]
+        .replace(/の?(両面|シャンポン|カンチャン|ペンチャン|単騎|三面張)/g, '')
+        .replace(/([0-9・]+)(萬|筒|索)/g, (_x, d: string, s: string) => d.replace(/・/g, '') + SUIT[s])
+        .replace(/・/g, '')
+      const waits = waitingKinds(kindsToCounts(hand), melds)
+      expect(label(waits), `${q.id}: ${m[1]}`).toBe(label(new Set(parseKinds(claimed))))
+    })
+  }
+})

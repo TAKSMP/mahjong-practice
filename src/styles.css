@@ -3498,3 +3498,382 @@ button {
   font-size: 12.5px;
   color: #3b4842;
 }
+
+/* ---------- 局面の振り返り（スクショ読み取り） ---------- */
+.btn-review {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: linear-gradient(180deg, #e3f0ff, #b9d6f7);
+  color: #10243d;
+  box-shadow: 0 3px 0 #6f93bd;
+}
+
+.btn-review small {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+.r-tip,
+.r-message,
+.r-error {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.r-tip {
+  background: rgba(255, 255, 255, 0.1);
+  color: #e6f0ea;
+}
+
+.r-message {
+  background: #e3f6ea;
+  color: #14532d;
+}
+
+.r-error {
+  background: #fde7e7;
+  color: #7f1d1d;
+}
+
+.r-sec {
+  margin: 10px 0 16px;
+}
+
+.r-image {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #000;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.r-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.r-strip {
+  position: absolute;
+  border: 2px solid #ffd54a;
+  border-radius: 4px;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35);
+  touch-action: none;
+  cursor: move;
+}
+
+.r-box {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid rgba(255, 213, 74, 0.8);
+  border-right: 1px solid rgba(255, 213, 74, 0.8);
+}
+
+.r-box.unsure {
+  background: rgba(255, 152, 0, 0.28);
+}
+
+.r-box.unknown {
+  background: rgba(229, 72, 77, 0.3);
+}
+
+.r-box.sel {
+  outline: 3px solid #4ee08f;
+  outline-offset: -3px;
+}
+
+.r-handle {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(255, 213, 74, 0.85);
+  border: 2px solid #4a3a00;
+  touch-action: none;
+}
+
+.r-zoom-label {
+  margin-top: 10px;
+}
+
+.r-zoom {
+  position: relative;
+  width: 100%;
+  border-radius: 10px;
+  background-repeat: no-repeat;
+  background-color: #000;
+  overflow: hidden;
+}
+
+.r-zbox {
+  position: absolute;
+  padding: 0;
+  border: 2px solid rgba(255, 213, 74, 0.9);
+  border-radius: 3px;
+  background: transparent;
+}
+
+.r-zbox.unsure {
+  border-color: #ff9800;
+  background: rgba(255, 152, 0, 0.18);
+}
+
+.r-zbox.unknown {
+  border-color: #ff6b6b;
+  background: rgba(229, 72, 77, 0.2);
+}
+
+.r-zbox.sel {
+  border-color: #4ee08f;
+  border-width: 3px;
+}
+
+.r-nudge {
+  padding: 5px 10px;
+}
+
+.r-handle-l {
+  left: -12px;
+  top: calc(50% - 11px);
+  cursor: ew-resize;
+}
+
+.r-handle-r {
+  right: -12px;
+  top: calc(50% - 11px);
+  cursor: ew-resize;
+}
+
+.r-handle-t {
+  top: -12px;
+  left: 6%;
+  cursor: ns-resize;
+}
+
+.r-handle-b {
+  bottom: -12px;
+  left: 6%;
+  cursor: ns-resize;
+}
+
+.r-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 4px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.r-controls b {
+  min-width: 22px;
+  text-align: center;
+  font-size: 16px;
+}
+
+.r-help {
+  margin: 6px 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.r-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 8px;
+  border-radius: 12px;
+  background: #1b5c3e;
+}
+
+.r-tile {
+  --rt: min(30px, calc((min(100vw, 560px) - 24px - 16px - 13 * 3px) / 14));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+}
+
+.r-tile .tile {
+  --tw: var(--rt);
+}
+
+.r-tile .q-name {
+  color: #d9eadf;
+  font-size: max(6.5px, calc(var(--rt) * 0.34));
+}
+
+.r-tile.unsure {
+  outline: 2px solid #ff9800;
+  outline-offset: 1px;
+}
+
+.r-tile.unknown,
+.r-tile.add {
+  width: var(--rt);
+  height: calc(var(--rt) * 1.36);
+  justify-content: center;
+  outline: 2px dashed #ff8a80;
+  outline-offset: -1px;
+}
+
+.r-tile.add {
+  outline-color: #cfe3d6;
+}
+
+.r-q {
+  color: #fff;
+  font-weight: 900;
+  font-size: 13px;
+}
+
+.r-store {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.r-store .link-btn {
+  color: #9cc7ff;
+  font-size: 12px;
+}
+
+.r-card {
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--paper-ink);
+}
+
+.r-card .r-help {
+  color: #6b766f;
+}
+
+.r-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 0;
+  border-bottom: 1px solid #ece6d5;
+}
+
+.r-label {
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.r-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.r-mini {
+  display: inline-flex;
+  gap: 1px;
+  padding: 3px;
+  border: 1px solid #d9d2bd;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.r-pattern {
+  display: block;
+  text-align: left;
+}
+
+/* 牌を選ぶパレット */
+.r-palette {
+  width: 100%;
+  max-width: 560px;
+  max-height: 88dvh;
+  overflow-y: auto;
+  padding: 12px 10px max(14px, env(safe-area-inset-bottom));
+  border-radius: 18px 18px 0 0;
+  background: var(--paper);
+  color: var(--paper-ink);
+}
+
+.r-palette-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.r-palette-title {
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.r-crop {
+  flex: none;
+  height: 64px;
+  border-radius: 4px;
+  background-repeat: no-repeat;
+  background-color: #000;
+  box-shadow: 0 0 0 2px #4ee08f;
+}
+
+.r-palette-row {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 3px;
+  margin-bottom: 6px;
+}
+
+.r-palette-row.red {
+  grid-template-columns: auto repeat(3, 1fr) 5fr;
+  align-items: center;
+}
+
+.r-palette-label {
+  padding-right: 6px;
+  font-size: 12px;
+  font-weight: 900;
+  color: #b3261e;
+}
+
+.r-palette-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 0;
+  border: 1px solid #e0d9c5;
+  border-radius: 8px;
+  background: #1b5c3e;
+}
+
+.r-palette-tile .tile {
+  --tw: min(30px, calc((min(100vw, 560px) - 20px - 8 * 3px) / 9 - 8px));
+}
+
+.r-palette-tile .tile-name {
+  font-size: 9px;
+  color: #fff;
+}
+
+.r-palette-foot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}

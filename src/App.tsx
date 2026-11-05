@@ -8,6 +8,7 @@ import { EMPTY_QUIZ, loadQuizProgress, saveQuizProgress, summarize, type QuizPro
 import { QUESTIONS } from './quiz'
 import { HelpScreen } from './screens/HelpScreen'
 import { QuizScreen } from './screens/QuizScreen'
+import { ReviewScreen } from './screens/ReviewScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { TitleScreen } from './screens/TitleScreen'
 import {
@@ -24,7 +25,7 @@ import {
   type PlayStats,
 } from './settings'
 
-type Screen = 'title' | 'game' | 'settings' | 'help' | 'quiz'
+type Screen = 'title' | 'game' | 'settings' | 'help' | 'quiz' | 'review'
 
 function isValidSave(g: GameState | null): g is GameState {
   return !!g && g.version === 1 && Array.isArray(g.players) && g.players.length === 4 && g.phase?.type !== 'gameEnd'
@@ -139,6 +140,13 @@ export function App() {
       </div>
     )
   }
+  if (screen === 'review') {
+    return (
+      <div className="app">
+        <ReviewScreen showNames={settings.showNames} onBack={() => setScreen('title')} />
+      </div>
+    )
+  }
   if (screen === 'settings') {
     return (
       <div className="app">
@@ -158,6 +166,7 @@ export function App() {
         onSettings={() => setScreen('settings')}
         onHelp={() => openHelp('title')}
         onQuiz={() => setScreen('quiz')}
+        onReview={() => setScreen('review')}
         quizMastered={summarize(quiz, QUESTIONS.map((q) => q.id)).mastered}
         quizTotal={QUESTIONS.length}
         onResetStats={() => setStats(structuredClone(EMPTY_STATS))}
