@@ -73,6 +73,15 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
   const [roundFeedback, setRoundFeedback] = useState<Feedback[]>([])
   const [undo, setUndo] = useState<Snap[]>([])
   const [menu, setMenu] = useState(false)
+  // Preserve the current game when the device is rotated; pause CPU progression in portrait.
+  const [wideLandscape, setWideLandscape] = useState(() => window.matchMedia('(orientation: landscape)').matches)
+  useEffect(() => {
+    const media = window.matchMedia('(orientation: landscape)')
+    const sync = () => setWideLandscape(media.matches)
+    sync()
+    media.addEventListener('change', sync)
+    return () => media.removeEventListener('change', sync)
+  }, [])
   const [chiPick, setChiPick] = useState<Tile[][] | null>(null)
   const [kanPick, setKanPick] = useState(false)
   const [bubble, setBubble] = useState<GameEvent | null>(null)
@@ -122,7 +131,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
   useEffect(() => {
     const st = gameRef.current
     const p = st.phase
-    if (menu) return
+    if (menu || !wideLandscape) return
     if (p.type === 'roundEnd') {
       if (reportedRound.current !== st.roundNo) {
         reportedRound.current = st.roundNo
@@ -178,7 +187,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
     }, delay * f)
     return () => clearTimeout(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ver, menu, settings.speed, settings.cpuLevel, settings.autoPassCalls])
+  }, [ver, menu, wideLandscape, settings.speed, settings.cpuLevel, settings.autoPassCalls])
 
   // 自分の手番が来たら選択をリセット
   useEffect(() => {
@@ -571,13 +580,19 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
           lastDiscard={lastDiscard}
           onAim={hintMode !== 'off' && !isEnd ? () => setAimView(true) : undefined}
           onHands={!isEnd ? () => onSettingsChange({ ...settings, openHands: !settings.openHands }) : undefined}
-          handsOn={settings.openHands}
+          handsOn={showHands}
         />
       )}
-      {showHands ? <HandsPanel s={s} seats={[1, 2, 3]} variant="live" /> : null}
-
       <div className="bottom">
-        {panel && showHintPanel ? <div className="panel-wrap">{panel}</div> : <div className="panel-wrap" />}
+        <aside className="wide-coach" aria-label="打ち筋サポート">
+          <div className="wide-coach-title">打ち筋サポート</div>
+          {showHands ? <HandsPanel s={s} seats={[1, 2, 3]} variant="live" /> : null}
+          {panel && showHintPanel ? <div className="panel-wrap">{panel}</div> : (
+            <div className="panel-wrap"><div className="wide-coach-empty">
+              {hintMode === 'off' ? 'サポートなしで対局中' : !showHintPanel ? 'ヒントは非表示です' : myAction ? '手牌から切る牌を選んでください。' : '相手の打牌を待っています。'}
+            </div></div>
+          )}
+        </aside>
         {hintMode !== 'off' ? (
           <div className="policy-bar" role="group" aria-label="自分の方針">
             <span className="policy-label">方針</span>

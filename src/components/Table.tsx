@@ -72,6 +72,18 @@ export function Table({
           👀 手牌{handsOn ? 'オープン中' : ''}
         </button>
       ) : null}
+      {[1, 2, 3].map((seat) => {
+        const player = s.players[seat]
+        const active = (ph.type === 'action' || ph.type === 'draw') && s.turn === seat
+        return (
+          <div key={seat} className={`wide-rack wide-rack-${seat} ${active ? 'active' : ''}`}>
+            <div className="wide-rack-label">{player.name}</div>
+            <div className="wide-rack-tiles" aria-label={`${player.name}の手牌 ${player.hand.length}枚`}>
+              {player.hand.map((t) => <TileView key={t} kind={kindOf(t)} red={handsOn && redSet.has(t)} back={!handsOn} />)}
+            </div>
+          </div>
+        )
+      })}
       <div className="center-box">
         {[2, 3, 0, 1].map((seat) => {
           const p = s.players[seat]
