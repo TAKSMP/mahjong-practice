@@ -78,8 +78,17 @@ export function Table({
         return (
           <div key={seat} className={`wide-rack wide-rack-${seat} ${active ? 'active' : ''}`}>
             <div className="wide-rack-label">{player.name}</div>
-            <div className="wide-rack-tiles" aria-label={`${player.name}の手牌 ${player.hand.length}枚`}>
-              {player.hand.map((t) => <TileView key={t} kind={kindOf(t)} red={handsOn && redSet.has(t)} back={!handsOn} />)}
+            <div className="wide-rack-row">
+              <div className="wide-rack-tiles" aria-label={`${player.name}の手牌 ${player.hand.length}枚`}>
+                {player.hand.map((t) => <TileView key={t} kind={kindOf(t)} red={handsOn && redSet.has(t)} back={!handsOn} />)}
+              </div>
+              {player.melds.length > 0 ? (
+                <div className="wide-rack-melds">
+                  {player.melds.map((m, i) => (
+                    <MeldView key={i} meld={m} seat={seat} small />
+                  ))}
+                </div>
+              ) : null}
             </div>
           </div>
         )
@@ -113,8 +122,11 @@ export function Table({
       {s.players.map((p, seat) => {
         const r = relPos(seat)
         const rows: (typeof p.discards)[] = []
+        // 横長の卓: 自分・対面の河は1段12枚（3段）、上家・下家は1段6枚（4段）
+        const perRow = r % 2 === 0 ? 12 : 6
+        const lastRow = r % 2 === 0 ? 2 : 3
         p.discards.forEach((d, i) => {
-          const row = Math.min(Math.floor(i / 6), 3)
+          const row = Math.min(Math.floor(i / perRow), lastRow)
           ;(rows[row] ??= []).push(d)
         })
         return (
@@ -139,13 +151,6 @@ export function Table({
                 </div>
               ))}
             </div>
-            {seat !== 0 && p.melds.length > 0 ? (
-              <div className="opp-melds">
-                {p.melds.map((m, i) => (
-                  <MeldView key={i} meld={m} seat={seat} small />
-                ))}
-              </div>
-            ) : null}
           </div>
         )
       })}

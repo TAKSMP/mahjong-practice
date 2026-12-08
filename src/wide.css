@@ -164,3 +164,44 @@ button:focus-visible { outline:2px solid #ffe39b; outline-offset:2px; }
   .game .hand-tile .tile { --tw:var(--ht); }
   .title-tiles .tile { --tw:inherit; }
 }
+
+/* ---- 横長の卓: 河・相手の手牌を大きく見せる配置 ----
+   上下の河は1段12枚、左右は6枚。中央の点数枠は横長にして、
+   卓の高さから牌の大きさ（--rt 河 / --rk 相手の手牌）と中心位置（--cy）を決める。 */
+@media (orientation:landscape) {
+  .game > .table {
+    --rk: clamp(9px, 5.4cqh, 18px);
+    --bh: clamp(58px, 27cqh, 76px);
+    --bw: min(calc(var(--bh) * 4), 44cqw);
+    --rtH: calc((100cqh - 19px - var(--rk) * 1.36 - var(--bh)) / 8.16);
+    --rtW: min(calc((50cqw - var(--rk) * 1.36 - 12px - var(--bw) / 2) / 5.44), calc((50cqw - var(--rk) * 1.36 - 12px) / 11.4));
+    --rt: clamp(8px, min(var(--rtH), var(--rtW)), 24px);
+    --cy: calc(10px + var(--rk) * 1.36 + var(--bh) / 2 + var(--rt) * 4.08);
+  }
+  .game .zone { top: var(--cy); }
+  .game .center-box { top: var(--cy); width: var(--bw); height: var(--bh); border-radius: 6px; }
+  .game .center-mid { inset: 0 24%; display: grid; grid-template-columns: auto auto; justify-content: center; align-content: center; column-gap: 6px; row-gap: 0; }
+  .game .center-round { grid-column: 1 / -1; text-align: center; line-height: 1.15; font-size: max(10px, calc(var(--bh) * .22)); }
+  .game .center-sub, .game .center-remaining { line-height: 1.2; font-size: max(7.5px, calc(var(--bh) * .135)); }
+  .game .seat-info { font-size: max(8.5px, calc(var(--bh) * .19)); }
+  .game .seat-pos0 { top: auto; bottom: 2px; left: 50%; transform: translateX(-50%); }
+  .game .seat-pos2 { top: 2px; left: 50%; transform: translateX(-50%); }
+  .game .seat-pos1 { top: 50%; right: 4px; left: auto; transform: translateY(-50%); flex-direction: row; padding: 1px 3px; }
+  .game .seat-pos3 { top: 50%; left: 4px; right: auto; transform: translateY(-50%); flex-direction: row; padding: 1px 3px; }
+  .game .seat-pos1 .seat-score, .game .seat-pos3 .seat-score { writing-mode: horizontal-tb; text-orientation: mixed; letter-spacing: 0; font-size: inherit; }
+  /* 河: 上下は12枚幅、左右は上下の河と重ならない位置から */
+  .game .river { top: calc(var(--bh) / 2 + 3px); left: calc(var(--rt) * -6); }
+  .game .zone-r1 .river, .game .zone-r3 .river { top: max(calc(var(--bw) / 2 + 3px), calc(var(--rt) * 6 + 4px)); left: calc(var(--rt) * -3); }
+  /* 相手の手牌（伏せ牌）と副露 */
+  .wide-rack-2 { top: 4px; }
+  .wide-rack-1, .wide-rack-3 { top: var(--cy); }
+  .wide-rack-2 .wide-rack-label { position: absolute; right: 100%; top: 50%; transform: translateY(-50%); margin-right: 8px; }
+  .wide-rack-row { display: flex; align-items: flex-end; gap: calc(var(--rk) * .6); }
+  .wide-rack-tiles { --tw: var(--rk); }
+  .wide-rack-melds { display: flex; align-items: flex-end; gap: calc(var(--rk) * .4); --tw: var(--rk); }
+  .wide-rack-melds .tile { --tw: inherit; }
+  .game .opp-melds { display: none; }
+  .game .hands-fab { left: calc(var(--rk) * 1.36 + 34px); }
+  .game .aim-fab { right: calc(var(--rk) * 1.36 + 34px); }
+  .wide-coach .hands-tiles .tile { --tw: clamp(9px, 1.6vw, 19px); }
+}
