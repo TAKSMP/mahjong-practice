@@ -45,18 +45,22 @@ export function useGameSounds(gameRef: MutableRefObject<GameState>, ver: number,
     prev.current = now
     // 最初の表示：新しく始めた対局なら牌をかき混ぜる音。続きから再開したときは、何も鳴らさない
     if (!p) {
-      if (s.roundNo === 1 && s.discardSeq === 0 && s.phase.type === 'draw') playSound('shuffle')
+      if (s.roundNo === 1 && s.discardSeq === 0 && s.phase.type === 'draw') {
+        playSound('gameStart')
+        playSound('deal', { delay: 0.3 })
+      }
       return
     }
 
     // 新しい局（または新しい対局）
     if (now.roundNo !== p.roundNo) {
-      playSound('shuffle')
+      playSound('deal', { delay: 0.2 })
       return
     }
 
-    // 牌を切った（待った で戻ったときは、番号が減るので鳴らさない）
-    if (now.discardSeq > p.discardSeq) {
+    const newEvent = now.eventSeq > p.eventSeq && s.event ? s.event : null
+    // 牌を切った（待った で戻ったときは、番号が減るので鳴らさない）。リーチ宣言の打牌はリーチの音だけ鳴らす
+    if (now.discardSeq > p.discardSeq && newEvent?.kind !== 'riichi') {
       let seat = 0
       let best = -1
       s.players.forEach((pl, i) => {
@@ -70,18 +74,17 @@ export function useGameSounds(gameRef: MutableRefObject<GameState>, ver: number,
     }
 
     // ポン・チー・カン・リーチ・ロン・ツモ
-    if (now.eventSeq > p.eventSeq && s.event) {
-      const ev = s.event
+    // ロン・ツモの音は、和了の演出（文字が出る瞬間）に合わせて RoundFlow で鳴らす
+    if (newEvent) {
+      const ev = newEvent
       const map: Partial<Record<typeof ev.kind, SoundName>> = {
         pon: 'pon',
         chi: 'chi',
         kan: 'kan',
         riichi: 'riichi',
-        ron: 'ron',
-        tsumo: 'tsumo',
       }
       const name = map[ev.kind]
-      if (name) playSound(name, { pan: PAN[ev.seat], delay: ev.kind === 'riichi' ? 0.06 : 0.02 })
+      if (name) playSound(name, { pan: PAN[ev.seat], delay: 0.02, self: ev.seat === 0 })
     }
 
     // 局が終わった／対局が終わった

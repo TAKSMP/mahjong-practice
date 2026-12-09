@@ -6,6 +6,7 @@ import './wide.css'
 import './table3d.css'
 import './webgl.css'
 import './round-flow.css'
+import './round-flow-v54.css'
 import { startBoard3D } from './board3d.js'
 import atlasUrl from './tile-atlas.png'
 
@@ -37,7 +38,8 @@ document.addEventListener(
   'click',
   (e) => {
     const t = e.target
-    if (t instanceof Element && t.closest('button, .chip, .tab, .preset, label.set-row')) playSound('tap')
+    // 鳴き・和了の操作ボタンは、それぞれの効果音が鳴るので決定音は鳴らさない
+    if (t instanceof Element && t.closest('button, .chip, .tab, .preset, label.set-row') && !t.closest('.actions, .picker, .hand-area')) playSound('tap')
   },
   { capture: true },
 )

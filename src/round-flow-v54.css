@@ -1,0 +1,543 @@
+/* V5.4: 参考動画（雀魂）の対局画面に合わせた演出。V5.3 の round-flow.css の後に読み込んで上書きする。
+   文字演出の書体は Reggae One（SIL Open Font License、assets/OFL-ReggaeOne.txt）。使う文字だけに絞って同梱。 */
+@font-face {
+  font-family: 'MJFX';
+  src: url('./assets/reggae-fx.woff2') format('woff2');
+  font-display: block;
+}
+
+@media (orientation: landscape) {
+  /* ---------- 配牌：4枚ずつ上から滑り込む ---------- */
+  .game[data-deal-count='4'] .hand-tile:nth-child(-n + 4),
+  .game[data-deal-count='8'] .hand-tile:nth-child(n + 5):nth-child(-n + 8),
+  .game[data-deal-count='12'] .hand-tile:nth-child(n + 9):nth-child(-n + 12),
+  .game[data-deal-count='13'] .hand-tile:nth-child(13) {
+    animation: fx-deal-in 0.22s ease-out both;
+  }
+  @keyframes fx-deal-in {
+    0% { translate: -18% -45%; }
+    100% { translate: 0 0; }
+  }
+
+  /* ---------- 発声（ポン・チー・カン・リーチ・ロン・ツモ） ----------
+     動画：席から卓の中央へ向かう斜めの黒い帯と一緒に、太い筆文字が少し大きく出て縮み、約0.6秒で消える */
+  .game .bubble {
+    position: absolute;
+    z-index: 30;
+    transform: translate(-50%, -50%);
+    font-family: 'MJFX', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    font-size: clamp(30px, 11dvh, 86px);
+    line-height: 1;
+    padding: 0.12em 0.35em 0.16em;
+    color: #8ff3ff;
+    background: none;
+    clip-path: none;
+    border: 0;
+    box-shadow: none;
+    -webkit-text-stroke: 0;
+    text-shadow:
+      0 0 0 #062035, 2px 0 0 #062035, -2px 0 0 #062035, 0 2px 0 #062035, 0 -2px 0 #062035,
+      2px 2px 0 #062035, -2px 2px 0 #062035, 2px -2px 0 #062035, -2px -2px 0 #062035,
+      3px 4px 0 #031320, 0 0 14px #36d9ff;
+    animation: fx-call 0.85s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+    pointer-events: none;
+    white-space: nowrap;
+    isolation: isolate;
+  }
+  .game .bubble::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: -55%;
+    right: -55%;
+    top: 22%;
+    bottom: 22%;
+    background: linear-gradient(90deg, #0000, #000000d0 18%, #000000e8 60%, #0000);
+    transform: rotate(-32deg) scaleX(1);
+    transform-origin: 80% 50%;
+    animation: fx-call-band 0.85s ease-out both;
+  }
+  .game .bubble-chi { color: #a9ff8f; text-shadow: 2px 0 0 #0c2a10, -2px 0 0 #0c2a10, 0 2px 0 #0c2a10, 0 -2px 0 #0c2a10, 2px 2px 0 #0c2a10, -2px -2px 0 #0c2a10, 2px -2px 0 #0c2a10, -2px 2px 0 #0c2a10, 3px 4px 0 #061607, 0 0 14px #59ff6a; }
+  .game .bubble-kan { color: #e1b8ff; text-shadow: 2px 0 0 #2a0f3d, -2px 0 0 #2a0f3d, 0 2px 0 #2a0f3d, 0 -2px 0 #2a0f3d, 2px 2px 0 #2a0f3d, -2px -2px 0 #2a0f3d, 2px -2px 0 #2a0f3d, -2px 2px 0 #2a0f3d, 3px 4px 0 #170722, 0 0 14px #b96bff; }
+  .game .bubble-riichi { color: #ffd66b; font-size: clamp(32px, 12dvh, 92px); text-shadow: 2px 0 0 #4a1306, -2px 0 0 #4a1306, 0 2px 0 #4a1306, 0 -2px 0 #4a1306, 2px 2px 0 #4a1306, -2px -2px 0 #4a1306, 2px -2px 0 #4a1306, -2px 2px 0 #4a1306, 3px 4px 0 #2a0902, 0 0 18px #ff8a2a; }
+  .game .bubble-ron,
+  .game .bubble-tsumo { color: #ffe9a8; text-shadow: 2px 0 0 #6b0d12, -2px 0 0 #6b0d12, 0 2px 0 #6b0d12, 0 -2px 0 #6b0d12, 2px 2px 0 #6b0d12, -2px -2px 0 #6b0d12, 2px -2px 0 #6b0d12, -2px 2px 0 #6b0d12, 0 0 18px #ff3b2f; }
+  .game .bubble-seat0 { left: 50%; top: 64%; }
+  .game .bubble-seat1 { left: 70%; top: 45%; }
+  .game .bubble-seat2 { left: 46%; top: 30%; }
+  .game .bubble-seat3 { left: 30%; top: 45%; }
+  .game .bubble-seat0::before { transform: rotate(-12deg); transform-origin: 50% 50%; }
+  .game .bubble-seat1::before { transform: rotate(32deg); transform-origin: 85% 50%; }
+  .game .bubble-seat3::before { transform: rotate(32deg); transform-origin: 15% 50%; }
+  @keyframes fx-call {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(1.45) skewX(-6deg); }
+    14% { opacity: 1; transform: translate(-50%, -50%) scale(0.96) skewX(-6deg); }
+    22%, 74% { opacity: 1; transform: translate(-50%, -50%) scale(1) skewX(-6deg); }
+    100% { opacity: 0; transform: translate(-46%, -50%) scale(1.02) skewX(-6deg); }
+  }
+  @keyframes fx-call-band {
+    0% { opacity: 0; scale: 0.1 1; }
+    16% { opacity: 1; scale: 1 1; }
+    74% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  /* ---------- 待ち牌（牌を選ぶと手牌の上に出る） ---------- */
+  .game .fx-wait-box {
+    right: auto;
+    left: 50%;
+    bottom: calc(2dvh + var(--ht, 9dvh) * 1.48 + 1.2dvh);
+    transform: translateX(-50%);
+    max-width: min(70vw, 560px);
+    padding: 6px 12px 7px;
+    border: 1px solid #c9a062;
+    border-radius: 6px;
+    background: linear-gradient(#1b2a45f2, #0d1729f2);
+    box-shadow: 0 6px 18px #000a, inset 0 0 0 1px #ffffff12;
+    animation: fx-wait-in 0.16s ease-out both;
+  }
+  @keyframes fx-wait-in {
+    0% { opacity: 0; translate: 0 8px; }
+    100% { opacity: 1; translate: 0 0; }
+  }
+  .game .fx-wait-heading { margin-bottom: 4px; font-size: 0.9em; }
+  .game .fx-wait-box > small { display: none; }
+  .game .fx-wait-item small { font-size: clamp(9px, 2.2dvh, 13px); color: #ffe7b8; }
+  .game .fx-wait-item em {
+    font-style: normal;
+    font-size: clamp(8px, 2dvh, 12px);
+    font-weight: 800;
+    color: #fff;
+    background: #e0782a;
+    border-radius: 3px;
+    padding: 0 4px;
+  }
+  .game .fx-no-yaku .tile { filter: saturate(0.6) brightness(0.92); }
+  .game .fx-riichi-guide { bottom: calc(2dvh + var(--ht, 9dvh) * 1.48 + 1.2dvh); }
+  .game:has(.fx-wait-box) .fx-riichi-guide { display: none; }
+
+  /* ---------- 共通 ---------- */
+  .fx-layer { background: #050b17a0; }
+  .fx-footer button { font-family: inherit; }
+  .fx-footer .fx-confirm { min-width: 6em; animation: fx-btn-in 0.25s ease-out both; }
+  .fx-footer .fx-ghost { background: linear-gradient(#31486e, #17263e); color: #f9e8bf; border-color: #a88757; animation: none; }
+  @keyframes fx-btn-in {
+    0% { opacity: 0; translate: 12px 0; }
+    100% { opacity: 1; translate: 0 0; }
+  }
+
+  /* ---------- 和了：ロン・ツモの筆文字と墨の飛沫 ---------- */
+  .fx-win-intro { background: transparent; animation: fx-intro-dim 3s both; }
+  @keyframes fx-intro-dim {
+    0% { background: #0000; }
+    15% { background: #0a142659; }
+    85% { background: #0a142659; }
+    100% { background: #0a142680; }
+  }
+  .fx-reveal-hand { bottom: 3.5%; animation: fx-hand-lay 0.5s ease-out both; }
+  @keyframes fx-hand-lay {
+    0% { opacity: 0; transform: translate(-50%, 30%) perspective(400px) rotateX(55deg); }
+    100% { opacity: 1; transform: translate(-50%, 0) perspective(400px) rotateX(18deg); }
+  }
+  .fx-emblem {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+    isolation: isolate;
+  }
+  .fx-emblem b,
+  .fx-winner-call {
+    display: block;
+    font-family: 'MJFX', 'Hiragino Mincho ProN', serif;
+    font-weight: 400;
+    font-size: clamp(54px, 22dvh, 170px);
+    line-height: 1;
+    background: linear-gradient(180deg, #fffbe8 0%, #ffe27a 45%, #f0a43a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-stroke: clamp(1.5px, 0.6dvh, 4px) #8f0f15;
+    paint-order: stroke fill;
+    filter: drop-shadow(0 3px 0 #4a0508) drop-shadow(0 0 10px #ff4a2a99);
+    transform: skewX(-8deg);
+    animation: fx-emblem 1.2s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  }
+  .fx-emblem-tsumo b { background-image: linear-gradient(180deg, #ffffff 0%, #c7f2ff 45%, #59b8ff 100%); -webkit-text-stroke-color: #0d2f7a; filter: drop-shadow(0 3px 0 #061a45) drop-shadow(0 0 12px #3fa0ff99); }
+  .fx-emblem small {
+    margin-top: 0.3em;
+    font: 800 clamp(10px, 2.8dvh, 19px) system-ui, sans-serif;
+    color: #fff3dc;
+    letter-spacing: 0.15em;
+    text-shadow: 0 1px 3px #000;
+    animation: fx-fade-in 0.3s 0.25s both;
+  }
+  .fx-ink {
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    top: 42%;
+    width: clamp(160px, 62dvh, 460px);
+    height: clamp(70px, 26dvh, 190px);
+    transform: translate(-50%, -50%) rotate(-6deg);
+    background:
+      radial-gradient(ellipse 38% 46% at 32% 52%, #b3121cdd 0 60%, #0000 72%),
+      radial-gradient(ellipse 30% 38% at 64% 44%, #c8202add 0 58%, #0000 72%),
+      radial-gradient(ellipse 50% 22% at 50% 72%, #8d0c14bb 0 50%, #0000 70%),
+      radial-gradient(ellipse 16% 14% at 88% 30%, #c41d27cc 0 55%, #0000 70%),
+      radial-gradient(ellipse 12% 10% at 10% 76%, #c41d27bb 0 55%, #0000 70%),
+      radial-gradient(ellipse 8% 6% at 96% 66%, #b3121cbb 0 55%, #0000 70%);
+    filter: blur(0.6px);
+    animation: fx-ink 1.25s ease-out both;
+  }
+  .fx-emblem-tsumo .fx-ink {
+    background:
+      radial-gradient(ellipse 38% 46% at 32% 52%, #123d9add 0 60%, #0000 72%),
+      radial-gradient(ellipse 30% 38% at 64% 44%, #1f5ccadd 0 58%, #0000 72%),
+      radial-gradient(ellipse 50% 22% at 50% 72%, #0b2c75bb 0 50%, #0000 70%),
+      radial-gradient(ellipse 16% 14% at 88% 30%, #1d55c4cc 0 55%, #0000 70%),
+      radial-gradient(ellipse 12% 10% at 10% 76%, #1d55c4bb 0 55%, #0000 70%);
+  }
+  @keyframes fx-emblem {
+    0% { opacity: 0; transform: skewX(-8deg) scale(1.6); }
+    18% { opacity: 1; transform: skewX(-8deg) scale(0.95); }
+    28% { transform: skewX(-8deg) scale(1); }
+    80% { opacity: 1; }
+    100% { opacity: 0; transform: skewX(-8deg) scale(1.03); }
+  }
+  @keyframes fx-ink {
+    0% { opacity: 0; scale: 0.3 0.5; }
+    16% { opacity: 1; scale: 1.05 1; }
+    80% { opacity: 0.95; }
+    100% { opacity: 0; scale: 1.1 1.02; }
+  }
+  @keyframes fx-fade-in {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+  /* 放銃牌（ツモは和了牌）に落ちる光 */
+  .fx-beam {
+    position: absolute;
+    width: clamp(60px, 22dvh, 160px);
+    height: clamp(60px, 22dvh, 160px);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    background: radial-gradient(circle, #ffffff 0 8%, #bdf2ff 16%, #59c8ffaa 34%, #2a8cff33 55%, #0000 70%);
+    mix-blend-mode: screen;
+    animation: fx-beam-glow 1.35s ease-out both;
+  }
+  .fx-beam::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 50%;
+    width: clamp(6px, 2dvh, 14px);
+    height: 80dvh;
+    transform: translateX(-50%);
+    background: linear-gradient(#0000, #9fe6ff 55%, #ffffff);
+    filter: blur(1.5px) drop-shadow(0 0 8px #6fd6ff);
+    animation: fx-beam-strike 0.55s ease-out both;
+  }
+  @keyframes fx-beam-glow {
+    0% { opacity: 0; scale: 0.3; }
+    20% { opacity: 1; scale: 1.15; }
+    60% { opacity: 0.85; scale: 1; }
+    100% { opacity: 0; scale: 1.3; }
+  }
+  @keyframes fx-beam-strike {
+    0% { opacity: 0; scale: 1 0; transform-origin: bottom; }
+    25% { opacity: 1; scale: 1 1; }
+    100% { opacity: 0; scale: 0.3 1; }
+  }
+
+  /* ---------- 流局 ---------- */
+  .fx-draw-intro { background: #050b1780; animation: fx-fade-in 0.3s both; cursor: pointer; }
+  .fx-draw-title {
+    font-family: 'MJFX', 'Hiragino Mincho ProN', serif;
+    font-size: clamp(44px, 17dvh, 130px);
+    color: #e9f4ff;
+    -webkit-text-stroke: clamp(1px, 0.5dvh, 3px) #13294d;
+    paint-order: stroke fill;
+    text-shadow: 0 4px 0 #050d1c, 0 0 18px #6fb4ff88;
+    transform: skewX(-6deg);
+    animation: fx-draw-title 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  }
+  @keyframes fx-draw-title {
+    0% { opacity: 0; transform: skewX(-6deg) scale(1.5); letter-spacing: 0.4em; }
+    100% { opacity: 1; transform: skewX(-6deg) scale(1); letter-spacing: 0.05em; }
+  }
+  .fx-tenpai, .fx-noten {
+    position: absolute;
+    transform: translate(-50%, -50%) skewX(-8deg);
+    font: 900 clamp(13px, 4.2dvh, 30px) 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+    padding: 0.1em 0.6em;
+    border-radius: 2px;
+    animation: fx-fade-in 0.3s 0.35s both;
+  }
+  .fx-tenpai { color: #fff3c9; background: linear-gradient(90deg, #0000, #a5541ecc, #0000); text-shadow: 0 1px 2px #000; }
+  .fx-noten { color: #bcc7d8; background: linear-gradient(90deg, #0000, #1e2c45cc, #0000); }
+
+  /* ---------- 和了画面：斜めの帯 ---------- */
+  .fx-result { background: #040912c0; }
+  .fx-band {
+    position: absolute;
+    left: -6%;
+    right: -6%;
+    top: 7%;
+    height: 72%;
+    transform: rotate(-4.5deg);
+    background:
+      radial-gradient(circle at 78% 70%, #ffffff10 0 7%, #0000 7.5%),
+      radial-gradient(circle at 92% 30%, #ffffff0d 0 5%, #0000 5.5%),
+      radial-gradient(circle at 60% 88%, #ffffff0a 0 4%, #0000 4.5%),
+      linear-gradient(180deg, #34588a 0%, #284873 55%, #1d3557 100%);
+    border-bottom: clamp(2px, 0.7dvh, 5px) solid #e88a3a;
+    box-shadow: 0 10px 30px #000b, inset 0 1px 0 #ffffff22;
+    animation: fx-band-in 0.38s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+    overflow: hidden;
+  }
+  @keyframes fx-band-in {
+    0% { opacity: 0; translate: -40% 0; }
+    100% { opacity: 1; translate: 0 0; }
+  }
+  .fx-band-inner {
+    position: absolute;
+    inset: 8% 9% 6% 9%;
+    transform: rotate(4.5deg);
+    display: grid;
+    grid-template-columns: 24% 1fr;
+    gap: 2%;
+  }
+  .fx-winner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4em;
+    color: #fff1d6;
+    text-align: center;
+  }
+  .fx-winner-call { font-size: clamp(40px, 17dvh, 130px); animation: fx-winner-call 0.5s 0.15s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+  .fx-winner-call.fx-emblem-tsumo { background-image: linear-gradient(180deg, #ffffff 0%, #c7f2ff 45%, #59b8ff 100%); -webkit-text-stroke-color: #0d2f7a; filter: drop-shadow(0 3px 0 #061a45); }
+  @keyframes fx-winner-call {
+    0% { opacity: 0; transform: skewX(-8deg) scale(1.5); }
+    100% { opacity: 1; transform: skewX(-8deg) scale(1); }
+  }
+  .fx-winner-name {
+    font: 800 clamp(12px, 3.6dvh, 24px) system-ui, sans-serif;
+    padding: 0.15em 1.2em;
+    background: linear-gradient(90deg, #0000, #0b1528dd 20%, #0b1528dd 80%, #0000);
+    letter-spacing: 0.1em;
+  }
+  .fx-winner-from, .fx-winner-count { font-size: clamp(9px, 2.4dvh, 15px); color: #d7e3f5; }
+  .fx-band-main { display: flex; flex-direction: column; gap: clamp(3px, 1.2dvh, 10px); min-width: 0; }
+  .fx-band-main .fx-win-hand { justify-content: flex-start; --tw: clamp(15px, min(3.9vw, 8.5dvh), 52px); }
+  .fx-band-main .fx-win-hand .meld { --tw: calc(clamp(15px, min(3.9vw, 8.5dvh), 52px) * 0.76); }
+  .fx-band-main .fx-dora-row { justify-content: flex-start; --tw: clamp(14px, 6dvh, 36px); }
+  .fx-band-main .fx-dora-row span {
+    margin: 0 4px 0 10px;
+    font: 900 clamp(9px, 2.4dvh, 15px) 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+    color: #ff8f8f;
+    font-style: italic;
+  }
+  .fx-band-main .fx-dora-row span:first-child { margin-left: 0; }
+  .fx-yaku-area { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4%; align-items: start; }
+  .fx-band-main .fx-yaku-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2px, 1dvh, 7px) clamp(8px, 2.4vw, 24px); padding: 0; overflow: hidden; align-content: start; }
+  .fx-band-main .fx-yaku {
+    background: linear-gradient(90deg, #0b1a35cc, #0b1a3500);
+    border: 0;
+    border-left: 3px solid #e4b465;
+    padding: clamp(1px, 0.5dvh, 4px) 8px;
+    font: 800 clamp(11px, 3.4dvh, 22px) 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+    font-style: italic;
+    color: #f4f8ff;
+    animation: fx-yaku-in 0.3s ease-out both;
+  }
+  .fx-band-main .fx-yaku b { font-style: normal; color: #ffd870; font-family: system-ui, sans-serif; }
+  @keyframes fx-yaku-in {
+    0% { opacity: 0; translate: -24px 0; }
+    100% { opacity: 1; translate: 0 0; }
+  }
+  .fx-han {
+    width: clamp(48px, 19dvh, 120px);
+    height: clamp(48px, 19dvh, 120px);
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #1b2437, #05080f);
+    box-shadow: inset 0 0 0 2px #00000080, 0 2px 8px #0008;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #ffd76a;
+  }
+  .fx-han.on {
+    background: radial-gradient(circle at 40% 35%, #3c3016, #0c0905);
+    box-shadow: inset 0 0 0 2px #e0b04f, 0 0 16px #ffc54a66;
+    animation: fx-han-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+  }
+  .fx-han b { font: 900 italic clamp(22px, 9dvh, 60px) system-ui, sans-serif; line-height: 0.95; }
+  .fx-han b small { font-size: 0.42em; font-style: normal; margin-left: 2px; }
+  .fx-han span { font: 700 clamp(9px, 2.6dvh, 16px) system-ui, sans-serif; color: #f3e2b9; }
+  .fx-han .fx-han-limit { font-size: clamp(14px, 5dvh, 32px); font-style: normal; text-align: center; }
+  @keyframes fx-han-in {
+    0% { scale: 1.6; opacity: 0; }
+    100% { scale: 1; opacity: 1; }
+  }
+  .fx-points {
+    position: absolute;
+    right: 7%;
+    bottom: 17%;
+    display: flex;
+    align-items: baseline;
+    gap: 0.2em;
+    border: 0;
+    padding: 0;
+    color: #fff;
+    transform: rotate(-4.5deg) skewX(-8deg);
+    animation: fx-points-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+  }
+  .fx-points strong {
+    font: 900 italic clamp(30px, 13dvh, 96px) system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+    color: #fff;
+    letter-spacing: -0.02em;
+    text-shadow: 0 3px 0 #0b1830, 0 0 14px #9fd0ff66;
+  }
+  .fx-points span { font: 900 clamp(16px, 6dvh, 42px) 'MJFX', 'Hiragino Sans', sans-serif; color: #fff; text-shadow: 0 2px 0 #0b1830; }
+  .fx-points em { font: 900 clamp(12px, 4.5dvh, 30px) 'Hiragino Mincho ProN', serif; font-style: normal; color: #ffcf5c; margin-right: 0.4em; text-shadow: 0 2px 0 #3a1d00; }
+  @keyframes fx-points-in {
+    0% { opacity: 0; translate: 0 0; scale: 1.5; }
+    100% { opacity: 1; scale: 1; }
+  }
+
+  /* ---------- 点数移動：卓の中央にひし形 ---------- */
+  .fx-score-transfer { background: #040912b8; animation: fx-fade-in 0.25s both; }
+  .fx-score-transfer h2 {
+    top: 5%;
+    font-family: 'MJFX', 'Hiragino Mincho ProN', serif;
+    font-weight: 400;
+    font-size: clamp(14px, 4.4dvh, 30px);
+    color: #f6e7c4;
+    letter-spacing: 0.12em;
+  }
+  .fx-score-arrows { filter: drop-shadow(0 0 3px #bfefff) drop-shadow(0 0 7px #6fd2ff); animation: fx-arrow-in 0.45s ease-out both; }
+  @keyframes fx-arrow-in {
+    0% { opacity: 0; clip-path: inset(0 0 100% 0); }
+    100% { opacity: 1; clip-path: inset(0 0 0 0); }
+  }
+  .fx-seat-score {
+    position: absolute;
+    transform: translate(-50%, -50%) skewX(-10deg);
+    width: clamp(108px, 21vw, 190px);
+    padding: clamp(2px, 0.8dvh, 6px) clamp(6px, 1.6vw, 14px);
+    background: linear-gradient(180deg, #2a3d63f2, #17243ef2);
+    border: 1px solid #8ea6cf;
+    box-shadow: 0 4px 12px #000a, inset 0 1px 0 #ffffff22;
+    color: #fff;
+    animation: fx-seat-in 0.3s ease-out both;
+  }
+  .fx-seat-score.fx-self { border-color: #e8c27a; background: linear-gradient(180deg, #3b3b59f2, #1d2340f2); }
+  .fx-seat-score > * { transform: skewX(10deg); }
+  @keyframes fx-seat-in {
+    0% { opacity: 0; scale: 0.85; }
+    100% { opacity: 1; scale: 1; }
+  }
+  .fx-seat-name { display: block; font-size: clamp(8px, 2.2dvh, 13px); color: #c9d6ee; }
+  .fx-seat-row { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+  .fx-seat-row strong { font: 900 italic clamp(16px, 6.2dvh, 40px) system-ui, -apple-system, sans-serif; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+  .fx-rank {
+    font: 900 italic clamp(18px, 7dvh, 46px) system-ui, -apple-system, sans-serif;
+    color: #f2f6ff;
+    line-height: 1;
+    text-shadow: 0 2px 0 #0b1426;
+  }
+  .fx-rank small { font-size: 0.4em; font-style: normal; margin-left: 1px; }
+  .fx-seat-score-0 .fx-rank, .fx-rank-change { color: #ffd36b; }
+  .fx-rank-hide { opacity: 0; transition: opacity 0.2s; }
+  .fx-rank-change { animation: fx-rank-pop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
+  @keyframes fx-rank-pop {
+    0% { opacity: 0; scale: 1.8; }
+    100% { opacity: 1; scale: 1; }
+  }
+  .fx-delta {
+    position: absolute;
+    right: 9%;
+    top: clamp(1px, 0.6dvh, 5px);
+    font: 900 clamp(11px, 3.6dvh, 22px) system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 1px 2px #000;
+    animation: fx-fade-in 0.25s both;
+  }
+  .fx-positive { color: #7dff9a; }
+  .fx-negative { color: #ff7a7a; }
+
+  /* ---------- 終局：順位の帯が階段状に入る ---------- */
+  .fx-final { background: #040912c8; animation: fx-fade-in 0.4s both; }
+  .fx-final-title {
+    top: 4%;
+    font-family: 'MJFX', 'Hiragino Mincho ProN', serif !important;
+    font-weight: 400 !important;
+    font-size: clamp(20px, 7dvh, 50px) !important;
+    color: #f8e6c0 !important;
+    letter-spacing: 0.3em;
+    animation: fx-final-title 0.6s 0.1s ease-out both;
+  }
+  @keyframes fx-final-title {
+    0% { opacity: 0; translate: 0 -12px; letter-spacing: 0.8em; }
+    100% { opacity: 1; translate: 0 0; letter-spacing: 0.3em; }
+  }
+  .fx-final-list {
+    position: absolute;
+    left: 26%;
+    right: 7%;
+    top: 17%;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(4px, 1.8dvh, 14px);
+  }
+  .fx-final-row {
+    position: relative;
+    margin-left: calc(var(--i) * 3.2%);
+    display: grid;
+    grid-template-columns: 13% minmax(0, 1fr) 27% 15%;
+    align-items: center;
+    gap: 6px;
+    height: clamp(30px, 13.5dvh, 86px);
+    padding: 0 3%;
+    transform: skewX(-14deg);
+    background: linear-gradient(90deg, #233a62, #1a2b4a 70%, #13213a);
+    border: 1px solid #6e86b4;
+    box-shadow: 0 4px 12px #000a;
+    color: #fff;
+    animation: fx-final-in 0.45s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+  }
+  .fx-final-row > * { transform: skewX(14deg); }
+  .fx-final-row.fx-final-0 {
+    height: clamp(36px, 16dvh, 100px);
+    background: linear-gradient(90deg, #8e1d24, #b2323a 45%, #6a1219);
+    border-color: #f1b16a;
+  }
+  .fx-final .fx-final-row.fx-self { box-shadow: 0 0 0 2px #ffd36b, 0 4px 12px #000a; }
+  .fx-final .fx-final-row.fx-self .fx-final-name { color: #ffd36b; }
+  @keyframes fx-final-in {
+    0% { opacity: 0; translate: 30% 0; }
+    100% { opacity: 1; translate: 0 0; }
+  }
+  .fx-final .fx-final-row .fx-final-rank { font: 900 italic clamp(20px, 8.5dvh, 58px) system-ui, sans-serif; color: #fff; }
+  .fx-final .fx-final-0 .fx-final-rank { color: #ffd76a; }
+  .fx-final .fx-final-row .fx-final-rank small { font-size: 0.4em; font-style: normal; }
+  .fx-final .fx-final-name { font-size: clamp(11px, 3.4dvh, 22px); font-weight: 800; }
+  .fx-final .fx-final-row strong { font: 900 italic clamp(18px, 7.5dvh, 50px) system-ui, sans-serif; text-align: right; font-variant-numeric: tabular-nums; }
+  .fx-final .fx-final-row em { font: 800 clamp(11px, 3.6dvh, 22px) system-ui, sans-serif; font-style: normal; text-align: right; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-band, .fx-band *, .fx-emblem *, .fx-final-row, .fx-seat-score, .game .bubble::before, .game .hand-tile { animation: none !important; }
+}

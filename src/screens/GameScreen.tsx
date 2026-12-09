@@ -31,6 +31,7 @@ import { waitingKinds } from '../engine/shanten'
 import { MeldView, Table, isRedTile, setRedTiles } from '../components/Table'
 import { useDealFlow, RoundFlow, FinalFlow } from '../components/RoundFlow'
 import { visibleCounts, isDiscardFuriten } from '../engine/game'
+import { waitDetails } from '../engine/analysis'
 import { TileName, TileView } from '../components/Tile'
 import { GameEndOverlay, RoundResultOverlay } from '../components/ResultOverlay'
 import { AimPanel } from '../components/AimPanel'
@@ -370,6 +371,25 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
   // The engine has already dealt 13 tiles. Show their actual order from the wall until the last sorting step.
   const initialHand = deal.unsorted ? s.wall.slice(0, 52).filter((t) => me.hand.includes(t)) : me.hand
   const handTiles = initialHand.filter((t) => t !== me.drawn)
+  // 理牌：配った順から並べ替えるとき、各牌を元の位置から新しい位置へ滑らせる（FLIP）
+  const dealLefts = useRef<Map<string, number>>(new Map())
+  const wasUnsorted = useRef(false)
+  useLayoutEffect(() => {
+    const els = [...document.querySelectorAll<HTMLElement>('.game .hand-area [data-hand-id]')]
+    if (wasUnsorted.current && !deal.unsorted) {
+      for (const el of els) {
+        const old = dealLefts.current.get(el.dataset.handId!)
+        if (old === undefined) continue
+        const dx = old - el.getBoundingClientRect().left
+        if (Math.abs(dx) > 1 && typeof el.animate === 'function') {
+          el.animate([{ translate: `${dx}px -18%` }, { translate: '0 -18%', offset: 0.55 }, { translate: '0 0' }], { duration: 380, easing: 'ease-out' })
+        }
+      }
+    }
+    wasUnsorted.current = deal.unsorted
+    if (deal.unsorted) dealLefts.current = new Map(els.map((el) => [el.dataset.handId!, el.getBoundingClientRect().left]))
+  })
+
   const drawn = me.drawn !== null && me.hand.includes(me.drawn) ? me.drawn : null
   const selHint = hints && selected !== null ? hints.tiles.get(evalKey(s, selected)) : null
   const threatsExist = !!hints && hints.rec.threats.length > 0
@@ -594,24 +614,33 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
   const doraKinds = dora.map(t => doraFromIndicator(kindOf(t)))
   const matchTile = heldTile ?? selected
   const matchKind = myAction && matchTile !== null ? kindOf(matchTile) : ''
-  const waitCandidate = riichiMode && matchTile !== null && myAction && turnOpts?.riichiTiles.some(t => kindOf(t) === kindOf(matchTile)) ? matchTile : null
+  // 選んだ（つかんだ）牌を切るとテンパイになるなら、その待ちを手牌の上に出す（リーチ宣言中はリーチできる牌だけ）
+  const waitCandidate = myAction && matchTile !== null && !me.riichi && (!riichiMode || turnOpts?.riichiTiles.some(t => kindOf(t) === kindOf(matchTile))) ? matchTile : null
   const waitInfo = useMemo(() => {
     if (deal.active || ph.type === 'roundEnd' || ph.type === 'gameEnd') return null
     const p = s.players[0]
     if (riichiMode && waitCandidate === null) return null
-    const remove = waitCandidate ?? p.drawn
+    // 自分の番で牌を選んでいないとき：リーチ後（ツモ切りだけ）以外は出さない
+    if (waitCandidate === null && p.hand.length + p.melds.length * 3 === 14 && !p.riichi) return null
+    const remove = waitCandidate ?? (p.hand.length + p.melds.length * 3 === 14 ? p.drawn : null)
     const hand = remove === null ? p.hand : p.hand.filter(t => t !== remove)
     if (hand.length + p.melds.length * 3 !== 13) return null
     const waits = waitingKinds(toCounts(hand), p.melds.length)
     if (!waits.length) return null
     const visible = visibleCounts(s, 0), own = toCounts(p.hand)
     const furiten = p.furitenTemp || p.furitenRiichi || isDiscardFuriten(s, 0, hand) || (waitCandidate !== null && waits.includes(kindOf(waitCandidate)))
-    return { waits: waits.map(kind => ({ kind, remaining: Math.max(0, 4 - own[kind] - visible[kind]) })), furiten }
+    const list = waits.map(kind => ({ kind, remaining: Math.max(0, 4 - own[kind] - visible[kind]) }))
+    // 役の有無（リーチ宣言中・リーチ後はリーチが役になる）
+    let details: ReturnType<typeof waitDetails> = []
+    try { details = waitDetails(s, 0, hand, list) } catch { details = [] }
+    const yakuless = (k: number) => !(riichiMode || p.riichi) && !details.find(d => d.kind === k)?.dama
+    return { waits: list.map(w => ({ ...w, noYaku: yakuless(w.kind) })), furiten }
     // Game state is mutable; ver is its revision key.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ver, deal.active, riichiMode, waitCandidate, ph.type])
   const waitKey = waitInfo?.waits.map(w => w.kind).join(',') ?? ''
-  useEffect(() => { if (waitKey) setWaitOpen(true); else setWaitOpen(false) }, [waitKey, riichiMode, waitCandidate])
+  // 牌を選んでいる間だけ自動で開く。それ以外は「！」で開く
+  useEffect(() => { setWaitOpen(waitCandidate !== null && !!waitKey) }, [waitKey, waitCandidate])
   useEffect(() => {setWaitOpen(false); setHeldTile(null)}, [s.roundNo])
   // 河でいちばん新しい捨て牌（誰が切ったかに関わらず）。鳴き・ロンの確認が出ているときは、強く目立たせる
   const lastDiscard = (() => {
@@ -689,7 +718,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
         <button className="fx-wait-toggle" aria-label="待ち牌を表示" aria-expanded={waitOpen} onClick={() => setWaitOpen(v => !v)}>！</button>
         {waitOpen ? <div className="fx-wait-box" role="status">
           <div className="fx-wait-heading"><b>{waitCandidate !== null ? `${kindLabel(kindOf(waitCandidate))} 切りの待ち` : '待ち牌（形）'}</b><button onClick={() => setWaitOpen(false)} aria-label="待ち牌を閉じる">×</button></div>
-          <div className="fx-waits">{waitInfo.waits.map(w => <div className="fx-wait-item" key={w.kind}><TileView kind={w.kind}/><small>残り {w.remaining}</small></div>)}</div>
+          <div className="fx-waits">{waitInfo.waits.map(w => <div className={`fx-wait-item${w.noYaku ? ' fx-no-yaku' : ''}`} key={w.kind}><TileView kind={w.kind}/><small>残り{w.remaining}枚</small>{w.noYaku ? <em>役なし</em> : null}</div>)}</div>
           {waitInfo.furiten ? <div className="fx-furiten">フリテン（ロン不可）</div> : null}
           <small>残り枚数は公開情報から計算</small>
         </div> : null}

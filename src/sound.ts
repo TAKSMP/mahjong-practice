@@ -30,6 +30,11 @@ export type SoundName =
   | 'rank4'
   | 'correct' // クイズ：正解
   | 'wrong' // クイズ：不正解
+  | 'gameStart' // 対局開始
+  | 'deal' // 配牌
+  | 'winHand' // 和了手牌の表示
+  | 'yakuLine' // 役を1行表示
+  | 'scoreCount' // 点数の移動
 
 export const SOUND_NAMES: SoundName[] = [
   'discard',
@@ -59,6 +64,11 @@ export const SOUND_NAMES: SoundName[] = [
   'rank4',
   'correct',
   'wrong',
+  'gameStart',
+  'deal',
+  'winHand',
+  'yakuLine',
+  'scoreCount',
 ]
 
 export interface PlayOpts {
@@ -68,6 +78,8 @@ export interface PlayOpts {
   vel?: number
   /** 鳴らし始めるまでの秒数 */
   delay?: number
+  /** 自分（true）か相手（false）か。素材の鳴らし分けに使う */
+  self?: boolean
 }
 
 // ---------- 音の部品 ----------
@@ -329,6 +341,22 @@ export const RECIPES: Record<SoundName, Recipe> = {
     r.osc({ type: 'sawtooth', f: 330, f2: 311, dur: 0.35, vol: 0.18 * vel, filter: { type: 'lowpass', f: 450 } })
     r.osc({ t: 0.3, type: 'sawtooth', f: 262, f2: 196, dur: 0.8, vol: 0.18 * vel, filter: { type: 'lowpass', f: 400 } })
   },
+  // 以下は素材の読み込み前に使う控えめな代わりの音
+  gameStart: (r, { vel }) => {
+    notes(r, [[0, C5, 0.15], [0.12, G5, 0.5]], 0.14 * vel, 'triangle')
+  },
+  deal: (r, { vel }) => {
+    for (let i = 0; i < 4; i++) r.noise({ t: i * 0.3, dur: 0.06, vol: 0.25 * vel, filter: { type: 'bandpass', f: 2200, q: 0.9 } })
+  },
+  winHand: (r, { vel }) => {
+    bell(r, 0, C6, 0.9, 0.12 * vel)
+  },
+  yakuLine: (r, { vel }) => {
+    r.osc({ type: 'sine', f: 880, dur: 0.15, vol: 0.12 * vel, atk: 0.003 })
+  },
+  scoreCount: (r, { vel }) => {
+    for (let i = 0; i < 8; i++) r.osc({ t: i * 0.12, type: 'square', f: 1200, dur: 0.03, vol: 0.05 * vel, filter: { type: 'lowpass', f: 3000 } })
+  },
 }
 
 // ---------- 出力の経路（音量・音割れ防止） ----------
@@ -408,6 +436,7 @@ export function configureSound(on: boolean, vol: number) {
 /** ユーザーの操作の中で呼ぶ（スマホは、操作があるまで音を出せない） */
 export function unlockSound() {
   const c = getContext()
+  if (c) loadSamples(c)
   if (c && c.state === 'suspended') c.resume().catch(() => {})
 }
 
@@ -426,8 +455,114 @@ export function playSound(name: SoundName, o: PlayOpts = {}) {
   if (now - prev < 0.03) return // 同じ音の連打を避ける
   lastPlayed.set(name, now)
   try {
+    if (playSample(c, chain, name, now + (o.delay ?? 0) + 0.005, o)) return
     scheduleSound(c, chain, noiseBuf, name, now + (o.delay ?? 0) + 0.005, o)
   } catch {
     /* 音が鳴らなくてもゲームは続ける */
   }
+}
+
+// ---------- 収録した効果音（素材ファイル） ----------
+// 素材がある場面は素材を鳴らし、読み込み前や素材がない場面は上の合成音を使う。
+import seDecide from './assets/se/decide.mp3'
+import seGameStart from './assets/se/game-start.mp3'
+import seDeal from './assets/se/deal.mp3'
+import seGrab from './assets/se/grab.mp3'
+import seDiscard from './assets/se/discard.mp3'
+import seCallPrompt from './assets/se/call-prompt.mp3'
+import sePonMe from './assets/se/pon-me.mp3'
+import seChiMe from './assets/se/chi-me.mp3'
+import seKanMe from './assets/se/kan-me.mp3'
+import seRiichiMe from './assets/se/riichi-me.mp3'
+import seRonMe from './assets/se/ron-me.mp3'
+import seTsumoMe from './assets/se/tsumo-me.mp3'
+import sePonOther from './assets/se/pon-other.mp3'
+import seChiOther from './assets/se/chi-other.mp3'
+import seKanOther from './assets/se/kan-other.mp3'
+import seRiichiOther from './assets/se/riichi-other.mp3'
+import seRonOther from './assets/se/ron-other.mp3'
+import seTsumoOther from './assets/se/tsumo-other.mp3'
+import seRyukyoku from './assets/se/ryukyoku.mp3'
+import seScoreCount from './assets/se/score-count.mp3'
+import seYakuLine from './assets/se/yaku-line.mp3'
+import seWinHand from './assets/se/win-hand.mp3'
+
+const SAMPLE_URLS: Record<string, string> = {
+  tap: seDecide,
+  gameStart: seGameStart,
+  deal: seDeal,
+  select: seGrab,
+  discard: seDiscard,
+  discardMe: seDiscard,
+  prompt: seCallPrompt,
+  'pon:me': sePonMe,
+  'chi:me': seChiMe,
+  'kan:me': seKanMe,
+  'riichi:me': seRiichiMe,
+  'ron:me': seRonMe,
+  'tsumo:me': seTsumoMe,
+  'pon:other': sePonOther,
+  'chi:other': seChiOther,
+  'kan:other': seKanOther,
+  'riichi:other': seRiichiOther,
+  'ron:other': seRonOther,
+  'tsumo:other': seTsumoOther,
+  drawGame: seRyukyoku,
+  scoreCount: seScoreCount,
+  yakuLine: seYakuLine,
+  winHand: seWinHand,
+}
+/** 自分と相手で素材が分かれている音 */
+const SEAT_SPLIT = new Set<SoundName>(['pon', 'chi', 'kan', 'riichi', 'ron', 'tsumo'])
+/** 素材を使うときは鳴らさない合成音（素材側の演出で置き換わる） */
+const SILENT_WITH_SAMPLES = new Set<SoundName>(['shuffle', 'win', 'winBig', 'winYakuman', 'lose', 'resultOther'])
+
+const buffers = new Map<string, AudioBuffer>()
+let loading = false
+let loadedAll = false
+
+export function sampleKey(name: SoundName, o: PlayOpts = {}): string {
+  if (SEAT_SPLIT.has(name)) return `${name}:${o.self === false ? 'other' : 'me'}`
+  return name
+}
+
+function loadSamples(c: BaseAudioContext) {
+  if (loading || typeof fetch === 'undefined') return
+  loading = true
+  const entries = Object.entries(SAMPLE_URLS)
+  let left = entries.length
+  for (const [key, url] of entries) {
+    fetch(url)
+      .then((r) => r.arrayBuffer())
+      .then((b) => new Promise<AudioBuffer>((ok, ng) => c.decodeAudioData(b, ok, ng)))
+      .then((buf) => buffers.set(key, buf))
+      .catch(() => {})
+      .finally(() => {
+        if (--left === 0) loadedAll = true
+        // テスト用：読み込めた素材の数
+        ;(window as Window & { __seLoaded?: number }).__seLoaded = buffers.size
+      })
+  }
+}
+
+/** 素材があれば鳴らして true。合成音を止めるべき音も true を返す */
+function playSample(c: AudioContext, out: AudioNode, name: SoundName, when: number, o: PlayOpts): boolean {
+  if (!loading) loadSamples(c)
+  const buf = buffers.get(sampleKey(name, o))
+  if (!buf) return loadedAll || buffers.size > 0 ? SILENT_WITH_SAMPLES.has(name) : false
+  const src = c.createBufferSource()
+  src.buffer = buf
+  const g = c.createGain()
+  g.gain.value = 0.9 * (o.vel ?? 1)
+  let node: AudioNode = g
+  if (o.pan && typeof c.createStereoPanner === 'function') {
+    const p = c.createStereoPanner()
+    p.pan.value = Math.max(-1, Math.min(1, o.pan * 0.6))
+    g.connect(p)
+    node = p
+  }
+  src.connect(g)
+  node.connect(out)
+  src.start(when)
+  return true
 }
