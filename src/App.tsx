@@ -9,6 +9,9 @@ import { QUESTIONS } from './quiz'
 import { addReport, loadReports, saveReports, toDecisions, type GameReport, type ReportRound } from './report/report'
 import { HelpScreen } from './screens/HelpScreen'
 import { ReportScreen } from './screens/ReportScreen'
+import { CoachScreen, type CoachTab } from './screens/CoachScreen'
+import { loadCoachStore, mastery } from './coach/store'
+import { CATALOG } from './coach/catalog'
 import { QuizScreen } from './screens/QuizScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { TitleScreen } from './screens/TitleScreen'
@@ -26,7 +29,7 @@ import {
   type PlayStats,
 } from './settings'
 
-type Screen = 'title' | 'game' | 'settings' | 'help' | 'quiz' | 'report'
+type Screen = 'title' | 'game' | 'settings' | 'help' | 'quiz' | 'report' | 'coach'
 
 function isValidSave(g: GameState | null): g is GameState {
   return !!g && g.version === 1 && Array.isArray(g.players) && g.players.length === 4 && g.phase?.type !== 'gameEnd'
@@ -43,6 +46,7 @@ export function App() {
   const [gameKey, setGameKey] = useState(0)
   const [reports, setReports] = useState<GameReport[]>(loadReports)
   const [reportId, setReportId] = useState<string | null>(null)
+  const [coachTab, setCoachTab] = useState<CoachTab>('status')
   // 今の対局の、局ごとの打牌の記録（終局でレポートにまとめる）
   const draftRounds = useRef<ReportRound[]>([])
   const lastReportId = useRef<string | null>(null)
@@ -144,6 +148,10 @@ export function App() {
             setReportId(lastReportId.current)
             setScreen('report')
           }}
+          onOpenCoach={() => {
+            setCoachTab('review')
+            setScreen('coach')
+          }}
         />
       </div>
     )
@@ -170,6 +178,13 @@ export function App() {
       </div>
     )
   }
+  if (screen === 'coach') {
+    return (
+      <div className="app">
+        <CoachScreen key={coachTab} initialTab={coachTab} onBack={() => setScreen('title')} />
+      </div>
+    )
+  }
   if (screen === 'report') {
     return (
       <div className="app">
@@ -184,6 +199,8 @@ export function App() {
       </div>
     )
   }
+  const coachStore = loadCoachStore()
+  const coachMastered = CATALOG.filter((c) => mastery(coachStore.stats[c.id]) === 'mastered').length
   return (
     <div className="app">
       <TitleScreen
@@ -201,6 +218,13 @@ export function App() {
           setScreen('report')
         }}
         reportCount={reports.length}
+        coachMastered={coachMastered}
+        coachTotal={CATALOG.length}
+        coachMistakes={coachStore.mistakes.length}
+        onCoach={() => {
+          setCoachTab('status')
+          setScreen('coach')
+        }}
         quizMastered={summarize(quiz, QUESTIONS.map((q) => q.id)).mastered}
         quizTotal={QUESTIONS.length}
         onResetStats={() => setStats(structuredClone(EMPTY_STATS))}

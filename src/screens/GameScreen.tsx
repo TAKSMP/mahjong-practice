@@ -54,6 +54,7 @@ interface Props {
   onRoundFinished: (s: GameState, feedback: Feedback[]) => void
   onOpenHelp: () => void
   onOpenReport: () => void
+  onOpenCoach?: () => void
 }
 
 interface Snap {
@@ -71,7 +72,7 @@ const TAG_MARK: Record<HintTag, string> = { best: '◎', good: '○', ok: '△',
 
 const VERDICT_LABEL = { best: '最善', good: '良い', soso: 'もう一歩', bad: '要注意' } as const
 
-export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewGame, onGameFinished, onRoundFinished, onOpenHelp, onOpenReport }: Props) {
+export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewGame, onGameFinished, onRoundFinished, onOpenHelp, onOpenReport, onOpenCoach }: Props) {
   const gameRef = useRef<GameState>(initial)
   const [ver, setVer] = useState(0)
   const bump = useCallback(() => setVer((v) => v + 1), [])
@@ -928,7 +929,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
           </div>
         </div>
       ) : null}
-      {resultShown && ph.type === 'gameEnd' ? <FinalFlow s={s} onAgain={onNewGame} onTitle={onExit} onReport={onOpenReport} details={<GameEndOverlay s={s} onAgain={onNewGame} onTitle={onExit} onHide={hideResultNow} onReport={onOpenReport} />} /> : null}
+      {resultShown && ph.type === 'gameEnd' ? <FinalFlow s={s} onAgain={onNewGame} onTitle={onExit} onReport={onOpenReport} onCoach={onOpenCoach} details={<GameEndOverlay s={s} onAgain={onNewGame} onTitle={onExit} onHide={hideResultNow} onReport={onOpenReport} onCoach={onOpenCoach} />} /> : null}
 
       {menu ? (
         <div className="overlay" onClick={() => setMenu(false)}>

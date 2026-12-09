@@ -1,0 +1,64 @@
+/* 学習記録（コーチ）画面 */
+.coach-screen { padding-bottom:max(24px,env(safe-area-inset-bottom)); }
+.cs-tabs { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 10px; }
+.cs-tab { padding:7px 12px; border-radius:999px; border:1px solid #8e795599; background:#142a32; color:var(--ink); font-size:13px; font-weight:700; }
+.cs-tab.on { background:linear-gradient(#e6c37a,#b8924a); color:#2a1d05; border-color:#e6c37a; }
+.cs-note { font-size:12px; color:var(--muted); line-height:1.6; margin-top:6px; }
+.cs-empty { margin:14px 2px; padding:14px; border:1px dashed #8e795566; border-radius:8px; color:#d3cab1; line-height:1.7; font-size:14px; }
+.cs-badge { display:inline-block; padding:1px 8px; border-radius:999px; font-size:11px; font-weight:800; white-space:nowrap; background:#2a3b42; color:#cfd8d4; }
+.cs-badge.lv-mastered { background:#2f6b45; color:#d9f5e2; }
+.cs-badge.lv-learning { background:#2c5a78; color:#d8ecfa; }
+.cs-badge.lv-weak { background:#8a3b34; color:#ffe1dd; }
+.cs-badge.lv-new { background:#3b4247; color:#c7ccd0; }
+.cs-basis { display:inline-block; padding:0 6px; border-radius:4px; font-size:10.5px; font-weight:800; border:1px solid currentColor; }
+.cs-basis.b-rule { color:#8fd49d; } .cs-basis.b-calc { color:#8fc7ee; } .cs-basis.b-heuristic { color:#e8c98c; }
+
+.cs-hero { padding:12px 14px; border:1px solid #8e7955; border-radius:10px; background:linear-gradient(145deg,#27414a,#16262f); }
+.cs-hero-main b { font-size:40px; line-height:1; margin-right:6px; }
+.cs-hero-main span { font-size:14px; color:var(--muted); }
+.cs-hero-sub { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+.cs-cats { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:6px; margin-top:10px; }
+.cs-cat { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto; align-items:center; gap:8px; padding:7px 10px; border-radius:8px; border:1px solid #8e795566; background:#142a32b8; color:var(--ink); text-align:left; }
+.cs-cat-name { font-size:12.5px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cs-cat-bar { display:flex; height:8px; border-radius:4px; overflow:hidden; background:#0d1b23; }
+.cs-cat-bar .seg { min-width:2px; }
+.seg.lv-mastered { background:#4fae6f; } .seg.lv-learning { background:#4a8fc0; } .seg.lv-weak { background:#c6564b; } .seg.lv-new { background:#4b545a; }
+.cs-cat-n { font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums; }
+
+.cs-filters { display:flex; gap:6px; flex-wrap:wrap; }
+.cs-filters select, .cs-filters input { padding:6px 8px; border-radius:6px; border:1px solid #8e795599; background:#0d1b23; color:var(--ink); font-size:13px; min-width:0; }
+.cs-filters input { flex:1; min-width:120px; }
+.cs-count { margin:6px 2px; font-size:12px; color:var(--muted); }
+.cs-rows { display:grid; gap:4px; }
+.cs-row { border-radius:8px; border:1px solid #ffffff14; background:#0d1b23; }
+.cs-row-head { display:flex; align-items:flex-start; gap:8px; width:100%; padding:7px 10px; text-align:left; color:var(--ink); background:none; border:0; }
+.cs-row-id { font-size:11px; color:var(--muted); white-space:nowrap; padding-top:2px; }
+.cs-row-text { font-size:13px; line-height:1.55; }
+.cs-row-body { padding:0 10px 8px 10px; font-size:12.5px; color:#dfe8e1; display:grid; gap:4px; }
+
+.cs-quiz-top { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+.cs-mist { display:grid; grid-template-columns:auto 1fr; gap:2px 8px; align-items:center; width:100%; padding:8px 10px; margin-bottom:4px; border-radius:8px; border:1px solid #ffffff14; background:#0d1b23; color:var(--ink); text-align:left; }
+.cs-mist-title { font-weight:700; font-size:13.5px; }
+.cs-mist-sub { grid-column:2; font-size:11.5px; color:var(--muted); }
+.cs-play { display:grid; gap:10px; }
+.cs-play-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.cs-play-info { display:flex; align-items:center; gap:3px; flex-wrap:wrap; font-size:12px; color:var(--muted); }
+.cs-play-info .tile { --tw:20px; }
+.cs-play-q { font-weight:800; }
+.cs-play-hand { display:flex; flex-wrap:wrap; gap:3px; padding:8px; border-radius:8px; background:#0d1b23; }
+.cs-tile { padding:2px; border-radius:6px; border:2px solid transparent; background:none; }
+.cs-tile .tile { --tw:30px; }
+.cs-tile.picked { border-color:#ee9a92; } .cs-tile.best { border-color:#7ed08e; }
+.cs-feedback { padding:10px 12px; border-radius:8px; display:grid; gap:4px; font-size:13.5px; line-height:1.6; }
+.cs-feedback.ok { background:#173a27; border:1px solid #4fae6f; } .cs-feedback.ng { background:#3a1d1a; border:1px solid #c6564b; }
+.cs-play-actions { margin-top:6px; }
+
+.cs-check { display:flex; gap:6px; align-items:center; font-size:13px; margin-bottom:6px; }
+.cs-game { margin-bottom:12px; padding:10px 12px; border:1px solid #8e795566; border-radius:8px; background:#142a32b8; }
+.cs-game h3 { margin:0 0 6px; font-size:14px; color:#e8c98c; } .cs-game h3 small { color:var(--muted); font-weight:400; }
+.cs-round-label { margin:8px 0 4px; font-size:12px; font-weight:800; color:#d9c28f; }
+.cs-rv { border-radius:6px; background:#0d1b23; margin-bottom:3px; }
+.cs-rv-head { display:flex; align-items:center; gap:6px; width:100%; padding:6px 8px; text-align:left; color:var(--ink); background:none; border:0; flex-wrap:wrap; }
+.cs-rv-cat { font-size:11px; color:var(--muted); } .cs-rv-title { font-size:13px; font-weight:700; }
+.cs-rv-body { padding:0 10px 8px; font-size:12.5px; line-height:1.6; } .cs-rv-body p { margin:3px 0; }
+.cs-foot { margin-top:16px; font-size:12px; color:var(--muted); display:flex; gap:10px; align-items:center; flex-wrap:wrap; }

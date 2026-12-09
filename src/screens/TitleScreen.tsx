@@ -17,6 +17,10 @@ interface Props {
   onQuiz: () => void
   onReport: () => void
   reportCount: number
+  coachMastered: number
+  coachTotal: number
+  coachMistakes: number
+  onCoach: () => void
   quizMastered: number
   quizTotal: number
   onResetStats: () => void
@@ -25,7 +29,7 @@ interface Props {
 const HINT_JP = { before: '打つ前のヒント', after: '打った直後の指摘', off: 'なし' }
 const LEVEL_JP = { weak: 'よわい', normal: 'ふつう', strong: 'つよい' }
 
-export function TitleScreen({ canResume, stats, rules, settings, onStart, onResume, onSettings, onHelp, onQuiz, onReport, reportCount, quizMastered, quizTotal, onResetStats }: Props) {
+export function TitleScreen({ canResume, stats, rules, settings, onStart, onResume, onSettings, onHelp, onQuiz, onReport, reportCount, coachMastered, coachTotal, coachMistakes, onCoach, quizMastered, quizTotal, onResetStats }: Props) {
   const [confirmReset, setConfirmReset] = useState(false)
   const v = stats.verdicts
   const totalV = v.best + v.good + v.soso + v.bad
@@ -59,6 +63,12 @@ export function TitleScreen({ canResume, stats, rules, settings, onStart, onResu
         <button className="btn btn-review" onClick={onReport}>
           📊 AI分析レポート
           <small>{reportCount > 0 ? `対局ごとに、打牌をAIの推奨と比べて評価（${reportCount}件）` : '対局が終わると、打牌をAIの推奨と比べて評価します'}</small>
+        </button>
+        <button className="btn btn-review" onClick={onCoach} data-testid="open-coach">
+          📘 学習記録（コーチ）
+          <small>
+            習得 {coachMastered} / {coachTotal}項目{coachMistakes > 0 ? `・間違えた場面 ${coachMistakes}件を再出題できます` : '・パターン一覧・復習・再出題'}
+          </small>
         </button>
         <button className="btn btn-sub" onClick={onSettings}>
           ⚙ ルール・サポート設定

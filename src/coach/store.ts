@@ -28,6 +28,27 @@ export interface MistakeRecord {
   myDiscards: number[]
   visibleOutside: number[]
   meldCount: number
+  /** 再出題の結果（正解・不正解の回数） */
+  retry?: { ok: number; ng: number }
+}
+
+/** 対局の復習用に残す、その場面の解説（要点のみ） */
+export interface ReviewEntry {
+  id: string
+  /** 対局ごとの識別（開始時刻） */
+  game: number
+  date: number
+  roundLabel: string
+  timing: string
+  ruleId: string
+  category: string
+  title: string
+  importance: number
+  assess: Assessment
+  catalogIds: string[]
+  /** ポップアップに出したか */
+  shown: boolean
+  lines: { text: string; basis: string }[]
 }
 
 export interface CoachStore {
@@ -36,10 +57,12 @@ export interface CoachStore {
   /** 「今後この解説を表示しない」にしたルール ID */
   muted: string[]
   mistakes: MistakeRecord[]
+  /** 対局の復習（新しい順、最大300件） */
+  review: ReviewEntry[]
 }
 
 const KEY = 'mj-practice:coach'
-const empty = (): CoachStore => ({ version: 1, stats: {}, muted: [], mistakes: [] })
+const empty = (): CoachStore => ({ version: 1, stats: {}, muted: [], mistakes: [], review: [] })
 
 export function loadCoachStore(): CoachStore {
   try {

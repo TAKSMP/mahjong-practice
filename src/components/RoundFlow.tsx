@@ -378,7 +378,7 @@ export function RoundFlow({ s, onNext, details }: { s: GameState; onNext: () => 
 // 動画：「終局」の文字のあと約1.6秒で1位の帯が入り、約0.75秒ごとに2位〜4位。最後に「確認」
 const FINAL = { first: 1500, gap: 750 }
 
-export function FinalFlow({ s, details, onAgain, onTitle, onReport }: { s: GameState; details: ReactNode; onAgain: () => void; onTitle: () => void; onReport?: () => void }) {
+export function FinalFlow({ s, details, onAgain, onTitle, onReport, onCoach }: { s: GameState; details: ReactNode; onAgain: () => void; onTitle: () => void; onReport?: () => void; onCoach?: () => void }) {
   const [detail, setDetail] = useState(false)
   const f = s.final!
   const times = [0, 1, 2, 3].map((i) => FINAL.first + i * FINAL.gap)
@@ -417,6 +417,7 @@ export function FinalFlow({ s, details, onAgain, onTitle, onReport }: { s: GameS
           <>
             <button onClick={() => setDetail(true)}>詳細</button>
             {onReport ? <button onClick={onReport}>分析レポート</button> : null}
+            {onCoach ? <button onClick={onCoach} data-testid="final-coach">コーチの復習</button> : null}
             <button onClick={onTitle}>タイトルへ</button>
             <button className="fx-confirm" onClick={onAgain}>もう一度遊ぶ</button>
           </>

@@ -8,7 +8,8 @@ import { loadCoachStore, recordMatches, saveCoachStore, type CoachStore, type Mi
 import type { CoachMatch, CoachTiming, Highlight } from '../coach/types'
 import { buildView } from '../coach/view'
 import { discardOptions } from '../coach/hand'
-import type { GameState } from '../engine/game'
+import { roundLabel, type GameState } from '../engine/game'
+import { addReview, toReviewEntry, worthReview } from '../coach/review'
 import { kindOf, type Tile } from '../engine/tiles'
 import type { AppSettings } from '../settings'
 
@@ -42,6 +43,8 @@ export function useCoach(
   const sched = useRef(newSchedulerState())
   const prev = useRef<Snap | null>(null)
   const seq = useRef(0)
+  // 対局ごとの復習の記録のまとまり（この画面を開いた時刻）
+  const gameId = useRef(Date.now())
   const selectShownAt = useRef(-1)
   const prefs: CoachPrefs = { mode: settings.coachMode, offCategories: settings.coachOff, when: settings.coachWhen }
   const prefsRef = useRef(prefs)
@@ -82,7 +85,14 @@ export function useCoach(
         else if (chosen.length) selectShownAt.current = sched.current.clock
       }
       markShown(sched.current, chosen)
-      store.current = recordMatches(store.current, ms, new Set(chosen.map((m) => m.dedupeKey)))
+      const shownKeys = new Set(chosen.map((m) => m.dedupeKey))
+      store.current = recordMatches(store.current, ms, shownKeys)
+      // 対局のあとの復習用に、要点を残す（表示したもの・ミス・復習モードでは重要度2以上）
+      const label = roundLabel(gameRef.current)
+      store.current = addReview(
+        store.current,
+        ms.filter((m) => worthReview(m, shownKeys.has(m.dedupeKey), p.mode === 'review')).map((m) => toReviewEntry(m, { game: gameId.current, roundLabel: label, timing, shown: shownKeys.has(m.dedupeKey) })),
+      )
       // 誤答の局面は「何切る」の復習用に保存
       if (timing === 'discard' && extra.handBefore && extra.tile !== undefined) {
         const miss = ms.find((m) => m.assess === 'mistake')

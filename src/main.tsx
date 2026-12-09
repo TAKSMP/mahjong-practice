@@ -13,6 +13,7 @@ import atlasUrl from './tile-atlas.png'
 startBoard3D(atlasUrl)
 import './report.css'
 import './extras.css'
+import './coach-screen.css'
 import { playSound, unlockSound } from './sound'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

@@ -260,7 +260,7 @@ export function RoundResultOverlay({
   )
 }
 
-export function GameEndOverlay({ s, onAgain, onTitle, onHide, onReport }: { s: GameState; onAgain: () => void; onTitle: () => void; onHide: () => void; onReport?: () => void }) {
+export function GameEndOverlay({ s, onAgain, onTitle, onHide, onReport, onCoach }: { s: GameState; onAgain: () => void; onTitle: () => void; onHide: () => void; onReport?: () => void; onCoach?: () => void }) {
   const f = s.final!
   return (
     <div className="overlay">
@@ -285,6 +285,11 @@ export function GameEndOverlay({ s, onAgain, onTitle, onHide, onReport }: { s: G
         {onReport ? (
           <button className="btn btn-report" onClick={onReport}>
             📊 AI分析レポートを見る
+          </button>
+        ) : null}
+        {onCoach ? (
+          <button className="btn btn-report" onClick={onCoach}>
+            📘 コーチの復習を見る
           </button>
         ) : null}
         <div className="draw-note">右の数字は、ウマ・オカ込みの成績（1000点＝1.0）です。</div>
