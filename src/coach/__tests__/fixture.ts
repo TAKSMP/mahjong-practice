@@ -3,7 +3,7 @@ import { DEFAULT_RULES } from '../../engine/rules'
 import { parseKinds, type Tile } from '../../engine/tiles'
 
 /** 自分の手牌と捨て牌を指定した局面を作る（他家の手牌は使わない） */
-export function stateWith(hand: string, o: { myDiscards?: string; otherDiscards?: string[]; riichi?: number[] } = {}): GameState {
+export function stateWith(hand: string, o: { myDiscards?: string; otherDiscards?: string[]; riichi?: number[]; dora?: string } = {}): GameState {
   const s = createGame({ ...DEFAULT_RULES, aka: 0 } as typeof DEFAULT_RULES, 1)
   const used = new Set<number>()
   const take = (k: number): Tile => {
@@ -30,6 +30,9 @@ export function stateWith(hand: string, o: { myDiscards?: string; otherDiscards?
       p.riichi = !!o.riichi?.includes(i)
     }
   })
+  // ドラ表示牌（他の牌と重複しないように取り直す）
+  s.doraRevealed = 1
+  s.wall[126] = take(parseKinds(o.dora ?? '發')[0])
   s.turn = 0
   s.phase = { type: 'action', afterCall: false }
   return s

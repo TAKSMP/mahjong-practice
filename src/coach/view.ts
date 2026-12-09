@@ -2,6 +2,7 @@
 // 他家の手牌・山・裏ドラなど、見えない情報はここで落とすので、学習ルールは参照できない。
 
 import { doraIndicators, kyokuIndex, liveRemaining, ranking, type GameState } from '../engine/game'
+import type { Rules } from '../engine/rules'
 import { doraFromIndicator, kindOf, type Kind, type Tile } from '../engine/tiles'
 import type { CoachTiming } from './types'
 
@@ -62,6 +63,18 @@ export interface CoachView {
   rank: number
   /** 自分が副露していないか */
   closed: boolean
+  /** 採用ルール（公開情報） */
+  rules: Rules
+  /** 自分のフリテン状態（自分には分かる情報） */
+  furitenTemp: boolean
+  furitenRiichi: boolean
+  /** 自分の副露（点数計算用） */
+  myMelds: ViewMeld[]
+  /** 自分の手にある赤牌の枚数 */
+  myAka: number
+  dealerSeat: number
+  /** 局の連番（同じ局の判定をまとめるため） */
+  roundNo: number
 }
 
 export interface CoachContext {
@@ -122,6 +135,13 @@ export function buildView(s: GameState): CoachView {
     allLast,
     rank: order.indexOf(0) + 1,
     closed: me.melds.every((m) => m.type === 'ankan'),
+    rules: s.rules,
+    furitenTemp: me.furitenTemp,
+    furitenRiichi: me.furitenRiichi,
+    myMelds: me.melds.map((m) => ({ type: m.type, kinds: m.tiles.map(kindOf), from: m.from })),
+    myAka: [...me.hand, ...me.melds.flatMap((m) => m.tiles)].filter((t) => s.redTiles.includes(t)).length,
+    dealerSeat: s.dealer,
+    roundNo: s.roundNo,
   }
 }
 

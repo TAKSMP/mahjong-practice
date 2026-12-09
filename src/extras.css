@@ -59,3 +59,45 @@
 .coach-rec { color:#ffe28a; font-weight:700; }
 .coach-cmp { font-size:.9em; color:#bcd0ee; }
 .coach-caution { font-size:.9em; }
+
+/* ---------- 学習コーチ（第2段階）：ポップアップ・学習ボタン・強調表示 ---------- */
+.game .learn-fab { position:absolute; z-index:20; right:var(--safe-r,0px); top:24%; width:clamp(28px,5.7dvh,45px); padding:6px 3px; display:flex; flex-direction:column; align-items:center; gap:2px;
+  background:linear-gradient(160deg,#2c4a3a,#14261d); border:1px solid #c39b63; border-radius:5px; color:#eaf6e6; font-size:clamp(12px,3dvh,20px); font-family:serif; font-weight:800; }
+.game .learn-fab span { font-size:clamp(8px,1.9dvh,13px); writing-mode:vertical-rl; letter-spacing:.1em; }
+.game .learn-fab.on { background:linear-gradient(160deg,#6b8e3a,#2c4a1d); }
+.game .coach-popup { position:absolute; z-index:26; top:11%; right:max(8.5vw, calc(var(--safe-r,0px) + 46px)); width:min(31vw, 290px); max-height:56%;
+  display:flex; flex-direction:column; border-radius:6px; background:linear-gradient(#18263ff5,#0c1526f5); border:1px solid #c9a062; color:#eef2f8;
+  box-shadow:0 8px 24px #000c; font-size:clamp(10px,2.6dvh,14px); line-height:1.42; animation:cp-in .2s cubic-bezier(.2,.9,.3,1.2) both; }
+.game .coach-popup.cp-open { width:min(46vw, 430px); max-height:62%; }
+.game .coach-popup.cp-warn { border-color:#ff7b6b; box-shadow:0 8px 24px #000c, 0 0 0 1px #ff7b6b80; }
+@keyframes cp-in { 0% { opacity:0; transform:translateY(-8px) scale(.97); } 100% { opacity:1; transform:none; } }
+.coach-popup .cp-head { display:flex; align-items:center; gap:6px; padding:6px 8px 4px; border-bottom:1px solid #ffffff1a; flex-wrap:wrap; }
+.coach-popup .cp-cat { font-size:.74em; color:#0e1a2e; background:#c9a062; border-radius:3px; padding:0 5px; white-space:nowrap; }
+.coach-popup .cp-title { flex:1; min-width:0; font-size:1.02em; }
+.coach-popup .cp-pager { display:flex; align-items:center; gap:2px; font-size:.85em; color:#cfd8e6; }
+.coach-popup .cp-pager button, .coach-popup .cp-x { border:0; background:transparent; color:#eef2f8; font-size:1.25em; line-height:1; padding:0 4px; cursor:pointer; }
+.coach-popup .cp-body { padding:4px 9px; overflow:auto; flex:1; min-height:0; }
+.coach-popup .cp-line { margin:3px 0; }
+.coach-popup .cp-line i { font-style:normal; font-size:.7em; border-radius:3px; padding:0 4px; margin-right:5px; vertical-align:1px; }
+.coach-popup .b-calc i { background:#2f6fb8; color:#fff; }
+.coach-popup .b-rule i { background:#2f8f45; color:#fff; }
+.coach-popup .b-heuristic i { background:#6b6f78; color:#fff; }
+.coach-popup .b-heuristic { color:#d3d9e3; }
+.coach-popup .cp-reason { font-weight:700; }
+.coach-popup .cp-rec { color:#ffe28a; font-weight:700; }
+.coach-popup .cp-cmp, .coach-popup .cp-caution { font-size:.92em; }
+.coach-popup .cp-sec { margin-top:6px; font-size:.78em; color:#c9a062; font-weight:800; letter-spacing:.05em; }
+.coach-popup .cp-pattern { margin:2px 0; font-size:.85em; color:#bcc8da; }
+.coach-popup .cp-pattern code { color:#ffd88a; font-size:.9em; }
+.coach-popup .cp-foot { display:flex; gap:5px; justify-content:flex-end; flex-wrap:wrap; padding:5px 8px 7px; border-top:1px solid #ffffff1a; }
+.coach-popup .cp-foot button { border:1px solid #a88757; background:linear-gradient(#31486e,#17263e); color:#f9e8bf; font-weight:700; font-size:.86em; padding:3px 8px; border-radius:3px; cursor:pointer; }
+.coach-popup .cp-foot .cp-close { background:linear-gradient(#ffedbd,#b98230); color:#26170c; border-color:#ffe0a3; }
+
+/* 3D描画が使えないとき（DOM表示）の強調：色＋枠線の種類で区別 */
+.game:not(.webgl-active) [data-coach] .tile-body, .game:not(.webgl-active) .tile[data-coach] .tile-body { outline-offset:-2px; }
+.game:not(.webgl-active) [data-coach='safe'] .tile-body, .game:not(.webgl-active) .tile[data-coach='safe'] .tile-body { outline:3px solid #3ddc84; }
+.game:not(.webgl-active) [data-coach='recommend'] .tile-body, .game:not(.webgl-active) .tile[data-coach='recommend'] .tile-body { outline:3px dashed #ffe14d; }
+.game:not(.webgl-active) [data-coach='suji'] .tile-body, .game:not(.webgl-active) .tile[data-coach='suji'] .tile-body { outline:3px dotted #4fa8ff; }
+.game:not(.webgl-active) [data-coach='danger'] .tile-body, .game:not(.webgl-active) .tile[data-coach='danger'] .tile-body { outline:3px double #ff4d4d; }
+.game:not(.webgl-active) [data-coach='shape'] .tile-body, .game:not(.webgl-active) .tile[data-coach='shape'] .tile-body { outline:3px dashed #c07bff; }
+.game:not(.webgl-active) [data-coach='dora'] .tile-body, .game:not(.webgl-active) .tile[data-coach='dora'] .tile-body { outline:3px solid #ffc21a; }

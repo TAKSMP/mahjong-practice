@@ -30,7 +30,8 @@ import { doraFromIndicator, kindLabel, kindOf, toCounts, type Tile } from '../en
 import { waitingKinds } from '../engine/shanten'
 import { MeldView, Table, isRedTile, setRedTiles } from '../components/Table'
 import { useDealFlow, RoundFlow, FinalFlow } from '../components/RoundFlow'
-import { CoachList } from '../components/CoachList'
+import { CoachPopup } from '../components/CoachPopup'
+import { useCoach } from '../hooks/useCoach'
 import { visibleCounts, isDiscardFuriten } from '../engine/game'
 import { waitDetails } from '../engine/analysis'
 import { TileName, TileView } from '../components/Tile'
@@ -153,6 +154,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
 
   const myAction = ph.type === 'action' && s.turn === 0
   const myResponse = ph.type === 'response' && ph.responses[0] === null && ph.options[0] !== null
+  const coach = useCoach(gameRef, ver, settings, myAction, myResponse, selected, deal.active)
   const callOpts = ph.type === 'response' ? ph.options[0] : null
 
   // ---- 効果音 ----
@@ -182,7 +184,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
   useEffect(() => {
     const st = gameRef.current
     const p = st.phase
-    if (menu || !wideLandscape || deal.active) return
+    if (menu || !wideLandscape || deal.active || coach.blocking) return
     if (p.type === 'roundEnd') {
       if (reportedRound.current !== st.roundNo) {
         reportedRound.current = st.roundNo
@@ -238,7 +240,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
     }, delay * f)
     return () => clearTimeout(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ver, menu, wideLandscape, deal.active, settings.speed, settings.cpuLevel, settings.autoPassCalls])
+  }, [ver, menu, wideLandscape, deal.active, coach.blocking, settings.speed, settings.cpuLevel, settings.autoPassCalls])
 
   // 自分の手番が来たら選択をリセット
   useEffect(() => {
@@ -315,7 +317,9 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
     if (!st.players[0].riichi) fb = discardFeedback(st, 0, tile, riichi, settings.policy)
     const source = document.querySelector<HTMLElement>(`.game [data-hand-id="${tile}"] .tile`)
     if (source) flight.current = { tile, source: source.getBoundingClientRect(), node: source.cloneNode(true) as HTMLElement }
+    const handBefore = st.players[0].hand.slice()
     applyTurnAction(st, { type: 'discard', tile, riichi })
+    coach.onDiscard(tile, handBefore)
     setSelected(null)
     setRiichiMode(false)
     if (fb) {
@@ -685,6 +689,24 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
   const resultShown = (ph.type === 'roundEnd' || ph.type === 'gameEnd') && !hideResult
   const resultHidden = (ph.type === 'roundEnd' || ph.type === 'gameEnd') && hideResult
   const isEnd = ph.type === 'roundEnd' || ph.type === 'gameEnd'
+  // 学習ポップアップと連動した牌の強調（手牌・河）。3D描画は data-coach を読んで色枠とアイコンを描く
+  useLayoutEffect(() => {
+    const root = document.querySelector('.game')
+    if (!root) return
+    root.querySelectorAll('[data-coach]').forEach((el) => el.removeAttribute('data-coach'))
+    const ORDER = ['dora', 'shape', 'suji', 'recommend', 'safe', 'danger']
+    const role = new Map<Element, string>()
+    for (const h of coach.highlights) {
+      const els = h.where === 'hand' ? root.querySelectorAll<HTMLElement>('.hand-area [data-hand-id]') : root.querySelectorAll<HTMLElement>('.river .tile[data-discard-id]')
+      els.forEach((el) => {
+        const id = Number(h.where === 'hand' ? el.dataset.handId : el.dataset.discardId)
+        if (!(h.kinds?.includes(id >> 2) || h.tiles?.includes(id))) return
+        const cur = role.get(el)
+        if (!cur || ORDER.indexOf(h.role) > ORDER.indexOf(cur)) role.set(el, h.role)
+      })
+    }
+    role.forEach((r, el) => el.setAttribute('data-coach', r))
+  })
   // 相手の手牌：練習モードがオンのとき、または結果を隠して卓を見ているとき（局の終わり・終局のあと）
   const showHands = settings.openHands || resultHidden
   const hideResultNow = () => {
@@ -738,7 +760,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
           <small>残り枚数は公開情報から計算</small>
         </div> : null}
       </> : null}
-      {fbPopup && feedback && hintMode === 'after' && !coachOpen && !isEnd ? (
+      {fbPopup && feedback && hintMode === 'after' && !coachOpen && !isEnd && !coach.popup ? (
         <div className={`fb-popup fb-${feedback.verdict}`} role="status" aria-live="polite">
           <div className="fb-popup-head">
             <span className={`vbadge v-${feedback.verdict}`}>{VERDICT_LABEL[feedback.verdict]}</span>
@@ -755,6 +777,21 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
             {undo.length > 0 && feedback.verdict !== 'best' ? <button onClick={doUndo}>↩ 待った</button> : null}
           </div>
         </div>
+      ) : null}
+      {coach.popup && !isEnd ? (
+        coach.popup.matches.length ? (
+          <CoachPopup key={coach.popup.id} matches={coach.popup.matches} manual={coach.popup.manual} onClose={coach.close} onMute={coach.mute} onPage={coach.setPage} />
+        ) : (
+          <div className="coach-popup cp-empty" role="status">
+            <div className="cp-head"><b className="cp-title">📘 学習</b><button className="cp-x" onClick={coach.close} aria-label="閉じる">×</button></div>
+            <div className="cp-body"><p className="cp-line">今の局面に該当する学習パターンはありません。</p></div>
+          </div>
+        )
+      ) : null}
+      {!isEnd ? (
+        <button className={`learn-fab ${coach.popup ? 'on' : ''}`} onClick={() => (coach.popup ? coach.close() : coach.openManual())} aria-label="今の局面の解説を見る">
+          📘<span>学習</span>
+        </button>
       ) : null}
       <button className="coach-handle" aria-label="打ち筋サポートを開く" aria-expanded={coachOpen}
         onClick={() => { setAimView(false); setCoachOpen(true) }}
@@ -794,7 +831,6 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
           {aimView && hintMode !== 'off' && !isEnd ? <AimPanel s={s} onClose={() => setAimView(false)} /> : (
             <div className="panel-wrap">{panel ?? <div className="wide-coach-empty">{hintMode === 'off' ? 'サポートなしで対局中' : '相手の打牌を待っています。'}</div>}</div>
           )}
-          {coachOpen && !isEnd ? <CoachList s={s} ver={ver} /> : null}
         </aside>
         <div className="actions">
           {buttons}

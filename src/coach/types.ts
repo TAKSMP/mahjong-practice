@@ -107,6 +107,10 @@ export interface CoachMatch {
   assess: Assessment
   /** 同じ内容の連続表示を防ぐためのキー（同じキーは続けて出さない） */
   dedupeKey: string
+  /** 学習パターン一覧の該当 ID（MJ-01-001 など） */
+  catalogIds: string[]
+  /** 記録だけしてポップアップは出さない */
+  silent?: boolean
 }
 
 export interface CoachRule {
@@ -123,6 +127,8 @@ export interface CoachRule {
   exceptions: string
   /** 同じルールを再表示するまでに空ける自分の打牌回数 */
   cooldown: number
+  /** このルールが判定する学習パターン一覧の ID */
+  catalogIds: string[]
   /** 判定。該当しなければ null */
   detect: (ctx: import('./view').CoachContext) => CoachMatch | CoachMatch[] | null
 }

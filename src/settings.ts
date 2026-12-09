@@ -1,6 +1,8 @@
 // アプリの設定（ルール以外）と保存
 
 import type { CpuLevel } from './engine/ai'
+import type { CoachMode } from './coach/scheduler'
+import type { CoachCategory } from './coach/types'
 import type { Policy } from './engine/analysis'
 import { normalizeRules, type Rules } from './engine/rules'
 
@@ -24,6 +26,14 @@ export interface AppSettings {
   openHands: boolean
   /** 打つ前のヒント：手牌の上の牌効率の数字（◎・有効牌の枚数）を表示する */
   showEff: boolean
+  /** 学習コーチ：モード（normal＝通常対局：ポップアップなし） */
+  coachMode: CoachMode
+  /** 学習コーチ：表示しないカテゴリー */
+  coachOff: CoachCategory[]
+  /** 学習コーチ：ポップアップ表示中は対局を止める */
+  coachPause: boolean
+  /** 学習コーチ：打つ前のヒント／打った後の解説 */
+  coachWhen: 'before' | 'after' | 'both'
   /** 効果音 */
   se: boolean
   /** 効果音の大きさ（0〜100） */
@@ -40,6 +50,10 @@ export const DEFAULT_SETTINGS: AppSettings = {
   policy: 'auto',
   openHands: false,
   showEff: true,
+  coachMode: 'intermediate',
+  coachOff: [],
+  coachPause: false,
+  coachWhen: 'both',
   se: true,
   seVolume: 70,
 }

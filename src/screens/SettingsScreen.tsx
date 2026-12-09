@@ -2,6 +2,10 @@
 
 import { RULE_PRESETS, type Rules } from '../engine/rules'
 import { playSound } from '../sound'
+import { COACH_CATEGORIES } from '../coach/categories'
+import { loadCoachStore, saveCoachStore } from '../coach/store'
+
+const alertOk = (msg: string) => { try { window.alert(msg) } catch { /* 表示できない環境 */ } }
 import type { AppSettings } from '../settings'
 
 interface Props {
@@ -122,6 +126,55 @@ export function SettingsScreen({ rules, settings, onRules, onSettings, onBack }:
           ]}
           onChange={(v) => st('speed', v)}
         />
+      </section>
+
+      <section className="set-section">
+        <h3>学習コーチ</h3>
+        <Choice
+          label="学習モード"
+          desc="対局中に、手牌や河の形に合わせた解説を自動で出します。「通常対局」は自動のポップアップを出しません（右の📘ボタンでいつでも確認できます）"
+          value={settings.coachMode}
+          options={[
+            { v: 'normal', label: '通常対局' },
+            { v: 'beginner', label: '初心者' },
+            { v: 'intermediate', label: '中級者' },
+            { v: 'advanced', label: '上級者' },
+            { v: 'mistakes', label: 'ミス指摘' },
+            { v: 'review', label: '対局後復習' },
+          ]}
+          onChange={(v) => st('coachMode', v)}
+        />
+        <Choice
+          label="解説のタイミング"
+          desc="打つ前のヒント（ツモ・牌を選んだとき）と、打った後の解説"
+          value={settings.coachWhen}
+          options={[
+            { v: 'before', label: '打つ前' },
+            { v: 'after', label: '打った後' },
+            { v: 'both', label: '両方' },
+          ]}
+          onChange={(v) => st('coachWhen', v)}
+        />
+        <Toggle label="解説の表示中は対局を止める" desc="ポップアップを閉じるまで、CPUの手番を進めません" value={settings.coachPause} onChange={(v) => st('coachPause', v)} />
+        <div className="set-row set-col">
+          <div className="set-text">
+            <div className="set-label">カテゴリーごとのON/OFF</div>
+            <div className="set-desc">OFFにしたカテゴリーの解説は自動で出しません（学習記録は続けます）</div>
+          </div>
+          <div className="chips">
+            {COACH_CATEGORIES.map((c) => {
+              const off = settings.coachOff.includes(c)
+              return (
+                <button key={c} className={`chip ${off ? '' : 'on'}`} onClick={() => st('coachOff', off ? settings.coachOff.filter((x) => x !== c) : [...settings.coachOff, c])}>
+                  {c}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+        <button className="btn btn-sub" onClick={() => { const s0 = loadCoachStore(); saveCoachStore({ ...s0, muted: [] }); alertOk('非表示にした解説を、また表示するようにしました。') }}>
+          「今後表示しない」にした解説を元に戻す
+        </button>
       </section>
 
       <section className="set-section">

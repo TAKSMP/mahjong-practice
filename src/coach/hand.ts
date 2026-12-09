@@ -285,7 +285,7 @@ export function isolatedPotential(k: Kind, counts: number[], visibleOutside: num
 }
 
 // ---------- 複合形 ----------
-export type ShapeName = 'リャンカン形' | '中ぶくれ形' | '四連形' | '亜両面' | '両面対子' | '嵌張対子' | '辺張対子'
+export type ShapeName = 'リャンカン形' | '中ぶくれ形' | '四連形' | '亜両面' | '両面対子' | '嵌張対子' | '辺張対子' | '2対子形' | '面子＋搭子の複合形' | '5枚連続形' | '7枚連続形' | '暗刻の複合形'
 export interface Shape {
   name: ShapeName
   /** 形を作っている牌の種類（重複あり） */
@@ -310,6 +310,15 @@ const PATTERNS: ShapePattern[] = [
   { name: '両面対子', pattern: [1, 2], need: [1] },
   { name: '嵌張対子', pattern: [2, 0, 1], need: [0, 1] },
   { name: '嵌張対子', pattern: [1, 0, 2], need: [1, 2] },
+  { name: '2対子形', pattern: [2, 2], need: [] },
+  { name: '面子＋搭子の複合形', pattern: [1, 2, 1, 1], need: [] },
+  { name: '面子＋搭子の複合形', pattern: [1, 1, 2, 1], need: [] },
+  { name: '5枚連続形', pattern: [1, 1, 1, 1, 1], need: [] },
+  { name: '7枚連続形', pattern: [1, 1, 1, 1, 1, 1, 1], need: [] },
+  { name: '暗刻の複合形', pattern: [3, 1], need: [] },
+  { name: '暗刻の複合形', pattern: [1, 3], need: [] },
+  { name: '暗刻の複合形', pattern: [3, 0, 1], need: [] },
+  { name: '暗刻の複合形', pattern: [1, 0, 3], need: [] },
 ]
 
 /**

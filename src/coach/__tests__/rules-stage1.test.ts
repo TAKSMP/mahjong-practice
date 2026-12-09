@@ -121,7 +121,8 @@ describe('複合形・一向聴・待ち', () => {
   it('一向聴の形を分類する', () => {
     const s = stateWith('23m456p789s東東57s9p')
     const m = runCoach(s, 'discard').find((x) => x.ruleId === 'eff.iishanten')!
-    expect(m.title).toBe('2面子2搭子＋雀頭の一向聴')
+    expect(m.title).toBe('両面・愚形の一向聴')
+    expect(m.catalogIds).toContain('MJ-05-003')
     expect(m.numbers![0].text).toMatch(/受け入れ\d+種\d+枚/)
   })
   it('ノベタン待ち', () => {
