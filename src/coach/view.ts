@@ -1,7 +1,8 @@
 // 対局の状態から「自分（席0）に見えている情報」だけを取り出す。
 // 他家の手牌・山・裏ドラなど、見えない情報はここで落とすので、学習ルールは参照できない。
 
-import { doraIndicators, kyokuIndex, liveRemaining, ranking, type GameState } from '../engine/game'
+import { doraIndicators, getTurnOptions, kyokuIndex, liveRemaining, ranking, type GameState, type WinRecord } from '../engine/game'
+import type { WinResult } from '../engine/yaku'
 import type { Rules } from '../engine/rules'
 import { doraFromIndicator, kindOf, type Kind, type Tile } from '../engine/tiles'
 import type { CoachTiming } from './types'
@@ -75,6 +76,31 @@ export interface CoachView {
   dealerSeat: number
   /** 局の連番（同じ局の判定をまとめるため） */
   roundNo: number
+  /** 自分に鳴き・ロンの確認が出ているとき（自分の選択肢は自分に見える情報） */
+  callChance: { kind: Kind; tile: Tile; from: number; ron: boolean; pon: Kind[][]; chi: Kind[][]; minkan: boolean } | null
+  /** 自分の手番の選択肢 */
+  turnOpts: { riichiKinds: Kind[]; ankan: Kind[]; kakan: Kind[]; tsumo: boolean } | null
+  /** 局の結果（局の終わりに公開される情報：和了者の手牌・役・点数、聴牌者） */
+  result: ViewResult | null
+}
+
+export interface ViewWin {
+  winner: number
+  from: number | null
+  tileKind: Kind
+  handKinds: Kind[]
+  melds: ViewMeld[]
+  result: WinResult
+  winnerIsDealer: boolean
+}
+export interface ViewResult {
+  type: 'win' | 'draw' | 'abort'
+  title: string
+  wins: ViewWin[]
+  tenpai: boolean[]
+  scoreDelta: number[]
+  scoresBefore: number[]
+  nagashi: number[]
 }
 
 export interface CoachContext {
@@ -142,9 +168,55 @@ export function buildView(s: GameState): CoachView {
     myAka: [...me.hand, ...me.melds.flatMap((m) => m.tiles)].filter((t) => s.redTiles.includes(t)).length,
     dealerSeat: s.dealer,
     roundNo: s.roundNo,
+    callChance: callChanceOf(s),
+    turnOpts: s.phase.type === 'action' && s.turn === 0 ? turnOptsOf(s) : null,
+    result: s.roundResult
+      ? {
+          type: s.roundResult.type,
+          title: s.roundResult.title,
+          wins: s.roundResult.wins.map((w: WinRecord) => ({
+            winner: w.winner,
+            from: w.from,
+            tileKind: kindOf(w.tile),
+            handKinds: w.hand.map(kindOf),
+            melds: w.melds.map((m) => ({ type: m.type, kinds: m.tiles.map(kindOf), from: m.from })),
+            result: w.result,
+            winnerIsDealer: w.winner === s.dealer,
+          })),
+          tenpai: s.roundResult.tenpai.slice(),
+          scoreDelta: s.roundResult.scoreDelta.slice(),
+          scoresBefore: s.roundResult.scoresBefore.slice(),
+          nagashi: s.roundResult.nagashi.slice(),
+        }
+      : null,
   }
 }
 
 export function makeContext(view: CoachView, timing: CoachTiming, extra: Partial<CoachContext> = {}): CoachContext {
   return { view, timing, cache: new Map(), ...extra }
+}
+
+function callChanceOf(s: GameState): CoachView['callChance'] {
+  const ph = s.phase
+  if (ph.type !== 'response' || ph.responses[0] !== null) return null
+  const o = ph.options[0]
+  if (!o) return null
+  return {
+    kind: kindOf(ph.tile),
+    tile: ph.tile,
+    from: ph.from,
+    ron: o.ron,
+    pon: o.pon.map((v) => v.map(kindOf)),
+    chi: o.chi.map((v) => v.map(kindOf)),
+    minkan: !!o.minkan,
+  }
+}
+
+function turnOptsOf(s: GameState): CoachView['turnOpts'] {
+  try {
+    const o = getTurnOptions(s, 0)
+    return { riichiKinds: [...new Set(o.riichiTiles.map(kindOf))], ankan: o.ankan, kakan: o.kakan, tsumo: !!o.tsumo }
+  } catch {
+    return null
+  }
 }

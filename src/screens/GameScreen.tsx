@@ -778,9 +778,9 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
           </div>
         </div>
       ) : null}
-      {coach.popup && !isEnd ? (
+      {coach.popup && ph.type !== 'gameEnd' ? (
         coach.popup.matches.length ? (
-          <CoachPopup key={coach.popup.id} matches={coach.popup.matches} manual={coach.popup.manual} onClose={coach.close} onMute={coach.mute} onPage={coach.setPage} />
+          <CoachPopup key={coach.popup.id} matches={coach.popup.matches} manual={coach.popup.manual} onClose={coach.close} onMute={coach.mute} onPage={coach.setPage} atEnd={isEnd} />
         ) : (
           <div className="coach-popup cp-empty" role="status">
             <div className="cp-head"><b className="cp-title">📘 学習</b><button className="cp-x" onClick={coach.close} aria-label="閉じる">×</button></div>

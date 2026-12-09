@@ -20,6 +20,7 @@ export function CoachPopup({
   onMute,
   onPage,
   manual,
+  atEnd,
 }: {
   matches: CoachMatch[]
   onClose: () => void
@@ -28,6 +29,8 @@ export function CoachPopup({
   onPage: (i: number) => void
   /** 学習ボタンから開いたとき */
   manual?: boolean
+  /** 局の結果画面の上に出すとき（左下に寄せて、和了画面の点数を隠さない） */
+  atEnd?: boolean
 }) {
   const [page, setPage] = useState(0)
   const [detail, setDetail] = useState(false)
@@ -41,7 +44,7 @@ export function CoachPopup({
   const warn = m.importance >= 5 || m.assess === 'mistake'
   const pattern = m.catalogIds.map((id) => catalogById.get(id)).filter(Boolean)
   return (
-    <div className={`coach-popup ${warn ? 'cp-warn' : ''} ${detail ? 'cp-open' : ''}`} role="dialog" aria-label="学習ポップアップ" data-keys={matches.map((x) => x.dedupeKey).join('|')}>
+    <div className={`coach-popup ${warn ? 'cp-warn' : ''} ${detail ? 'cp-open' : ''} ${atEnd ? 'cp-end' : ''}`} role="dialog" aria-label="学習ポップアップ" data-keys={matches.map((x) => x.dedupeKey).join('|')}>
       <div className="cp-head">
         <span className="cp-cat">{m.category}</span>
         <b className="cp-title">{warn ? '⚠ ' : '📘 '}{m.title}</b>

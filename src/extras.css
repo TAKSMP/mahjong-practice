@@ -65,7 +65,7 @@
   background:linear-gradient(160deg,#2c4a3a,#14261d); border:1px solid #c39b63; border-radius:5px; color:#eaf6e6; font-size:clamp(12px,3dvh,20px); font-family:serif; font-weight:800; }
 .game .learn-fab span { font-size:clamp(8px,1.9dvh,13px); writing-mode:vertical-rl; letter-spacing:.1em; }
 .game .learn-fab.on { background:linear-gradient(160deg,#6b8e3a,#2c4a1d); }
-.game .coach-popup { position:absolute; z-index:26; top:11%; right:max(8.5vw, calc(var(--safe-r,0px) + 46px)); width:min(31vw, 290px); max-height:56%;
+.game .coach-popup { position:absolute; z-index:60; top:11%; right:max(8.5vw, calc(var(--safe-r,0px) + 46px)); width:min(31vw, 290px); max-height:56%;
   display:flex; flex-direction:column; border-radius:6px; background:linear-gradient(#18263ff5,#0c1526f5); border:1px solid #c9a062; color:#eef2f8;
   box-shadow:0 8px 24px #000c; font-size:clamp(10px,2.6dvh,14px); line-height:1.42; animation:cp-in .2s cubic-bezier(.2,.9,.3,1.2) both; }
 .game .coach-popup.cp-open { width:min(46vw, 430px); max-height:62%; }
@@ -101,3 +101,6 @@
 .game:not(.webgl-active) [data-coach='danger'] .tile-body, .game:not(.webgl-active) .tile[data-coach='danger'] .tile-body { outline:3px double #ff4d4d; }
 .game:not(.webgl-active) [data-coach='shape'] .tile-body, .game:not(.webgl-active) .tile[data-coach='shape'] .tile-body { outline:3px dashed #c07bff; }
 .game:not(.webgl-active) [data-coach='dora'] .tile-body, .game:not(.webgl-active) .tile[data-coach='dora'] .tile-body { outline:3px solid #ffc21a; }
+
+.game .coach-popup.cp-end { top:auto; right:auto; left:max(2vw, var(--safe-l,0px)); bottom:2dvh; max-height:46%; width:min(36vw, 330px); }
+.game .coach-popup.cp-end.cp-open { max-height:70%; width:min(44vw, 420px); }

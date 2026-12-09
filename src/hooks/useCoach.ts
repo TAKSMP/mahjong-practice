@@ -112,7 +112,9 @@ export function useCoach(
         }
       }
       saveCoachStore(store.current)
-      show(chosen)
+      // 和了・流局の解説は、和了の演出が終わるころに出す
+      if (timing === 'win' || timing === 'draw-game') window.setTimeout(() => show(chosen), 4200)
+      else show(chosen)
     },
     [gameRef, show],
   )

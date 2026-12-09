@@ -3,7 +3,7 @@ import { DEFAULT_RULES } from '../../engine/rules'
 import { parseKinds, type Tile } from '../../engine/tiles'
 
 /** 自分の手牌と捨て牌を指定した局面を作る（他家の手牌は使わない） */
-export function stateWith(hand: string, o: { myDiscards?: string; otherDiscards?: string[]; riichi?: number[]; dora?: string } = {}): GameState {
+export function stateWith(hand: string, o: { myDiscards?: string; otherDiscards?: string[]; riichi?: number[]; dora?: string; myMelds?: { type: 'chi' | 'pon' | 'ankan'; tiles: string; from?: number }[] } = {}): GameState {
   const s = createGame({ ...DEFAULT_RULES, aka: 0 } as typeof DEFAULT_RULES, 1)
   const used = new Set<number>()
   const take = (k: number): Tile => {
@@ -18,7 +18,7 @@ export function stateWith(hand: string, o: { myDiscards?: string; otherDiscards?
   }
   s.redTiles = []
   s.players[0].hand = parseKinds(hand).map(take)
-  s.players[0].melds = []
+  s.players[0].melds = (o.myMelds ?? []).map((m) => ({ type: m.type, tiles: parseKinds(m.tiles).map(take), from: m.from }))
   s.players[0].riichi = false
   s.players[0].drawn = s.players[0].hand.length === 14 ? s.players[0].hand[13] : null
   let seq = 0
