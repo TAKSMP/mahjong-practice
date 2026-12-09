@@ -14,6 +14,8 @@ export interface ViewDiscard {
   riichi: boolean
   /** 鳴かれた牌（河には残らない） */
   called: boolean
+  /** 局内の打牌の通し番号（リーチ後に通った牌の判定用） */
+  seq: number
 }
 
 export interface ViewMeld {
@@ -129,7 +131,7 @@ export function buildView(s: GameState): CoachView {
   for (const k of dora) (visible[k]++, outside[k]++)
   const players: ViewPlayer[] = s.players.map((p, seat) => ({
     seat,
-    discards: p.discards.map((d) => ({ tile: d.tile, kind: kindOf(d.tile), tsumogiri: d.tsumogiri, riichi: d.riichi, called: d.calledBy !== null })),
+    discards: p.discards.map((d) => ({ tile: d.tile, kind: kindOf(d.tile), tsumogiri: d.tsumogiri, riichi: d.riichi, called: d.calledBy !== null, seq: d.seq })),
     melds: p.melds.map((m) => ({ type: m.type, kinds: m.tiles.map(kindOf), from: m.from })),
     riichi: p.riichi,
     score: p.score,

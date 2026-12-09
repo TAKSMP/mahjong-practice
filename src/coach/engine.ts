@@ -12,13 +12,14 @@ import { POINT_RULES } from './rules/points'
 import { FURITEN_RULES } from './rules/furiten'
 import { CALL_RULES } from './rules/calls'
 import { RIICHI_RULES } from './rules/riichi'
+import { DEFENSE_RULES } from './rules/defense'
 import type { CoachMatch, CoachRule, CoachTiming } from './types'
 import { buildView, makeContext, type CoachContext } from './view'
 import type { GameState } from '../engine/game'
 import type { Tile } from '../engine/tiles'
 
 /** 登録されている学習ルール。追加・削除はこの配列を編集する */
-export const COACH_RULES: CoachRule[] = [...EFFICIENCY_RULES, ...ISOLATED_RULES, ...SHAPE_RULES, ...WAIT_RULES, ...IISHANTEN_RULES, ...DORA_RULES, ...YAKU_RULES, ...POINT_RULES, ...FURITEN_RULES, ...CALL_RULES, ...RIICHI_RULES]
+export const COACH_RULES: CoachRule[] = [...EFFICIENCY_RULES, ...ISOLATED_RULES, ...SHAPE_RULES, ...WAIT_RULES, ...IISHANTEN_RULES, ...DORA_RULES, ...YAKU_RULES, ...POINT_RULES, ...FURITEN_RULES, ...CALL_RULES, ...RIICHI_RULES, ...DEFENSE_RULES]
 
 export const ruleById = (id: string) => COACH_RULES.find((r) => r.id === id)
 

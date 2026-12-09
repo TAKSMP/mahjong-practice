@@ -28,6 +28,8 @@ export function stateWith(hand: string, o: { myDiscards?: string; otherDiscards?
     if (i > 0) {
       p.melds = []
       p.riichi = !!o.riichi?.includes(i)
+      // リーチ者は最後の捨て牌を宣言牌にする
+      if (p.riichi && p.discards.length) p.discards[p.discards.length - 1].riichi = true
     }
   })
   // ドラ表示牌（他の牌と重複しないように取り直す）
