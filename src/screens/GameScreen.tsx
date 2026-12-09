@@ -30,6 +30,7 @@ import { doraFromIndicator, kindLabel, kindOf, toCounts, type Tile } from '../en
 import { waitingKinds } from '../engine/shanten'
 import { MeldView, Table, isRedTile, setRedTiles } from '../components/Table'
 import { useDealFlow, RoundFlow, FinalFlow } from '../components/RoundFlow'
+import { CoachList } from '../components/CoachList'
 import { visibleCounts, isDiscardFuriten } from '../engine/game'
 import { waitDetails } from '../engine/analysis'
 import { TileName, TileView } from '../components/Tile'
@@ -793,6 +794,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
           {aimView && hintMode !== 'off' && !isEnd ? <AimPanel s={s} onClose={() => setAimView(false)} /> : (
             <div className="panel-wrap">{panel ?? <div className="wide-coach-empty">{hintMode === 'off' ? 'サポートなしで対局中' : '相手の打牌を待っています。'}</div>}</div>
           )}
+          {coachOpen && !isEnd ? <CoachList s={s} ver={ver} /> : null}
         </aside>
         <div className="actions">
           {buttons}

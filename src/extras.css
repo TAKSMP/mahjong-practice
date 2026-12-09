@@ -43,3 +43,19 @@
 .game .fb-popup-actions:empty { display:none; }
 .game .fb-popup-actions button { border:1px solid #a88757; background:linear-gradient(#31486e,#17263e); color:#f9e8bf; font-weight:700; font-size:.9em; padding:3px 10px; border-radius:3px; cursor:pointer; }
 @keyframes fb-pop-in { 0% { opacity:0; transform:translateY(-8px) scale(.96); } 100% { opacity:1; transform:none; } }
+
+/* 学習パターン（第1段階：サポート欄の一覧） */
+.coach-list { margin-top:8px; border-top:1px solid #a7804e66; padding-top:6px; font-size:clamp(10px,2.5dvh,14px); }
+.coach-list-head { font-weight:800; color:#ffd88a; margin-bottom:4px; }
+.coach-item { background:#0e1a2ecc; border:1px solid #3e5a86; border-radius:4px; padding:4px 7px; margin-bottom:5px; }
+.coach-item summary { cursor:pointer; display:flex; gap:6px; align-items:baseline; flex-wrap:wrap; }
+.coach-cat { font-size:.78em; color:#0e1a2e; background:#c9a062; border-radius:3px; padding:0 5px; }
+.coach-line { margin:3px 0; line-height:1.45; color:#e4ebf6; }
+.coach-line i { font-style:normal; font-size:.72em; border-radius:3px; padding:0 4px; margin-right:5px; vertical-align:1px; }
+.coach-line.b-calc i { background:#2f6fb8; color:#fff; }
+.coach-line.b-rule i { background:#2f8f45; color:#fff; }
+.coach-line.b-heuristic i { background:#6b6f78; color:#fff; }
+.coach-line.b-heuristic { color:#cfd5df; }
+.coach-rec { color:#ffe28a; font-weight:700; }
+.coach-cmp { font-size:.9em; color:#bcd0ee; }
+.coach-caution { font-size:.9em; }
