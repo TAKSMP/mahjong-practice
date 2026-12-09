@@ -1,5 +1,5 @@
 // ネットワーク優先・失敗したらキャッシュ（オフライン用）
-const CACHE = 'mj-practice-v1'
+const CACHE = 'mj-practice-v2'
 
 self.addEventListener('install', (e) => {
   self.skipWaiting()
