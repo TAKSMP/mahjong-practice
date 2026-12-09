@@ -1,3 +1,45 @@
 /* 対局画面の追加ボタン（描画パッチ webgl.css / table3d.css とは別に管理する） */
 .game .names-fab { position:absolute; z-index:7; top:36%; left:max(5.2vw,var(--safe-l,0px)); right:auto; bottom:auto; padding:5px 6px; border-radius:3px; font-family:serif; font-size:clamp(9px,2.2dvh,18px); white-space:nowrap; background:linear-gradient(#263c62,#16233d); color:#d8c39c; border:1px solid #a7804e; }
 .game .names-fab.on { background:#8c673b; color:#fff4d9; }
+
+/* 相手の副露は、雀魂と同じく各自の右手側（画面では 対面=左端、下家=奥、上家=手前）に置く。
+   1つ目の副露ほど卓の角寄り。手牌との間を少しあける */
+@media (orientation: landscape) {
+  .game .wide-rack-1 .wide-rack-row,
+  .game .wide-rack-2 .wide-rack-row,
+  .game .wide-rack-3 .wide-rack-row { flex-direction: row-reverse; }
+  .game .wide-rack-1 .wide-rack-melds,
+  .game .wide-rack-2 .wide-rack-melds,
+  .game .wide-rack-3 .wide-rack-melds { margin-right: calc(var(--rack) * 0.9); gap: calc(var(--rack) * 0.25); }
+}
+
+/* 牌効率の数字の表示切り替え（牌名ボタンと同じ見た目） */
+.game .eff-fab { position:absolute; z-index:7; top:72%; left:max(5.2vw,var(--safe-l,0px)); right:auto; bottom:auto; padding:5px 6px; border-radius:3px; font-family:serif; font-size:clamp(9px,2.2dvh,18px); white-space:nowrap; background:linear-gradient(#263c62,#16233d); color:#d8c39c; border:1px solid #a7804e; }
+.game .eff-fab.on { background:#8c673b; color:#fff4d9; }
+
+/* 「打った後」：打牌の評価のポップアップ */
+.game .fb-popup {
+  position:absolute; z-index:24; top:13%; right:max(8.5vw, calc(var(--safe-r,0px) + 44px));
+  width:min(38vw, 340px); padding:7px 10px 8px; border-radius:6px;
+  background:linear-gradient(#1c2b47f4,#0f1a2ef4); border:1px solid #c9a062; color:#f3ead6;
+  box-shadow:0 8px 22px #000b; font-size:clamp(10px,2.7dvh,15px); line-height:1.4;
+  animation:fb-pop-in .22s cubic-bezier(.2,.9,.3,1.2) both;
+}
+.game .fb-popup.fb-best { border-color:#7fd08a; }
+.game .fb-popup.fb-good { border-color:#8fc0ff; }
+.game .fb-popup.fb-soso { border-color:#e8b35a; }
+.game .fb-popup.fb-bad { border-color:#ff7b6b; box-shadow:0 8px 22px #000b, 0 0 0 1px #ff7b6b55; }
+.game .fb-popup-head { display:flex; align-items:center; gap:6px; margin-bottom:3px; }
+.game .fb-popup-head b { flex:1; min-width:0; font-size:1.05em; }
+.game .fb-popup-close { border:0; background:transparent; color:#f3ead6; font-size:1.3em; line-height:1; padding:0 2px; cursor:pointer; }
+.game .fb-popup .vbadge { flex:none; font-size:.82em; padding:1px 6px; border-radius:3px; font-weight:800; }
+.game .fb-popup .v-best { background:#2f8f45; color:#fff; }
+.game .fb-popup .v-good { background:#2f6fb8; color:#fff; }
+.game .fb-popup .v-soso { background:#b07a1e; color:#fff; }
+.game .fb-popup .v-bad { background:#b8352a; color:#fff; }
+.game .fb-popup-line { color:#dbe4f3; font-size:.92em; }
+.game .fb-popup-line.warn { color:#ffb2a8; }
+.game .fb-popup-actions { display:flex; gap:6px; justify-content:flex-end; margin-top:5px; }
+.game .fb-popup-actions:empty { display:none; }
+.game .fb-popup-actions button { border:1px solid #a88757; background:linear-gradient(#31486e,#17263e); color:#f9e8bf; font-weight:700; font-size:.9em; padding:3px 10px; border-radius:3px; cursor:pointer; }
+@keyframes fb-pop-in { 0% { opacity:0; transform:translateY(-8px) scale(.96); } 100% { opacity:1; transform:none; } }

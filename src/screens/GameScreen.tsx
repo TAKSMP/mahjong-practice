@@ -67,6 +67,8 @@ const POLICIES: { v: Policy; label: string; desc: string }[] = [
 ]
 const TAG_MARK: Record<HintTag, string> = { best: '◎', good: '○', ok: '△', bad: '×', forbidden: '' }
 
+const VERDICT_LABEL = { best: '最善', good: '良い', soso: 'もう一歩', bad: '要注意' } as const
+
 export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewGame, onGameFinished, onRoundFinished, onOpenHelp, onOpenReport }: Props) {
   const gameRef = useRef<GameState>(initial)
   const [ver, setVer] = useState(0)
@@ -92,6 +94,16 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
   const [coachOpen, setCoachOpen] = useState(false)
   const [heldTile, setHeldTile] = useState<Tile | null>(null)
   const [waitOpen, setWaitOpen] = useState(false)
+  // 「打った後」：打牌の評価をポップアップで出す（よい打牌は数秒で自動で閉じる）
+  const [fbPopup, setFbPopup] = useState(false)
+  useEffect(() => {
+    if (!feedback) { setFbPopup(false); return }
+    setFbPopup(true)
+    const ms = feedback.verdict === 'best' ? 3200 : feedback.verdict === 'good' ? 4500 : 0
+    if (!ms) return
+    const id = window.setTimeout(() => setFbPopup(false), ms)
+    return () => window.clearTimeout(id)
+  }, [feedback])
   const coachTouch = useRef<{ x: number; y: number } | null>(null)
   const handPointer = useRef<{ tile: Tile; x: number; y: number } | null>(null)
   const suppressHandClick = useRef(false)
@@ -439,7 +451,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
         }}
         onClick={() => { if (suppressHandClick.current) { suppressHandClick.current = false; return } onTileTap(t) }}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTileTap(t) } }}>
-        {h && h.tag !== 'forbidden' ? (
+        {h && h.tag !== 'forbidden' && settings.showEff ? (
           <div className={`hint-badge tag-${h.tag}`}>
             <span className="hint-mark">{TAG_MARK[h.tag]}</span>
             <span className="hint-num">{h.badge}</span>
@@ -711,6 +723,8 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
         onHands={!isEnd ? () => onSettingsChange({ ...settings, openHands: !settings.openHands }) : undefined}
         handsOn={showHands}
         onNames={() => onSettingsChange({ ...settings, showNames: !settings.showNames })}
+        onEff={hintMode === 'before' && !isEnd ? () => onSettingsChange({ ...settings, showEff: !settings.showEff }) : undefined}
+        effOn={settings.showEff}
         namesOn={settings.showNames}
       />
       {riichiMode && !isEnd ? <div className="fx-riichi-guide">リーチする牌を選んでください</div> : null}
@@ -723,6 +737,24 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
           <small>残り枚数は公開情報から計算</small>
         </div> : null}
       </> : null}
+      {fbPopup && feedback && hintMode === 'after' && !coachOpen && !isEnd ? (
+        <div className={`fb-popup fb-${feedback.verdict}`} role="status" aria-live="polite">
+          <div className="fb-popup-head">
+            <span className={`vbadge v-${feedback.verdict}`}>{VERDICT_LABEL[feedback.verdict]}</span>
+            <b>{feedback.title}</b>
+            <button className="fb-popup-close" onClick={() => setFbPopup(false)} aria-label="評価を閉じる">×</button>
+          </div>
+          {feedback.lines.slice(0, 2).map((l, i) => (
+            <div key={i} className={`fb-popup-line ${l.startsWith('⚠') ? 'warn' : ''}`}>{l}</div>
+          ))}
+          <div className="fb-popup-actions">
+            {feedback.lines.length > 2 || (feedback.terms?.length ?? 0) > 0 ? (
+              <button onClick={() => { setFbPopup(false); setAimView(false); setCoachOpen(true) }}>くわしく</button>
+            ) : null}
+            {undo.length > 0 && feedback.verdict !== 'best' ? <button onClick={doUndo}>↩ 待った</button> : null}
+          </div>
+        </div>
+      ) : null}
       <button className="coach-handle" aria-label="打ち筋サポートを開く" aria-expanded={coachOpen}
         onClick={() => { setAimView(false); setCoachOpen(true) }}
         onTouchStart={(e) => { coachTouch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY } }}
@@ -772,6 +804,9 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
                 <TileView kind={k} className="tile-xs" /> {t === 'ankan' ? '暗槓' : '加槓'}
               </button>
             ))}
+            <button className="pick" onClick={() => setKanPick(false)}>
+              やめる
+            </button>
           </div>
         ) : null}
         {chiPick ? (

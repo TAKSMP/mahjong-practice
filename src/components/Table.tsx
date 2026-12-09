@@ -48,6 +48,8 @@ export function Table({
   handsOn,
   onNames,
   namesOn,
+  onEff,
+  effOn,
 }: {
   s: GameState
   bubble: GameEvent | null
@@ -61,6 +63,9 @@ export function Table({
   /** 手牌の下の牌の名前（カタカナ）を表示／非表示にする（なければボタンを出さない） */
   onNames?: () => void
   namesOn?: boolean
+  /** 打つ前のヒントの牌効率の数字を表示／非表示にする（なければボタンを出さない） */
+  onEff?: () => void
+  effOn?: boolean
 }) {
   setRedTiles(s.redTiles)
   const ph = s.phase
@@ -80,6 +85,11 @@ export function Table({
       {onNames ? (
         <button className={`names-fab ${namesOn ? 'on' : ''}`} onClick={onNames} aria-pressed={!!namesOn}>
           🔤 牌名{namesOn ? ' ON' : ' OFF'}
+        </button>
+      ) : null}
+      {onEff ? (
+        <button className={`eff-fab ${effOn ? 'on' : ''}`} onClick={onEff} aria-pressed={!!effOn}>
+          📊 効率{effOn ? ' ON' : ' OFF'}
         </button>
       ) : null}
       {onHands ? (

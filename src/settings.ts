@@ -22,6 +22,8 @@ export interface AppSettings {
   policy: Policy
   /** 練習モード：相手の手牌を表向きで見る */
   openHands: boolean
+  /** 打つ前のヒント：手牌の上の牌効率の数字（◎・有効牌の枚数）を表示する */
+  showEff: boolean
   /** 効果音 */
   se: boolean
   /** 効果音の大きさ（0〜100） */
@@ -37,6 +39,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   callAdvice: true,
   policy: 'auto',
   openHands: false,
+  showEff: true,
   se: true,
   seVolume: 70,
 }

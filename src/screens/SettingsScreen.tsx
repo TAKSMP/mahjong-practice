@@ -100,6 +100,7 @@ export function SettingsScreen({ rules, settings, onRules, onSettings, onBack }:
         />
         <Toggle label="鳴き・ロンの助言" desc="ポン・チーできるときに、鳴くべきかどうかの理由を表示" value={settings.callAdvice} onChange={(v) => st('callAdvice', v)} />
         <Toggle label="牌の名前を表示" desc="手牌の下に「ウーワン」「トン」などの名前（カタカナの読み方）を出します。クイズの手牌の下にも出ます" value={settings.showNames} onChange={(v) => st('showNames', v)} />
+        <Toggle label="牌効率の数字を表示" desc="「打つ前」のヒントで、手牌の上に ◎ と有効牌の残り枚数を出します。対局中は画面左の「📊 効率」ボタンでも切り替えられます" value={settings.showEff} onChange={(v) => st('showEff', v)} />
         <Toggle label="鳴きの確認をしない" desc="ロン以外の鳴きは自動でスルー（門前の練習に）" value={settings.autoPassCalls} onChange={(v) => st('autoPassCalls', v)} />
         <Choice
           label="CPUの強さ"
