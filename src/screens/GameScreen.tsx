@@ -29,6 +29,8 @@ import {
 import { doraFromIndicator, kindLabel, kindOf, toCounts, type Tile } from '../engine/tiles'
 import { waitingKinds } from '../engine/shanten'
 import { MeldView, Table, isRedTile, setRedTiles } from '../components/Table'
+import { useDealFlow, RoundFlow, FinalFlow } from '../components/RoundFlow'
+import { visibleCounts, isDiscardFuriten } from '../engine/game'
 import { TileName, TileView } from '../components/Tile'
 import { GameEndOverlay, RoundResultOverlay } from '../components/ResultOverlay'
 import { AimPanel } from '../components/AimPanel'
@@ -87,6 +89,8 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
   const [kanPick, setKanPick] = useState(false)
   const [bubble, setBubble] = useState<GameEvent | null>(null)
   const [coachOpen, setCoachOpen] = useState(false)
+  const [heldTile, setHeldTile] = useState<Tile | null>(null)
+  const [waitOpen, setWaitOpen] = useState(false)
   const coachTouch = useRef<{ x: number; y: number } | null>(null)
   const handPointer = useRef<{ tile: Tile; x: number; y: number } | null>(null)
   const suppressHandClick = useRef(false)
@@ -127,6 +131,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
   const reportedRound = useRef<number>(initial.phase.type === 'roundEnd' ? initial.roundNo : -1)
   const reportedGame = useRef(false)
   const s = gameRef.current
+  const deal = useDealFlow(s, wideLandscape)
   setRedTiles(s.redTiles)
   const ph = s.phase
   const me = s.players[0]
@@ -163,7 +168,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
   useEffect(() => {
     const st = gameRef.current
     const p = st.phase
-    if (menu || !wideLandscape) return
+    if (menu || !wideLandscape || deal.active) return
     if (p.type === 'roundEnd') {
       if (reportedRound.current !== st.roundNo) {
         reportedRound.current = st.roundNo
@@ -219,11 +224,12 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
     }, delay * f)
     return () => clearTimeout(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ver, menu, wideLandscape, settings.speed, settings.cpuLevel, settings.autoPassCalls])
+  }, [ver, menu, wideLandscape, deal.active, settings.speed, settings.cpuLevel, settings.autoPassCalls])
 
   // 自分の手番が来たら選択をリセット
   useEffect(() => {
     if (!myAction) {
+      setHeldTile(null)
       setSelected(null)
       setRiichiMode(false)
       setKanPick(false)
@@ -245,7 +251,9 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
   }, [ver, myResponse, settings.callAdvice, hintMode, settings.policy])
 
   const pushUndo = () => {
-    setUndo((u) => [...u.slice(-9), { state: cloneState(gameRef.current), feedbackLen: roundFeedback.length }])
+    // 更新関数の中で複製すると、React の実行タイミング次第で「操作後」の状態を保存してしまうため、ここで先に複製する
+    const snap = { state: cloneState(gameRef.current), feedbackLen: roundFeedback.length }
+    setUndo((u) => [...u.slice(-9), snap])
   }
 
   const doUndo = () => {
@@ -359,7 +367,9 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
   const setHintMode = (m: HintMode) => onSettingsChange({ ...settings, hintMode: m })
 
   // ---- 手牌 ----
-  const handTiles = me.hand.filter((t) => t !== me.drawn)
+  // The engine has already dealt 13 tiles. Show their actual order from the wall until the last sorting step.
+  const initialHand = deal.unsorted ? s.wall.slice(0, 52).filter((t) => me.hand.includes(t)) : me.hand
+  const handTiles = initialHand.filter((t) => t !== me.drawn)
   const drawn = me.drawn !== null && me.hand.includes(me.drawn) ? me.drawn : null
   const selHint = hints && selected !== null ? hints.tiles.get(evalKey(s, selected)) : null
   const threatsExist = !!hints && hints.rec.threats.length > 0
@@ -375,6 +385,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
         aria-pressed={selected === t} aria-disabled={!myAction || disabled}
         onPointerDown={(e) => {
           suppressHandClick.current = false
+          if (myAction && !disabled) setHeldTile(t)
           handPointer.current = { tile: t, x: e.clientX, y: e.clientY }
           if (myAction && !disabled) e.currentTarget.setPointerCapture(e.pointerId)
         }}
@@ -388,12 +399,14 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
           e.currentTarget.style.setProperty('--drag-y', `${Math.min(0, dy)}px`)
         }}
         onPointerCancel={(e) => {
+          setHeldTile(null)
           handPointer.current = null
           e.currentTarget.classList.remove('dragging')
           e.currentTarget.style.removeProperty('--drag-x')
           e.currentTarget.style.removeProperty('--drag-y')
         }}
         onPointerUp={(e) => {
+          setHeldTile(null)
           const start = handPointer.current; handPointer.current = null
           const dragged = e.currentTarget.classList.contains('dragging')
           if (start && start.tile === t && !disabled && myAction && start.y - e.clientY > 24 && Math.abs(start.x - e.clientX) < 100) {
@@ -578,6 +591,28 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
   }
 
   const dora = doraIndicators(s)
+  const doraKinds = dora.map(t => doraFromIndicator(kindOf(t)))
+  const matchTile = heldTile ?? selected
+  const matchKind = myAction && matchTile !== null ? kindOf(matchTile) : ''
+  const waitCandidate = riichiMode && matchTile !== null && myAction && turnOpts?.riichiTiles.some(t => kindOf(t) === kindOf(matchTile)) ? matchTile : null
+  const waitInfo = useMemo(() => {
+    if (deal.active || ph.type === 'roundEnd' || ph.type === 'gameEnd') return null
+    const p = s.players[0]
+    if (riichiMode && waitCandidate === null) return null
+    const remove = waitCandidate ?? p.drawn
+    const hand = remove === null ? p.hand : p.hand.filter(t => t !== remove)
+    if (hand.length + p.melds.length * 3 !== 13) return null
+    const waits = waitingKinds(toCounts(hand), p.melds.length)
+    if (!waits.length) return null
+    const visible = visibleCounts(s, 0), own = toCounts(p.hand)
+    const furiten = p.furitenTemp || p.furitenRiichi || isDiscardFuriten(s, 0, hand) || (waitCandidate !== null && waits.includes(kindOf(waitCandidate)))
+    return { waits: waits.map(kind => ({ kind, remaining: Math.max(0, 4 - own[kind] - visible[kind]) })), furiten }
+    // Game state is mutable; ver is its revision key.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ver, deal.active, riichiMode, waitCandidate, ph.type])
+  const waitKey = waitInfo?.waits.map(w => w.kind).join(',') ?? ''
+  useEffect(() => { if (waitKey) setWaitOpen(true); else setWaitOpen(false) }, [waitKey, riichiMode, waitCandidate])
+  useEffect(() => {setWaitOpen(false); setHeldTile(null)}, [s.roundNo])
   // 河でいちばん新しい捨て牌（誰が切ったかに関わらず）。鳴き・ロンの確認が出ているときは、強く目立たせる
   const lastDiscard = (() => {
     // ロンで終わった局は、和了牌（放銃した牌）
@@ -616,7 +651,9 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
   }
 
   return (
-    <div className={`game ${showHands ? 'hands-on' : ''}`} data-motion-speed={settings.speed}>
+    <div className={`game ${showHands ? 'hands-on' : ''}`} data-motion-speed={settings.speed} data-deal-count={deal.count}
+      data-fx-dora={doraKinds.join(' ')} data-fx-match={matchKind}
+      data-fx-win-tiles={ph.type === 'roundEnd' ? s.roundResult?.wins.map(w => w.tile).join(' ') ?? '' : ''}>
       <div className="topbar">
         <button className="icon-btn" onClick={() => setMenu(true)} aria-label="メニュー">
           ⚙
@@ -647,6 +684,16 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
         onNames={() => onSettingsChange({ ...settings, showNames: !settings.showNames })}
         namesOn={settings.showNames}
       />
+      {riichiMode && !isEnd ? <div className="fx-riichi-guide">リーチする牌を選んでください</div> : null}
+      {waitInfo && !isEnd ? <>
+        <button className="fx-wait-toggle" aria-label="待ち牌を表示" aria-expanded={waitOpen} onClick={() => setWaitOpen(v => !v)}>！</button>
+        {waitOpen ? <div className="fx-wait-box" role="status">
+          <div className="fx-wait-heading"><b>{waitCandidate !== null ? `${kindLabel(kindOf(waitCandidate))} 切りの待ち` : '待ち牌（形）'}</b><button onClick={() => setWaitOpen(false)} aria-label="待ち牌を閉じる">×</button></div>
+          <div className="fx-waits">{waitInfo.waits.map(w => <div className="fx-wait-item" key={w.kind}><TileView kind={w.kind}/><small>残り {w.remaining}</small></div>)}</div>
+          {waitInfo.furiten ? <div className="fx-furiten">フリテン（ロン不可）</div> : null}
+          <small>残り枚数は公開情報から計算</small>
+        </div> : null}
+      </> : null}
       <button className="coach-handle" aria-label="打ち筋サポートを開く" aria-expanded={coachOpen}
         onClick={() => { setAimView(false); setCoachOpen(true) }}
         onTouchStart={(e) => { coachTouch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY } }}
@@ -733,6 +780,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
       </div>
 
       {resultShown && ph.type === 'roundEnd' ? (
+        <RoundFlow key={s.roundNo} s={s} onNext={() => { nextRound(gameRef.current); bump() }} details={
         <RoundResultOverlay
           s={s}
           feedback={hintMode === 'off' ? [] : roundFeedback}
@@ -742,7 +790,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
           }}
           onUndo={undo.length > 0 && hintMode !== 'off' ? doUndo : undefined}
           onHide={hideResultNow}
-        />
+        />} />
       ) : null}
       {resultHidden ? (
         <div className="result-bar">
@@ -778,7 +826,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
           </div>
         </div>
       ) : null}
-      {resultShown && ph.type === 'gameEnd' ? <GameEndOverlay s={s} onAgain={onNewGame} onTitle={onExit} onHide={hideResultNow} onReport={onOpenReport} /> : null}
+      {resultShown && ph.type === 'gameEnd' ? <FinalFlow s={s} onAgain={onNewGame} onTitle={onExit} onReport={onOpenReport} details={<GameEndOverlay s={s} onAgain={onNewGame} onTitle={onExit} onHide={hideResultNow} onReport={onOpenReport} />} /> : null}
 
       {menu ? (
         <div className="overlay" onClick={() => setMenu(false)}>
