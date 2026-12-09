@@ -76,6 +76,8 @@ export interface CoachView {
   /** 自分の手にある赤牌の枚数 */
   myAka: number
   dealerSeat: number
+  /** 最初の親（同点の順位決めに使う） */
+  startDealer: number
   /** 局の連番（同じ局の判定をまとめるため） */
   roundNo: number
   /** 自分に鳴き・ロンの確認が出ているとき（自分の選択肢は自分に見える情報） */
@@ -169,6 +171,7 @@ export function buildView(s: GameState): CoachView {
     myMelds: me.melds.map((m) => ({ type: m.type, kinds: m.tiles.map(kindOf), from: m.from })),
     myAka: [...me.hand, ...me.melds.flatMap((m) => m.tiles)].filter((t) => s.redTiles.includes(t)).length,
     dealerSeat: s.dealer,
+    startDealer: s.startDealer,
     roundNo: s.roundNo,
     callChance: callChanceOf(s),
     turnOpts: s.phase.type === 'action' && s.turn === 0 ? turnOptsOf(s) : null,
