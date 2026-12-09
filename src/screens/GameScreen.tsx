@@ -48,6 +48,7 @@ interface Props {
   onGameFinished: (s: GameState) => void
   onRoundFinished: (s: GameState, feedback: Feedback[]) => void
   onOpenHelp: () => void
+  onOpenReport: () => void
 }
 
 interface Snap {
@@ -63,7 +64,7 @@ const POLICIES: { v: Policy; label: string; desc: string }[] = [
 ]
 const TAG_MARK: Record<HintTag, string> = { best: '◎', good: '○', ok: '△', bad: '×', forbidden: '' }
 
-export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewGame, onGameFinished, onRoundFinished, onOpenHelp }: Props) {
+export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewGame, onGameFinished, onRoundFinished, onOpenHelp, onOpenReport }: Props) {
   const gameRef = useRef<GameState>(initial)
   const [ver, setVer] = useState(0)
   const bump = useCallback(() => setVer((v) => v + 1), [])
@@ -257,7 +258,8 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
     if (!canDiscard(st, 0, tile)) return
     pushUndo()
     let fb: Feedback | null = null
-    if (hintMode !== 'off' && !st.players[0].riichi) fb = discardFeedback(st, 0, tile, riichi, settings.policy)
+    // ヒントの設定に関係なく、AI分析レポートのために評価は記録する
+    if (!st.players[0].riichi) fb = discardFeedback(st, 0, tile, riichi, settings.policy)
     applyTurnAction(st, { type: 'discard', tile, riichi })
     setSelected(null)
     setRiichiMode(false)
@@ -663,7 +665,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
       {resultShown && ph.type === 'roundEnd' ? (
         <RoundResultOverlay
           s={s}
-          feedback={roundFeedback}
+          feedback={hintMode === 'off' ? [] : roundFeedback}
           onNext={() => {
             nextRound(gameRef.current)
             bump()
@@ -706,7 +708,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
           </div>
         </div>
       ) : null}
-      {resultShown && ph.type === 'gameEnd' ? <GameEndOverlay s={s} onAgain={onNewGame} onTitle={onExit} onHide={hideResultNow} /> : null}
+      {resultShown && ph.type === 'gameEnd' ? <GameEndOverlay s={s} onAgain={onNewGame} onTitle={onExit} onHide={hideResultNow} onReport={onOpenReport} /> : null}
 
       {menu ? (
         <div className="overlay" onClick={() => setMenu(false)}>

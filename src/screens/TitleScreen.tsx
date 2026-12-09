@@ -15,7 +15,8 @@ interface Props {
   onSettings: () => void
   onHelp: () => void
   onQuiz: () => void
-  onReview: () => void
+  onReport: () => void
+  reportCount: number
   quizMastered: number
   quizTotal: number
   onResetStats: () => void
@@ -24,7 +25,7 @@ interface Props {
 const HINT_JP = { before: '打つ前のヒント', after: '打った直後の指摘', off: 'なし' }
 const LEVEL_JP = { weak: 'よわい', normal: 'ふつう', strong: 'つよい' }
 
-export function TitleScreen({ canResume, stats, rules, settings, onStart, onResume, onSettings, onHelp, onQuiz, onReview, quizMastered, quizTotal, onResetStats }: Props) {
+export function TitleScreen({ canResume, stats, rules, settings, onStart, onResume, onSettings, onHelp, onQuiz, onReport, reportCount, quizMastered, quizTotal, onResetStats }: Props) {
   const [confirmReset, setConfirmReset] = useState(false)
   const v = stats.verdicts
   const totalV = v.best + v.good + v.soso + v.bad
@@ -55,9 +56,9 @@ export function TitleScreen({ canResume, stats, rules, settings, onStart, onResu
             型で覚えて、実戦で使える力に（覚えた {quizMastered} / {quizTotal}）
           </small>
         </button>
-        <button className="btn btn-review" onClick={onReview}>
-          📷 スクショで局面の振り返り
-          <small>雀魂などの対局画面から、最善の切り方と理由を表示</small>
+        <button className="btn btn-review" onClick={onReport}>
+          📊 AI分析レポート
+          <small>{reportCount > 0 ? `対局ごとに、打牌をAIの推奨と比べて評価（${reportCount}件）` : '対局が終わると、打牌をAIの推奨と比べて評価します'}</small>
         </button>
         <button className="btn btn-sub" onClick={onSettings}>
           ⚙ ルール・サポート設定

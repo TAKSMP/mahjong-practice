@@ -1,14 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Feedback } from './engine/advisor'
-import { createGame, ranking, type GameState } from './engine/game'
+import { createGame, ranking, roundLabel, type GameState } from './engine/game'
 import { configureSound } from './sound'
 import type { Rules } from './engine/rules'
 import { GameScreen } from './screens/GameScreen'
 import { EMPTY_QUIZ, loadQuizProgress, saveQuizProgress, summarize, type QuizProgress } from './quiz/progress'
 import { QUESTIONS } from './quiz'
+import { addReport, loadReports, saveReports, toDecisions, type GameReport, type ReportRound } from './report/report'
 import { HelpScreen } from './screens/HelpScreen'
+import { ReportScreen } from './screens/ReportScreen'
 import { QuizScreen } from './screens/QuizScreen'
-import { ReviewScreen } from './screens/ReviewScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { TitleScreen } from './screens/TitleScreen'
 import {
@@ -25,7 +26,7 @@ import {
   type PlayStats,
 } from './settings'
 
-type Screen = 'title' | 'game' | 'settings' | 'help' | 'quiz' | 'review'
+type Screen = 'title' | 'game' | 'settings' | 'help' | 'quiz' | 'report'
 
 function isValidSave(g: GameState | null): g is GameState {
   return !!g && g.version === 1 && Array.isArray(g.players) && g.players.length === 4 && g.phase?.type !== 'gameEnd'
@@ -40,6 +41,11 @@ export function App() {
   const [quiz, setQuiz] = useState<QuizProgress>(loadQuizProgress)
   const [game, setGame] = useState<GameState | null>(null)
   const [gameKey, setGameKey] = useState(0)
+  const [reports, setReports] = useState<GameReport[]>(loadReports)
+  const [reportId, setReportId] = useState<string | null>(null)
+  // 今の対局の、局ごとの打牌の記録（終局でレポートにまとめる）
+  const draftRounds = useRef<ReportRound[]>([])
+  const lastReportId = useRef<string | null>(null)
   const [saved, setSaved] = useState<GameState | null>(() => {
     const g = loadSavedGame<GameState>()
     return isValidSave(g) ? g : null
@@ -50,10 +56,13 @@ export function App() {
   useEffect(() => saveRules(rules), [rules])
   useEffect(() => saveStats(stats), [stats])
   useEffect(() => saveQuizProgress(quiz), [quiz])
+  useEffect(() => saveReports(reports), [reports])
 
   const startNew = () => {
     const g = createGame(rules)
     saveGame(g)
+    draftRounds.current = []
+    lastReportId.current = null
     setGame(g)
     setGameKey((k) => k + 1)
     setScreen('game')
@@ -61,6 +70,9 @@ export function App() {
 
   const resume = () => {
     if (!saved) return
+    // 途中から再開した対局は、再開後の打牌だけを分析する
+    draftRounds.current = []
+    lastReportId.current = null
     setGame(saved)
     setGameKey((k) => k + 1)
     setScreen('game')
@@ -84,16 +96,30 @@ export function App() {
       for (const f of fb) n.verdicts[f.verdict]++
       return n
     })
+    draftRounds.current.push({ label: roundLabel(s), decisions: toDecisions(fb), delta: s.roundResult?.scoreDelta[0] ?? 0 })
   }
 
   const onGameFinished = (s: GameState) => {
+    const order = s.final?.order ?? ranking(s)
     setStats((st) => {
       const n = structuredClone(st)
       n.games++
-      const order = s.final?.order ?? ranking(s)
       n.ranks[order.indexOf(0)]++
       return n
     })
+    if (draftRounds.current.some((r) => r.decisions.length > 0)) {
+      const now = Date.now()
+      const rep: GameReport = {
+        id: String(now),
+        date: now,
+        rounds: draftRounds.current,
+        rank: order.indexOf(0) + 1,
+        points: s.final?.points[0] ?? null,
+      }
+      lastReportId.current = rep.id
+      setReports((list) => addReport(list, rep))
+    }
+    draftRounds.current = []
     setSaved(null)
   }
 
@@ -114,6 +140,10 @@ export function App() {
           onGameFinished={onGameFinished}
           onRoundFinished={onRoundFinished}
           onOpenHelp={() => openHelp('game')}
+          onOpenReport={() => {
+            setReportId(lastReportId.current)
+            setScreen('report')
+          }}
         />
       </div>
     )
@@ -140,10 +170,10 @@ export function App() {
       </div>
     )
   }
-  if (screen === 'review') {
+  if (screen === 'report') {
     return (
       <div className="app">
-        <ReviewScreen showNames={settings.showNames} onBack={() => setScreen('title')} />
+        <ReportScreen reports={reports} initialId={reportId} onBack={() => setScreen('title')} />
       </div>
     )
   }
@@ -166,7 +196,11 @@ export function App() {
         onSettings={() => setScreen('settings')}
         onHelp={() => openHelp('title')}
         onQuiz={() => setScreen('quiz')}
-        onReview={() => setScreen('review')}
+        onReport={() => {
+          setReportId(null)
+          setScreen('report')
+        }}
+        reportCount={reports.length}
         quizMastered={summarize(quiz, QUESTIONS.map((q) => q.id)).mastered}
         quizTotal={QUESTIONS.length}
         onResetStats={() => setStats(structuredClone(EMPTY_STATS))}
