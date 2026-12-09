@@ -13,14 +13,16 @@ export interface TileProps {
   label?: boolean
   className?: string
   onClick?: () => void
+  discardId?: number
+  modelId?: number
 }
 
-export const TileView = memo(function TileView({ kind, red, back, sideways, dim, label, className, onClick }: TileProps) {
+export const TileView = memo(function TileView({ kind, red, back, sideways, dim, label, className, onClick, discardId, modelId }: TileProps) {
   const cls = ['tile', back ? 'tile-back' : '', sideways ? 'tile-side' : '', dim ? 'tile-dim' : '', red ? 'tile-red' : '', className ?? '']
     .filter(Boolean)
     .join(' ')
   return (
-    <div className={cls} onClick={onClick} role={onClick ? 'button' : undefined}>
+    <div className={cls} data-discard-id={discardId} data-model-id={modelId} data-kind={kind} data-red={!!red} onClick={onClick} role={onClick ? 'button' : undefined}>
       <div className="tile-body">{back ? null : <TileFace kind={kind} red={red} />}</div>
       {label && !back ? <TileName kind={kind} className="tile-label" /> : null}
     </div>

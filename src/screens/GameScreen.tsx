@@ -1,6 +1,6 @@
 // 対局画面
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   beforeHints,
   callAdvice,
@@ -86,7 +86,38 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
   const [chiPick, setChiPick] = useState<Tile[][] | null>(null)
   const [kanPick, setKanPick] = useState(false)
   const [bubble, setBubble] = useState<GameEvent | null>(null)
-  const [showHintPanel, setShowHintPanel] = useState(true)
+  const [coachOpen, setCoachOpen] = useState(false)
+  const coachTouch = useRef<{ x: number; y: number } | null>(null)
+  const handPointer = useRef<{ tile: Tile; x: number; y: number } | null>(null)
+  const suppressHandClick = useRef(false)
+  const flight = useRef<{ tile: Tile; source: DOMRect; node: HTMLElement } | null>(null)
+  // Animate a clone of the selected tile from its old position to the actual new discard.
+  // The game engine still resolves the discard synchronously; animation cannot alter play.
+  useLayoutEffect(() => {
+    const f = flight.current
+    if (!f) return
+    flight.current = null
+    const target = document.querySelector<HTMLElement>(`.game .river [data-discard-id="${f.tile}"]`)
+    if (document.querySelector('.game.webgl-active')) return
+    if (!target || !f.node.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const r = target.getBoundingClientRect()
+    if (!r.width || !f.source.width) return
+    const n = f.node
+    n.classList.add('tile-flight')
+    n.setAttribute('aria-hidden', 'true')
+    n.style.setProperty('--tw', `${f.source.width}px`)
+    Object.assign(n.style, { left: `${f.source.left}px`, top: `${f.source.top}px`, width: `${f.source.width}px`, height: `${f.source.height}px` })
+    document.body.appendChild(n)
+    target.style.visibility = 'hidden'
+    const cleanup = () => { n.remove(); target.style.visibility = '' }
+    const anim = n.animate([
+      { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+      { transform: `translate(${r.left - f.source.left}px, ${r.top - f.source.top}px) scale(${r.width / f.source.width}, ${r.height / f.source.height})`, opacity: 1 },
+    ], { duration: 210, easing: 'cubic-bezier(.15,.65,.24,1)', fill: 'forwards' })
+    anim.onfinish = cleanup
+    anim.oncancel = cleanup
+    return () => { anim.cancel(); cleanup() }
+  }, [ver])
   const [guide, setGuide] = useState<GuideTerm | null>(null)
   // 卓の代わりに「狙える役」の一覧を出す
   const [aimView, setAimView] = useState(false)
@@ -233,7 +264,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
 
   // 鳴き・ロンの確認が出たら、対象の牌（河）が見えるよう、必ず卓の表示に戻す
   useEffect(() => {
-    if (myResponse) setAimView(false)
+    if (myResponse) { setAimView(false); setCoachOpen(false) }
   }, [myResponse])
 
   // 局面が変わったら（次の局・終局・待った）、結果画面の「隠す」を解除する
@@ -260,6 +291,8 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
     let fb: Feedback | null = null
     // ヒントの設定に関係なく、AI分析レポートのために評価は記録する
     if (!st.players[0].riichi) fb = discardFeedback(st, 0, tile, riichi, settings.policy)
+    const source = document.querySelector<HTMLElement>(`.game [data-hand-id="${tile}"] .tile`)
+    if (source) flight.current = { tile, source: source.getBoundingClientRect(), node: source.cloneNode(true) as HTMLElement }
     applyTurnAction(st, { type: 'discard', tile, riichi })
     setSelected(null)
     setRiichiMode(false)
@@ -337,7 +370,42 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
     const disabled = myAction && (!canDiscard(s, 0, t) || (riichiMode && !riichiOk))
     const cls = ['hand-tile', selected === t ? 'selected' : '', disabled ? 'disabled' : '', riichiOk ? 'riichi-ok' : ''].join(' ')
     return (
-      <div key={t} className={cls} onClick={() => onTileTap(t)}>
+      <div key={t} className={cls} data-hand-id={t} role="button" tabIndex={myAction && !disabled ? 0 : -1}
+        aria-label={kindLabel(kindOf(t)) + (isRedTile(t) ? ' 赤牌' : '')}
+        aria-pressed={selected === t} aria-disabled={!myAction || disabled}
+        onPointerDown={(e) => {
+          suppressHandClick.current = false
+          handPointer.current = { tile: t, x: e.clientX, y: e.clientY }
+          if (myAction && !disabled) e.currentTarget.setPointerCapture(e.pointerId)
+        }}
+        onPointerMove={(e) => {
+          const start = handPointer.current
+          if (!start || start.tile !== t || !myAction || disabled) return
+          const dx = e.clientX - start.x, dy = e.clientY - start.y
+          if (Math.abs(dx) + Math.abs(dy) < 7) return
+          e.currentTarget.classList.add('dragging')
+          e.currentTarget.style.setProperty('--drag-x', `${dx}px`)
+          e.currentTarget.style.setProperty('--drag-y', `${Math.min(0, dy)}px`)
+        }}
+        onPointerCancel={(e) => {
+          handPointer.current = null
+          e.currentTarget.classList.remove('dragging')
+          e.currentTarget.style.removeProperty('--drag-x')
+          e.currentTarget.style.removeProperty('--drag-y')
+        }}
+        onPointerUp={(e) => {
+          const start = handPointer.current; handPointer.current = null
+          const dragged = e.currentTarget.classList.contains('dragging')
+          if (start && start.tile === t && !disabled && myAction && start.y - e.clientY > 24 && Math.abs(start.x - e.clientX) < 100) {
+            suppressHandClick.current = true
+            discard(t, riichiMode)
+          } else if (dragged) suppressHandClick.current = true
+          e.currentTarget.classList.remove('dragging')
+          e.currentTarget.style.removeProperty('--drag-x')
+          e.currentTarget.style.removeProperty('--drag-y')
+        }}
+        onClick={() => { if (suppressHandClick.current) { suppressHandClick.current = false; return } onTileTap(t) }}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTileTap(t) } }}>
         {h && h.tag !== 'forbidden' ? (
           <div className={`hint-badge tag-${h.tag}`}>
             <span className="hint-mark">{TAG_MARK[h.tag]}</span>
@@ -506,7 +574,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
         </button>,
       )
     if (callOpts.minkan) buttons.push(<button key="kan" className="act" onClick={() => doRespond({ type: 'minkan' })}>カン</button>)
-    buttons.push(<button key="pass" className={`act act-pass ${rec === 'pass' ? 'rec' : ''}`} onClick={() => doRespond({ type: 'pass' })}>スルー</button>)
+    buttons.push(<button key="pass" className={`act act-pass ${rec === 'pass' ? 'rec' : ''}`} onClick={() => doRespond({ type: 'pass' })}>スキップ</button>)
   }
 
   const dora = doraIndicators(s)
@@ -548,23 +616,19 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
   }
 
   return (
-    <div className={`game ${aimView && hintMode !== 'off' && ph.type !== 'roundEnd' && ph.type !== 'gameEnd' ? 'aim-on' : ''} ${showHands ? 'hands-on' : ''}`}>
+    <div className={`game ${showHands ? 'hands-on' : ''}`} data-motion-speed={settings.speed}>
       <div className="topbar">
         <button className="icon-btn" onClick={() => setMenu(true)} aria-label="メニュー">
-          ☰
+          ⚙
         </button>
         <div className="dora-box">
-          <span className="dora-label">ドラ</span>
-          {dora.map((t) => (
-            <TileView key={t} kind={doraFromIndicator(kindOf(t))} className="tile-xs" />
-          ))}
-        </div>
-        <div className="hint-switch">
-          {(['before', 'after', 'off'] as HintMode[]).map((m) => (
-            <button key={m} className={hintMode === m ? 'on' : ''} onClick={() => setHintMode(m)}>
-              {m === 'before' ? '打つ前' : m === 'after' ? '打った後' : 'なし'}
-            </button>
-          ))}
+          <div className="dora-indicators" title={`ドラ: ${dora.map((t) => kindLabel(doraFromIndicator(kindOf(t)))).join('・')}`}>
+            {Array.from({ length: 5 }, (_, i) => i < dora.length
+              ? <TileView key={i} kind={kindOf(dora[i])} red={isRedTile(dora[i])} className="tile-xs" />
+              : <TileView key={i} kind={0} back className="tile-xs" />)}
+          </div>
+          <span className="dora-label">ドラ表示牌</span>
+          <div className="dora-counters"><span>供託 {s.riichiSticks}</span><span>本場 {s.honba}</span></div>
         </div>
         {undo.length > 0 && hintMode !== 'off' ? (
           <button className="icon-btn" onClick={doUndo} aria-label="待った">
@@ -573,28 +637,34 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
         ) : null}
       </div>
 
-      {aimView && hintMode !== 'off' && ph.type !== 'roundEnd' && ph.type !== 'gameEnd' ? (
-        <AimPanel s={s} onClose={() => setAimView(false)} />
-      ) : (
-        <Table
-          s={s}
-          bubble={bubble}
-          lastDiscard={lastDiscard}
-          onAim={hintMode !== 'off' && !isEnd ? () => setAimView(true) : undefined}
-          onHands={!isEnd ? () => onSettingsChange({ ...settings, openHands: !settings.openHands }) : undefined}
-          handsOn={showHands}
-        />
-      )}
+      <Table
+        s={s}
+        bubble={bubble}
+        lastDiscard={lastDiscard}
+        onAim={hintMode !== 'off' && !isEnd ? () => { setAimView(true); setCoachOpen(true) } : undefined}
+        onHands={!isEnd ? () => onSettingsChange({ ...settings, openHands: !settings.openHands }) : undefined}
+        handsOn={showHands}
+        onNames={() => onSettingsChange({ ...settings, showNames: !settings.showNames })}
+        namesOn={settings.showNames}
+      />
+      <button className="coach-handle" aria-label="打ち筋サポートを開く" aria-expanded={coachOpen}
+        onClick={() => { setAimView(false); setCoachOpen(true) }}
+        onTouchStart={(e) => { coachTouch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY } }}
+        onTouchEnd={(e) => { const start = coachTouch.current; coachTouch.current = null; if (start && start.x - e.changedTouches[0].clientX > 25) { setAimView(false); setCoachOpen(true) } }}>
+        <span>‹</span><span>サポート</span>
+      </button>
       <div className="bottom">
-        <aside className="wide-coach" aria-label="打ち筋サポート">
-          <div className="wide-coach-title">打ち筋サポート</div>
-          {showHands ? <HandsPanel s={s} seats={[1, 2, 3]} variant="live" /> : null}
-          {panel && showHintPanel ? <div className="panel-wrap">{panel}</div> : (
-            <div className="panel-wrap"><div className="wide-coach-empty">
-              {hintMode === 'off' ? 'サポートなしで対局中' : !showHintPanel ? 'ヒントは非表示です' : myAction ? '手牌から切る牌を選んでください。' : '相手の打牌を待っています。'}
-            </div></div>
-          )}
-        </aside>
+        <aside className={`wide-coach ${coachOpen ? 'open' : ''}`} aria-label="打ち筋サポート" aria-hidden={!coachOpen}
+          onTouchStart={(e) => { coachTouch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY } }}
+          onTouchEnd={(e) => { const start = coachTouch.current; coachTouch.current = null; const end = e.changedTouches[0]; if (start && end.clientX - start.x > 55 && Math.abs(end.clientY - start.y) < 50) setCoachOpen(false) }}>
+          <div className="wide-coach-title">打ち筋サポート <button className="coach-close" onClick={() => setCoachOpen(false)} aria-label="サポートを閉じる">×</button></div>
+        <div className="hint-switch">
+          {(['before', 'after', 'off'] as HintMode[]).map((m) => (
+            <button key={m} className={hintMode === m ? 'on' : ''} onClick={() => setHintMode(m)}>
+              {m === 'before' ? '打つ前' : m === 'after' ? '打った後' : 'なし'}
+            </button>
+          ))}
+        </div>
         {hintMode !== 'off' ? (
           <div className="policy-bar" role="group" aria-label="自分の方針">
             <span className="policy-label">方針</span>
@@ -611,13 +681,13 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
             ))}
           </div>
         ) : null}
+          {showHands ? <HandsPanel s={s} seats={[1, 2, 3]} variant="live" /> : null}
+          {aimView && hintMode !== 'off' && !isEnd ? <AimPanel s={s} onClose={() => setAimView(false)} /> : (
+            <div className="panel-wrap">{panel ?? <div className="wide-coach-empty">{hintMode === 'off' ? 'サポートなしで対局中' : '相手の打牌を待っています。'}</div>}</div>
+          )}
+        </aside>
         <div className="actions">
           {buttons}
-          {panel ? (
-            <button className="act act-ghost" onClick={() => setShowHintPanel(!showHintPanel)}>
-              {showHintPanel ? 'ヒント隠す' : 'ヒント表示'}
-            </button>
-          ) : null}
         </div>
         {kanPick && turnOpts ? (
           <div className="picker">

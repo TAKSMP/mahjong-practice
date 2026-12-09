@@ -26,7 +26,7 @@ export function MeldView({ meld, seat, small }: { meld: Meld; seat: number; smal
       {tiles.map((t, i) => {
         const back = s.type === 'ankan' && (i === 0 || i === 3)
         const side = i === sideIndex || (s.type === 'kakan' && i === tiles.length - 1)
-        return <TileView key={t} kind={kindOf(t)} red={meld.tiles.includes(t) && redSet.has(t)} back={back} sideways={side} />
+        return <TileView key={t} modelId={t} kind={kindOf(t)} red={meld.tiles.includes(t) && redSet.has(t)} back={back} sideways={side} />
       })}
     </div>
   )
@@ -46,6 +46,8 @@ export function Table({
   onAim,
   onHands,
   handsOn,
+  onNames,
+  namesOn,
 }: {
   s: GameState
   bubble: GameEvent | null
@@ -56,15 +58,28 @@ export function Table({
   /** 相手の手牌を見る／見ない の切り替え（なければボタンを出さない） */
   onHands?: () => void
   handsOn?: boolean
+  /** 手牌の下の牌の名前（カタカナ）を表示／非表示にする（なければボタンを出さない） */
+  onNames?: () => void
+  namesOn?: boolean
 }) {
   setRedTiles(s.redTiles)
   const ph = s.phase
   const remaining = liveRemaining(s)
   return (
     <div className="table">
+      <svg className="table-markings" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M311 55 L689 55 L757 396 L243 396 Z M311 55 L438 144 M689 55 L562 144 M243 396 L438 225 M757 396 L562 225" fill="none" stroke="#142c50" strokeWidth="2" opacity=".8" />
+        <path d="M313 57 L687 57 L754 395 M246 395 L313 57" fill="none" stroke="#6386b4" strokeWidth="1" opacity=".24" />
+      </svg>
+      <span className="my-nameplate">{s.players[0].name}</span>
       {onAim ? (
         <button className="aim-fab" onClick={onAim}>
           🎯 狙える役
+        </button>
+      ) : null}
+      {onNames ? (
+        <button className={`names-fab ${namesOn ? 'on' : ''}`} onClick={onNames} aria-pressed={!!namesOn}>
+          🔤 牌名{namesOn ? ' ON' : ' OFF'}
         </button>
       ) : null}
       {onHands ? (
@@ -80,7 +95,7 @@ export function Table({
             <div className="wide-rack-label">{player.name}</div>
             <div className="wide-rack-row">
               <div className="wide-rack-tiles" aria-label={`${player.name}の手牌 ${player.hand.length}枚`}>
-                {player.hand.map((t) => <TileView key={t} kind={kindOf(t)} red={handsOn && redSet.has(t)} back={!handsOn} />)}
+                {player.hand.map((t) => <TileView key={t} modelId={t} kind={kindOf(t)} red={handsOn && redSet.has(t)} back={!handsOn} />)}
               </div>
               {player.melds.length > 0 ? (
                 <div className="wide-rack-melds">
@@ -106,11 +121,6 @@ export function Table({
             </div>
           )
         })}
-        {bubble ? (
-          <div key={bubble.seq} className={`bubble bubble-${bubble.kind}`}>
-            {s.players[bubble.seat].name} {bubble.text}
-          </div>
-        ) : null}
         <div className="center-mid">
           <div className="center-round">{roundLabel(s)}</div>
           <div className="center-sub">
@@ -119,12 +129,15 @@ export function Table({
           <div className="center-remaining">残り {remaining}</div>
         </div>
       </div>
+      {bubble ? (
+        <div key={bubble.seq} className={`bubble bubble-${bubble.kind} bubble-seat${bubble.seat}`}>{bubble.text}</div>
+      ) : null}
       {s.players.map((p, seat) => {
         const r = relPos(seat)
         const rows: (typeof p.discards)[] = []
-        // 横長の卓: 自分・対面の河は1段12枚（3段）、上家・下家は1段6枚（4段）
-        const perRow = r % 2 === 0 ? 12 : 6
-        const lastRow = r % 2 === 0 ? 2 : 3
+        // すべての河を6枚で折り返す。
+        const perRow = 6
+        const lastRow = 3
         p.discards.forEach((d, i) => {
           const row = Math.min(Math.floor(i / perRow), lastRow)
           ;(rows[row] ??= []).push(d)
@@ -140,11 +153,12 @@ export function Table({
                     return (
                       <TileView
                         key={d.tile}
+                        discardId={d.tile}
                         kind={kindOf(d.tile)}
                         red={redSet.has(d.tile)}
                         sideways={d.riichi || idx === p.riichiIndex}
                         dim={d.calledBy !== null}
-                        className={`${isLast ? (lastDiscard.strong ? 'tile-last tile-last-strong' : 'tile-last') : ''} ${d.tsumogiri ? 'tile-tsumogiri' : ''}`}
+                        className={`${isLast ? (lastDiscard.strong ? 'tile-last tile-last-strong' : 'tile-last') : ''} ${d.tsumogiri ? 'tile-tsumogiri' : ''} ${isLast && seat !== 0 ? 'river-enter' : ''}`}
                       />
                     )
                   })}

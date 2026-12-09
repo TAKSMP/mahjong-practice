@@ -1,0 +1,29 @@
+/* WebGL scene occupies the entire board. DOM remains clickable, accessible and available as fallback. */
+@media (orientation:landscape){
+ .game .webgl-board {position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:block;}
+ .game.webgl-active .table-markings{visibility:hidden;}
+ .game.webgl-active .tile[data-board3d-painted] > .tile-body{opacity:0!important;}
+ .game.webgl-active .table .river .tile.river-enter{animation:none;}
+ .game.webgl-active .hand-tile.selected .tile::after{content:'';position:absolute;inset:0;border:1px solid #fff1b0;border-radius:3px;box-shadow:0 0 5px #ffe199;pointer-events:none;}
+ .game.webgl-active .hand-tile.disabled .tile::after{content:'';position:absolute;inset:0;background:#08122255;pointer-events:none;}
+ .game.webgl-active .hand-area {pointer-events:none;}
+ .game.webgl-active .hand-tile {pointer-events:auto;}
+ .game .center-box{width:29dvh;height:21dvh;}
+ .game .seat-turn::after{content:'';position:absolute;width:3px;height:68%;right:-4px;top:16%;border-radius:2px;background:#ffda57;box-shadow:0 0 8px #ffe080;}
+ .game .hand-tile.dragging{transition:none!important;transform:translate(var(--drag-x,0px),var(--drag-y,0px));}
+}
+.demo-note{pointer-events:none!important;position:absolute!important;right:8px!important;bottom:4px!important;top:auto!important;writing-mode:horizontal-tb!important;font-size:8px!important;max-width:20vw;line-height:1.2;color:#c4d4eb;z-index:10;}
+
+/* V5: the projected 3D river is the visible source of truth. Its highlight is drawn on the felt. */
+@media (orientation:landscape){.game.webgl-active .river .tile-last[data-board3d-painted]::before,.game.webgl-active .river .tile-last[data-board3d-painted]::after{display:none!important;}}
+
+/* V5.1: override legacy landscape grid geometry. CSS pixels and drawing-buffer pixels are distinct. */
+@media (orientation:landscape){
+ .game,.game.hands-on {position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important;display:block!important;grid-template:none!important;gap:0!important;box-sizing:border-box;overflow:hidden!important;}
+ .game > .table:not(.aim-view){position:absolute!important;inset:0!important;grid-area:auto!important;align-self:auto!important;justify-self:auto!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;transform:none!important;box-sizing:border-box;}
+ .game .webgl-board{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;transform:none!important;box-sizing:border-box;}
+ .game .hand-area {grid-area:auto!important;}
+ .game .wide-coach {grid-area:auto!important;}
+ .game .topbar {grid-area:auto!important;}
+ .game .actions {grid-area:auto!important;}
+}

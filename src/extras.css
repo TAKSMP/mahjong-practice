@@ -1,0 +1,3 @@
+/* 対局画面の追加ボタン（描画パッチ webgl.css / table3d.css とは別に管理する） */
+.game .names-fab { position:absolute; z-index:7; top:36%; left:max(5.2vw,var(--safe-l,0px)); right:auto; bottom:auto; padding:5px 6px; border-radius:3px; font-family:serif; font-size:clamp(9px,2.2dvh,18px); white-space:nowrap; background:linear-gradient(#263c62,#16233d); color:#d8c39c; border:1px solid #a7804e; }
+.game .names-fab.on { background:#8c673b; color:#fff4d9; }

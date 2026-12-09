@@ -3,7 +3,14 @@ import ReactDOM from 'react-dom/client'
 import { App } from './App'
 import './styles.css'
 import './wide.css'
+import './table3d.css'
+import './webgl.css'
+import { startBoard3D } from './board3d.js'
+import atlasUrl from './tile-atlas.png'
+
+startBoard3D(atlasUrl)
 import './report.css'
+import './extras.css'
 import { playSound, unlockSound } from './sound'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
