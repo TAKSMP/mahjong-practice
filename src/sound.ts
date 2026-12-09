@@ -515,6 +515,8 @@ const SAMPLE_URLS: Record<string, string> = {
 /** 自分と相手で素材が分かれている音 */
 const SEAT_SPLIT = new Set<SoundName>(['pon', 'chi', 'kan', 'riichi', 'ron', 'tsumo'])
 /** 素材を使うときは鳴らさない合成音（素材側の演出で置き換わる） */
+/** 素材ごとの音量（1 = 標準） */
+export const SAMPLE_GAIN: Record<string, number> = { tap: 0.6 }
 const SILENT_WITH_SAMPLES = new Set<SoundName>(['shuffle', 'win', 'winBig', 'winYakuman', 'lose', 'resultOther'])
 
 const buffers = new Map<string, AudioBuffer>()
@@ -553,7 +555,7 @@ function playSample(c: AudioContext, out: AudioNode, name: SoundName, when: numb
   const src = c.createBufferSource()
   src.buffer = buf
   const g = c.createGain()
-  g.gain.value = 0.9 * (o.vel ?? 1)
+  g.gain.value = 0.9 * (o.vel ?? 1) * (SAMPLE_GAIN[sampleKey(name, o)] ?? 1)
   let node: AudioNode = g
   if (o.pan && typeof c.createStereoPanner === 'function') {
     const p = c.createStereoPanner()
