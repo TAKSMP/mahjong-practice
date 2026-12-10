@@ -14,6 +14,7 @@ startBoard3D(atlasUrl)
 import './report.css'
 import './extras.css'
 import './coach-screen.css'
+import { setupLandscapeLock } from './orientation'
 import { playSound, unlockSound } from './sound'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
@@ -44,3 +45,5 @@ document.addEventListener(
   },
   { capture: true },
 )
+
+setupLandscapeLock()
