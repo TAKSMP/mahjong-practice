@@ -49,6 +49,13 @@ export function useCoach(
   const prefs: CoachPrefs = { mode: settings.coachMode, offCategories: settings.coachOff, when: settings.coachWhen }
   const prefsRef = useRef(prefs)
   prefsRef.current = prefs
+  const enabled = settings.coachEnabled !== false
+  const enabledRef = useRef(enabled)
+  enabledRef.current = enabled
+  // オフにしたら、出ているポップアップも消す
+  useEffect(() => {
+    if (!enabled) setPopup(null)
+  }, [enabled])
 
   const show = useCallback((ms: CoachMatch[], manual = false) => {
     if (ms.length === 0) return
@@ -69,6 +76,7 @@ export function useCoach(
   /** 判定して、記録し、表示するものを選ぶ */
   const evaluate = useCallback(
     (timing: CoachTiming, extra: { tile?: Tile; handBefore?: Tile[] } = {}) => {
+      if (!enabledRef.current) return
       const p = prefsRef.current
       let ms: CoachMatch[] = []
       try {
@@ -195,6 +203,7 @@ export function useCoach(
 
   /** 学習ボタン：今の局面の解説を任意に確認（表示制御を通さずすべて） */
   const openManual = useCallback(() => {
+    if (!enabledRef.current) return
     let ms: CoachMatch[] = []
     try {
       ms = runCoach(gameRef.current, 'manual').filter((m) => m.importance > 0 && !m.silent)
@@ -222,7 +231,7 @@ export function useCoach(
   }, [])
 
   const current = popup?.matches[Math.min(page, (popup?.matches.length ?? 1) - 1)]
-  const highlights: Highlight[] = current?.highlights ?? []
-  const blocking = !!popup && popup.matches.length > 0 && settings.coachPause && !popup.manual
-  return { popup, page, setPage, highlights, blocking, onDiscard, openManual, close, mute, store }
+  const highlights: Highlight[] = enabled ? current?.highlights ?? [] : []
+  const blocking = enabled && !!popup && popup.matches.length > 0 && settings.coachPause && !popup.manual
+  return { popup: enabled ? popup : null, page, setPage, highlights, blocking, onDiscard, openManual, close, mute, store }
 }

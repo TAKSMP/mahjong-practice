@@ -789,7 +789,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
           </div>
         )
       ) : null}
-      {!isEnd ? (
+      {!isEnd && settings.coachEnabled !== false ? (
         <button className={`learn-fab ${coach.popup ? 'on' : ''}`} onClick={() => (coach.popup ? coach.close() : coach.openManual())} aria-label="今の局面の解説を見る">
           📘<span>学習</span>
         </button>
@@ -938,6 +938,10 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
             <button className="btn btn-sub" disabled={undo.length === 0} onClick={doUndo}>
               ↩ 待った（1手戻す）
             </button>
+            <label className="menu-row">
+              <input type="checkbox" checked={settings.coachEnabled !== false} onChange={(e) => onSettingsChange({ ...settings, coachEnabled: e.target.checked })} data-testid="menu-coach" />
+              学習コーチ（解説・ハイライト）
+            </label>
             <label className="menu-row">
               <input type="checkbox" checked={settings.showNames} onChange={(e) => onSettingsChange({ ...settings, showNames: e.target.checked })} />
               牌の名前を表示

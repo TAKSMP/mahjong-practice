@@ -130,6 +130,7 @@ export function SettingsScreen({ rules, settings, onRules, onSettings, onBack }:
 
       <section className="set-section">
         <h3>学習コーチ</h3>
+        <Toggle label="学習コーチを使う" desc="オフにすると、解説のポップアップ・牌のハイライト・📘ボタン・学習の記録をすべて止めます（対局中のメニューからも切り替えられます）" value={settings.coachEnabled !== false} onChange={(v) => st('coachEnabled', v)} />
         <Choice
           label="学習モード"
           desc="対局中に、手牌や河の形に合わせた解説を自動で出します。「通常対局」は自動のポップアップを出しません（右の📘ボタンでいつでも確認できます）"

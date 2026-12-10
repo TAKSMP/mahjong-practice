@@ -26,6 +26,8 @@ export interface AppSettings {
   openHands: boolean
   /** 打つ前のヒント：手牌の上の牌効率の数字（◎・有効牌の枚数）を表示する */
   showEff: boolean
+  /** 学習コーチ全体のオン／オフ（オフ：判定・ポップアップ・記録・ボタンをすべて止める） */
+  coachEnabled: boolean
   /** 学習コーチ：モード（normal＝通常対局：ポップアップなし） */
   coachMode: CoachMode
   /** 学習コーチ：表示しないカテゴリー */
@@ -50,6 +52,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   policy: 'auto',
   openHands: false,
   showEff: true,
+  coachEnabled: true,
   coachMode: 'intermediate',
   coachOff: [],
   coachPause: false,
