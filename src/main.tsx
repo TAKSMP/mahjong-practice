@@ -35,8 +35,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 document.addEventListener('pointerdown', unlockSound, { capture: true })
 document.addEventListener('touchend', unlockSound, { capture: true })
 document.addEventListener('keydown', unlockSound, { capture: true })
-// スマホでは pointerdown は再生の許可にならないので、指を離したときに始める
-for (const ev of ['touchend', 'click', 'keydown']) document.addEventListener(ev, unlockBgm, { capture: true })
+for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) document.addEventListener(ev, unlockBgm, { capture: true })
 
 // ボタンを押したときの小さな音（牌や、牌を切る操作は、それぞれ専用の音を鳴らす）
 document.addEventListener(
