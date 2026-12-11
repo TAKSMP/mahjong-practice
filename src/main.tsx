@@ -16,6 +16,7 @@ import './extras.css'
 import './coach-screen.css'
 import { setupLandscapeLock } from './orientation'
 import { playSound, unlockSound } from './sound'
+import { unlockBgm } from './bgm'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
@@ -34,6 +35,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 document.addEventListener('pointerdown', unlockSound, { capture: true })
 document.addEventListener('touchend', unlockSound, { capture: true })
 document.addEventListener('keydown', unlockSound, { capture: true })
+for (const ev of ['pointerdown', 'touchend', 'keydown']) document.addEventListener(ev, unlockBgm, { capture: true })
 
 // ボタンを押したときの小さな音（牌や、牌を切る操作は、それぞれ専用の音を鳴らす）
 document.addEventListener(

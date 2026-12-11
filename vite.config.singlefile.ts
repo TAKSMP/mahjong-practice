@@ -6,6 +6,9 @@ import { viteSingleFile } from 'vite-plugin-singlefile'
 // 更新直後にキャッシュの食い違いで「真っ白」になるのを防ぐ。
 export default defineConfig({
   base: './',
+  // BGM は埋め込まず、GitHub Pages のファイルを読み込む
+  publicDir: false,
+  define: { 'import.meta.env.VITE_BGM_BASE': JSON.stringify('https://taksmp.github.io/mahjong-practice/bgm/') },
   plugins: [react(), viteSingleFile()],
   build: {
     outDir: 'dist-single',

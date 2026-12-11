@@ -1,5 +1,7 @@
 // 対局画面
 
+import { setBgm } from '../bgm'
+import { gameBgm } from '../bgmScene'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   beforeHints,
@@ -155,6 +157,8 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
 
   const myAction = ph.type === 'action' && s.turn === 0
   const myResponse = ph.type === 'response' && ph.responses[0] === null && ph.options[0] !== null
+  const bgmKey = gameBgm(s)
+  useEffect(() => setBgm(bgmKey), [bgmKey])
   const coach = useCoach(gameRef, ver, settings, myAction, myResponse, selected, deal.active)
   const callOpts = ph.type === 'response' ? ph.options[0] : null
 

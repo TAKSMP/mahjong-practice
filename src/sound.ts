@@ -427,6 +427,11 @@ function getContext(): AudioContext | null {
   return ctx
 }
 
+/** BGM と共有する AudioContext（なければ作る） */
+export function audioContext(): AudioContext | null {
+  return getContext()
+}
+
 export function configureSound(on: boolean, vol: number) {
   enabled = on
   volume = Math.max(0, Math.min(1, vol))

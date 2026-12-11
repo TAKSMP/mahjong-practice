@@ -40,6 +40,9 @@ export interface AppSettings {
   se: boolean
   /** 効果音の大きさ（0〜100） */
   seVolume: number
+  /** BGM */
+  bgm: boolean
+  bgmVolume: number
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -59,6 +62,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   coachWhen: 'both',
   se: true,
   seVolume: 70,
+  bgm: true,
+  bgmVolume: 70,
 }
 
 const KEY_SETTINGS = 'mj-practice:settings'

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Feedback } from './engine/advisor'
 import { createGame, ranking, roundLabel, type GameState } from './engine/game'
 import { configureSound } from './sound'
+import { configureBgm, setBgm } from './bgm'
 import type { Rules } from './engine/rules'
 import { GameScreen } from './screens/GameScreen'
 import { EMPTY_QUIZ, loadQuizProgress, saveQuizProgress, summarize, type QuizProgress } from './quiz/progress'
@@ -57,6 +58,12 @@ export function App() {
 
   useEffect(() => saveSettings(settings), [settings])
   useEffect(() => configureSound(settings.se, settings.seVolume / 100), [settings.se, settings.seVolume])
+  useEffect(() => configureBgm(settings.bgm !== false, (settings.bgmVolume ?? 70) / 100), [settings.bgm, settings.bgmVolume])
+  // 対局以外の画面のBGM（対局中は GameScreen が場面ごとに決める）
+  useEffect(() => {
+    if (screen === 'game') return
+    setBgm(screen === 'report' || screen === 'coach' ? 'analysis' : screen === 'title' ? 'home' : 'study')
+  }, [screen])
   useEffect(() => saveRules(rules), [rules])
   useEffect(() => saveStats(stats), [stats])
   useEffect(() => saveQuizProgress(quiz), [quiz])

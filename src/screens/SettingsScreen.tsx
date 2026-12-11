@@ -179,8 +179,8 @@ export function SettingsScreen({ rules, settings, onRules, onSettings, onBack }:
       </section>
 
       <section className="set-section">
-        <h3>効果音</h3>
-        <Toggle label="効果音" desc="牌を切る音・ポン／チー・リーチ・和了などの効果音（BGMはありません）" value={settings.se} onChange={(v) => st('se', v)} />
+        <h3>効果音・BGM</h3>
+        <Toggle label="効果音" desc="牌を切る音・ポン／チー・リーチ・和了などの効果音" value={settings.se} onChange={(v) => st('se', v)} />
         <Choice
           label="音の大きさ"
           desc="押すと、その大きさで試し聞きできます"
@@ -195,6 +195,17 @@ export function SettingsScreen({ rules, settings, onRules, onSettings, onBack }:
             // 音量の反映を待ってから、試し聞き
             setTimeout(() => playSound('pon'), 60)
           }}
+        />
+        <Toggle label="BGM" desc="ホーム・対局（親／子・オーラス・ハイテイ間近・リーチ）・点数計算・クイズ・分析など、場面ごとの音楽" value={settings.bgm !== false} onChange={(v) => st('bgm', v)} />
+        <Choice
+          label="BGMの大きさ"
+          value={settings.bgmVolume ?? 70}
+          options={[
+            { v: 35, label: '小' },
+            { v: 70, label: '中' },
+            { v: 100, label: '大' },
+          ]}
+          onChange={(v) => st('bgmVolume', v)}
         />
         <div className="set-desc se-note">iPhoneは、本体横のマナーモード（消音スイッチ）がオンだと鳴りません。音が出ないときは確認してください。</div>
       </section>
