@@ -185,11 +185,15 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
     [],
   )
 
+  // 「打った後」の評価が表示されている間は、相手（CPU）を進めない（評価が消えたら再開）
+  const fbPhase = gameRef.current.phase.type
+  const fbBlocking = fbPopup && !!feedback && hintMode === 'after' && !coachOpen && !coach.popup && fbPhase !== 'roundEnd' && fbPhase !== 'gameEnd'
+
   // ---- 自動進行 ----
   useEffect(() => {
     const st = gameRef.current
     const p = st.phase
-    if (menu || !wideLandscape || deal.active || coach.blocking) return
+    if (menu || !wideLandscape || deal.active || coach.blocking || fbBlocking) return
     if (p.type === 'roundEnd') {
       if (reportedRound.current !== st.roundNo) {
         reportedRound.current = st.roundNo
@@ -245,7 +249,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
     }, delay * f)
     return () => clearTimeout(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ver, menu, wideLandscape, deal.active, coach.blocking, settings.speed, settings.cpuLevel, settings.autoPassCalls])
+  }, [ver, menu, wideLandscape, deal.active, coach.blocking, fbBlocking, settings.speed, settings.cpuLevel, settings.autoPassCalls])
 
   // 自分の手番が来たら選択をリセット
   useEffect(() => {
