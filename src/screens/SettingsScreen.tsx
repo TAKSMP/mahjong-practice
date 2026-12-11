@@ -207,6 +207,7 @@ export function SettingsScreen({ rules, settings, onRules, onSettings, onBack }:
           ]}
           onChange={(v) => st('bgmVolume', v)}
         />
+        <div className="set-desc">BGMは、画面に最初に触れたときに流れ始めます。iPhoneはBGMの大きさを切り替えられないため、本体の音量ボタンで調整してください。単体HTML版は、ネットにつながっているときだけBGMが流れます。</div>
         <div className="set-desc se-note">iPhoneは、本体横のマナーモード（消音スイッチ）がオンだと鳴りません。音が出ないときは確認してください。</div>
       </section>
 
