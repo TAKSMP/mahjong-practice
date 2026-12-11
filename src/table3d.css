@@ -57,7 +57,7 @@
   .wide-rack .tile { --tw:inherit; }
   .wide-rack-2 { top:1.1%; left:55%; transform:translateX(-50%); --rack:clamp(10px,4.4dvh,40px); }
   .wide-rack-1 { top:45%; right:17.4%; left:auto; transform:translate(50%,-50%) rotate(69deg); --rack:clamp(10px,4.6dvh,40px); }
-  .wide-rack-3 { top:34%; left:20.5%; right:auto; transform:translate(-50%,-50%) rotate(-69deg); --rack:clamp(10px,4.6dvh,40px); }
+  .wide-rack-3 { top:40%; left:20.5%; right:auto; transform:translate(-50%,-50%) rotate(-69deg); --rack:clamp(10px,4.6dvh,40px); }
   .wide-rack-1 .tile-back .tile-body,.wide-rack-3 .tile-back .tile-body { box-shadow:inset 0 1px 1px #ffe1a0,0 calc(var(--tw)*.16) 0 #f0eade,0 calc(var(--tw)*.22) 3px #0009; }
   .wide-rack-label,.wide-rack-2 .wide-rack-label { position:absolute; margin:0; font-size:clamp(9px,2dvh,17px); font-family:serif; color:#f1e7d1; padding:3px 7px; background:#111b2dbe; text-shadow:0 1px 2px #000; letter-spacing:.04em; border-bottom:1px solid #b49a71; }
   .wide-rack-2 .wide-rack-label { top:100%; right:0; transform:none; margin-top:8px; }
@@ -65,8 +65,8 @@
   .wide-rack-3 .wide-rack-label { left:45%; top:-38%; transform:rotate(69deg) translateY(-50%); }
   .wide-rack.active .wide-rack-label { border-color:#ffd477; color:#ffd477; }
   .game .hands-fab,.game .aim-fab { left:auto; right:auto; bottom:auto; z-index:7; border-radius:3px; padding:5px 6px; font-family:serif; background:linear-gradient(#263c62,#16233d); color:#d8c39c; border:1px solid #a7804e; font-size:clamp(9px,2.2dvh,18px); }
-  .game .hands-fab { top:48%; left:max(5.2vw,var(--safe-l)); }
-  .game .aim-fab { top:60%; left:max(5.2vw,var(--safe-l)); }
+  .game .hands-fab { top:48%; left:max(1.2vw,var(--safe-l)); white-space:nowrap; }
+  .game .aim-fab { top:60%; left:max(1.2vw,var(--safe-l)); white-space:nowrap; }
   .game .hands-fab.on { background:#8c673b; color:#fff4d9; }
   .game .bottom,.game.aim-on .bottom { display:contents; }
   .game .hand-area { position:absolute; z-index:9; bottom:max(1.7dvh,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100vw - var(--safe-l) - var(--safe-r)); justify-content:center; align-items:flex-end; gap:6px; padding:0; background:none; border:0; border-radius:0; }

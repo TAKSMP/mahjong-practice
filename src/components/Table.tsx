@@ -94,7 +94,7 @@ export function Table({
       ) : null}
       {onHands ? (
         <button className={`hands-fab ${handsOn ? 'on' : ''}`} onClick={onHands} aria-pressed={!!handsOn}>
-          👀 手牌{handsOn ? 'オープン中' : ''}
+          👀 手牌{handsOn ? ' ON' : ''}
         </button>
       ) : null}
       {[1, 2, 3].map((seat) => {

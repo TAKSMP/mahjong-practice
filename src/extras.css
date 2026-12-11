@@ -1,5 +1,5 @@
 /* 対局画面の追加ボタン（描画パッチ webgl.css / table3d.css とは別に管理する） */
-.game .names-fab { position:absolute; z-index:7; top:36%; left:max(5.2vw,var(--safe-l,0px)); right:auto; bottom:auto; padding:5px 6px; border-radius:3px; font-family:serif; font-size:clamp(9px,2.2dvh,18px); white-space:nowrap; background:linear-gradient(#263c62,#16233d); color:#d8c39c; border:1px solid #a7804e; }
+.game .names-fab { position:absolute; z-index:7; top:36%; left:max(1.2vw,var(--safe-l,0px)); right:auto; bottom:auto; padding:5px 6px; border-radius:3px; font-family:serif; font-size:clamp(9px,2.2dvh,18px); white-space:nowrap; background:linear-gradient(#263c62,#16233d); color:#d8c39c; border:1px solid #a7804e; }
 .game .names-fab.on { background:#8c673b; color:#fff4d9; }
 
 /* 相手の副露は、雀魂と同じく各自の右手側（画面では 対面=左端、下家=奥、上家=手前）に置く。
@@ -10,11 +10,11 @@
   .game .wide-rack-3 .wide-rack-row { flex-direction: row-reverse; }
   .game .wide-rack-1 .wide-rack-melds,
   .game .wide-rack-2 .wide-rack-melds,
-  .game .wide-rack-3 .wide-rack-melds { margin-right: calc(var(--rack) * 0.9); gap: calc(var(--rack) * 0.25); }
+  .game .wide-rack-3 .wide-rack-melds { margin-right: calc(var(--rack) * 1.7); gap: calc(var(--rack) * 0.4); }
 }
 
 /* 牌効率の数字の表示切り替え（牌名ボタンと同じ見た目） */
-.game .eff-fab { position:absolute; z-index:7; top:72%; left:max(5.2vw,var(--safe-l,0px)); right:auto; bottom:auto; padding:5px 6px; border-radius:3px; font-family:serif; font-size:clamp(9px,2.2dvh,18px); white-space:nowrap; background:linear-gradient(#263c62,#16233d); color:#d8c39c; border:1px solid #a7804e; }
+.game .eff-fab { position:absolute; z-index:7; top:72%; left:max(1.2vw,var(--safe-l,0px)); right:auto; bottom:auto; padding:5px 6px; border-radius:3px; font-family:serif; font-size:clamp(9px,2.2dvh,18px); white-space:nowrap; background:linear-gradient(#263c62,#16233d); color:#d8c39c; border:1px solid #a7804e; }
 .game .eff-fab.on { background:#8c673b; color:#fff4d9; }
 
 /* 「打った後」：打牌の評価のポップアップ */
