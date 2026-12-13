@@ -267,6 +267,13 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ver, myAction, hintMode, settings.policy])
 
+  // 「打った後」モードでも、牌効率ボタンをONにしたときは手牌の効率表示だけ出す
+  const effHints = useMemo(() => {
+    if (!myAction || hintMode !== 'after' || !settings.showEff) return null
+    return beforeHints(s, 0, settings.policy)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ver, myAction, hintMode, settings.showEff, settings.policy])
+
   const turnOpts = useMemo(() => (myAction ? getTurnOptions(s, 0) : null), [ver, myAction]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const advice = useMemo(() => {
@@ -418,10 +425,11 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
 
   const drawn = me.drawn !== null && me.hand.includes(me.drawn) ? me.drawn : null
   const selHint = hints && selected !== null ? hints.tiles.get(evalKey(s, selected)) : null
-  const threatsExist = !!hints && hints.rec.threats.length > 0
+  const tileHints = hints ?? effHints
+  const threatsExist = !!tileHints && tileHints.rec.threats.length > 0
 
   const renderHandTile = (t: Tile) => {
-    const h = hints?.tiles.get(evalKey(s, t))
+    const h = tileHints?.tiles.get(evalKey(s, t))
     const riichiOk = riichiMode && turnOpts?.riichiTiles.some((x) => kindOf(x) === kindOf(t))
     const disabled = myAction && (!canDiscard(s, 0, t) || (riichiMode && !riichiOk))
     const cls = ['hand-tile', selected === t ? 'selected' : '', disabled ? 'disabled' : '', riichiOk ? 'riichi-ok' : ''].join(' ')
@@ -755,7 +763,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
         onHands={!isEnd ? () => onSettingsChange({ ...settings, openHands: !settings.openHands }) : undefined}
         handsOn={showHands}
         onNames={() => onSettingsChange({ ...settings, showNames: !settings.showNames })}
-        onEff={hintMode === 'before' && !isEnd ? () => onSettingsChange({ ...settings, showEff: !settings.showEff }) : undefined}
+        onEff={hintMode !== 'off' && !isEnd ? () => onSettingsChange({ ...settings, showEff: !settings.showEff }) : undefined}
         effOn={settings.showEff}
         namesOn={settings.showNames}
       />
