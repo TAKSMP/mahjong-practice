@@ -8,9 +8,17 @@
   .game .wide-rack-1 .wide-rack-row,
   .game .wide-rack-2 .wide-rack-row,
   .game .wide-rack-3 .wide-rack-row { flex-direction: row-reverse; }
+  .game .wide-rack-melds { --tw: var(--rack, var(--rk)); }
+  .game .wide-rack-melds .tile { --tw: inherit; }
+  /* 3D側の手牌は卓上の固定位置に描かれるので、副露が増えても手牌の位置が動かないよう、
+     副露は手牌の右手側へ絶対配置で寄せる（手牌とは重ならない） */
+  .game .wide-rack-1 .wide-rack-row,
+  .game .wide-rack-2 .wide-rack-row,
+  .game .wide-rack-3 .wide-rack-row { position: relative; }
   .game .wide-rack-1 .wide-rack-melds,
   .game .wide-rack-2 .wide-rack-melds,
-  .game .wide-rack-3 .wide-rack-melds { margin-right: calc(var(--rack) * 1.7); gap: calc(var(--rack) * 0.4); }
+  .game .wide-rack-3 .wide-rack-melds { position: absolute; right: 100%; bottom: 0; margin-right: calc(var(--rack) * 0.9); gap: calc(var(--rack) * 0.4); white-space: nowrap; }
+  .game .wide-rack-2 .wide-rack-melds { margin-right: calc(var(--rack) * 1.4); }
 }
 
 /* 牌効率の数字の表示切り替え（牌名ボタンと同じ見た目） */
