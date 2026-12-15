@@ -115,3 +115,19 @@
 
 .game .coach-popup.cp-end { top:auto; right:auto; left:max(2vw, var(--safe-l,0px)); bottom:2dvh; max-height:46%; width:min(36vw, 330px); }
 .game .coach-popup.cp-end.cp-open { max-height:70%; width:min(44vw, 420px); }
+
+/* テレパシー：相手の心の声（話している人の手牌を隠さないよう、反対側に出す） */
+.game .tp-fab { position:absolute; z-index:7; top:84%; left:max(1.2vw,var(--safe-l,0px)); padding:5px 6px; border-radius:3px; font-family:serif; font-size:clamp(9px,2.2dvh,18px); white-space:nowrap; background:linear-gradient(#3a2a5e,#1d1535); color:#e2cff7; border:1px solid #9a7bd0; }
+.game .tp-fab.on { background:linear-gradient(#7d55c7,#4a2f86); color:#fff; box-shadow:0 0 10px #a77bff99; }
+.game .tp-bubble { position:absolute; z-index:26; width:min(47vw, 460px); max-height:82%; display:flex; flex-direction:column; background:#1b1433ee; color:#f2eaff; border:1px solid #a888e8; border-radius:12px; box-shadow:0 8px 24px #000b, 0 0 14px #9b6bff55; font-size:clamp(10px,2.65dvh,15px); line-height:1.45; animation: tp-in .25s ease-out both; }
+.game .tp-bubble .tp-head { padding:6px 10px 4px; font-weight:800; color:#d7c2ff; border-bottom:1px solid #ffffff1f; }
+.game .tp-bubble .tp-body { padding:4px 10px; overflow:auto; min-height:0; }
+.game .tp-bubble .tp-body p { margin:2px 0; }
+.game .tp-bubble .tp-body p.tp-last { color:#ffe28a; font-weight:700; }
+.game .tp-bubble .tp-foot { padding:4px 10px 6px; font-size:.85em; color:#bba8e6; text-align:right; }
+/* 下家（右）→ 左側に／対面（上）・上家（左）→ 右側に */
+.game .tp-bubble.tp-seat-1 { left:max(1.2vw, var(--safe-l,0px)); top:4%; }
+.game .tp-bubble.tp-seat-2, .game .tp-bubble.tp-seat-3 { right:max(7vw, calc(var(--safe-r,0px) + 46px)); top:13%; }
+.game .tp-prompt { position:absolute; z-index:25; left:50%; bottom:calc(var(--ht, 60px) * 1.25 + 4dvh); transform:translateX(-50%); padding:4px 12px; border-radius:20px; background:#2a1d4ddd; color:#eadcff; border:1px solid #9a7bd0; font-size:clamp(10px,2.6dvh,14px); pointer-events:none; animation: tp-blink 1.6s ease-in-out infinite; white-space:nowrap; }
+@keyframes tp-in { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+@keyframes tp-blink { 50% { opacity:.55; } }

@@ -16,6 +16,7 @@ import {
   type HintTag,
 } from '../engine/advisor'
 import { autoStep } from '../engine/controller'
+import { cpuThink, type Thought } from '../engine/telepathy'
 import {
   applyTurnAction,
   canDiscard,
@@ -200,6 +201,53 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
     return () => document.removeEventListener('click', onTap, true)
   }, [fbShown])
 
+  // ---- テレパシー：相手の手番は、タップで「ツモ → 心の声 → 打牌」と1手ずつ進める ----
+  const telepathy = !!settings.telepathy
+  const [thought, setThought] = useState<Thought | null>(null)
+  const thoughtRef = useRef<Thought | null>(null)
+  const tpPh = gameRef.current.phase
+  const tpTurn = gameRef.current.turn
+  const tpWaiting = telepathy && wideLandscape && !deal.active && tpTurn !== 0 && (tpPh.type === 'draw' || tpPh.type === 'action')
+  useEffect(() => {
+    if (!telepathy) { thoughtRef.current = null; setThought(null) }
+  }, [telepathy])
+  const tpAdvance = useCallback(() => {
+    const st = gameRef.current
+    const p = st.phase
+    if (st.turn === 0) return
+    if (p.type === 'draw') {
+      thoughtRef.current = null
+      setThought(null)
+      autoStep(st, settings.cpuLevel, [0])
+      bump()
+    } else if (p.type === 'action') {
+      const cur = thoughtRef.current
+      if (cur && cur.seat === st.turn) {
+        thoughtRef.current = null
+        setThought(null)
+        applyTurnAction(st, cur.action)
+        bump()
+      } else {
+        const th = cpuThink(st, st.turn, settings.cpuLevel)
+        thoughtRef.current = th
+        setThought(th)
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [settings.cpuLevel])
+  const tpBlocked = menu || fbShown || !!coach.popup || coachOpen
+  useEffect(() => {
+    if (!tpWaiting || tpBlocked) return
+    const onTap = (e: Event) => {
+      const t = e.target as Element | null
+      if (!t || !t.closest) return
+      if (t.closest('button, a, input, select, textarea, label, [role="dialog"], .overlay, .fb-popup, .coach-popup')) return
+      tpAdvance()
+    }
+    document.addEventListener('click', onTap, true)
+    return () => document.removeEventListener('click', onTap, true)
+  }, [tpWaiting, tpBlocked, tpAdvance])
+
   const fbPhase = gameRef.current.phase.type
   const fbBlocking = fbPopup && !!feedback && hintMode === 'after' && !coachOpen && !coach.popup && fbPhase !== 'roundEnd' && fbPhase !== 'gameEnd'
 
@@ -208,6 +256,8 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
     const st = gameRef.current
     const p = st.phase
     if (menu || !wideLandscape || deal.active || coach.blocking || fbBlocking) return
+    // テレパシー中は、相手のツモ・打牌をタップで進める（自動では進めない）
+    if (settings.telepathy && st.turn !== 0 && (p.type === 'draw' || p.type === 'action')) return
     if (p.type === 'roundEnd') {
       if (reportedRound.current !== st.roundNo) {
         reportedRound.current = st.roundNo
@@ -264,7 +314,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
     }, delay * f)
     return () => clearTimeout(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ver, menu, wideLandscape, deal.active, coach.blocking, fbBlocking, settings.speed, settings.cpuLevel, settings.autoPassCalls])
+  }, [ver, menu, wideLandscape, deal.active, coach.blocking, fbBlocking, settings.telepathy, settings.speed, settings.cpuLevel, settings.autoPassCalls])
 
   // 自分の手番が来たら選択をリセット
   useEffect(() => {
@@ -740,7 +790,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
     role.forEach((r, el) => el.setAttribute('data-coach', r))
   })
   // 相手の手牌：練習モードがオンのとき、または結果を隠して卓を見ているとき（局の終わり・終局のあと）
-  const showHands = settings.openHands || resultHidden
+  const showHands = settings.openHands || resultHidden || !!settings.telepathy
   const hideResultNow = () => {
     setAimView(false)
     setHideResult(true)
@@ -819,6 +869,27 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
             <div className="cp-body"><p className="cp-line">今の局面に該当する学習パターンはありません。</p></div>
           </div>
         )
+      ) : null}
+      {!isEnd ? (
+        <button className={`tp-fab ${telepathy ? 'on' : ''}`} onClick={() => onSettingsChange({ ...settings, telepathy: !telepathy })} aria-pressed={telepathy}>
+          🔮 テレパシー{telepathy ? ' ON' : ''}
+        </button>
+      ) : null}
+      {telepathy && thought && thought.seat === s.turn && ph.type === 'action' && !isEnd ? (
+        <div className={`tp-bubble tp-seat-${thought.seat}`} role="status" aria-live="polite">
+          <div className="tp-head">🔮 {s.players[thought.seat].name}の心の声</div>
+          <div className="tp-body">
+            {thought.lines.map((l, i) => (
+              <p key={i} className={i === thought.lines.length - 1 ? 'tp-last' : ''}>{l}</p>
+            ))}
+          </div>
+          <div className="tp-foot">タップで打牌 ▶</div>
+        </div>
+      ) : null}
+      {tpWaiting && !thought && !isEnd ? (
+        <div className={`tp-prompt tp-seat-${s.turn}`}>
+          👆 タップで{s.players[s.turn].name}の{ph.type === 'draw' ? 'ツモ' : '心の声'}
+        </div>
       ) : null}
       {!isEnd && settings.coachEnabled !== false ? (
         <button className={`learn-fab ${coach.popup ? 'on' : ''}`} onClick={() => (coach.popup ? coach.close() : coach.openManual())} aria-label="今の局面の解説を見る">
