@@ -186,6 +186,20 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
   )
 
   // 「打った後」の評価が表示されている間は、相手（CPU）を進めない（評価が消えたら再開）
+  // 評価が出ているあいだは、場のどこをタップしても閉じる（×と同じ）。ボタンなど意味のある所は、そのまま働く
+  const fbShown = fbPopup && !!feedback && hintMode === 'after'
+  useEffect(() => {
+    if (!fbShown) return
+    const onTap = (e: Event) => {
+      const t = e.target as Element | null
+      if (!t || !t.closest) return
+      if (t.closest('.fb-popup, button, a, input, select, textarea, label, [role="dialog"], .overlay')) return
+      setFbPopup(false)
+    }
+    document.addEventListener('click', onTap, true)
+    return () => document.removeEventListener('click', onTap, true)
+  }, [fbShown])
+
   const fbPhase = gameRef.current.phase.type
   const fbBlocking = fbPopup && !!feedback && hintMode === 'after' && !coachOpen && !coach.popup && fbPhase !== 'roundEnd' && fbPhase !== 'gameEnd'
 
