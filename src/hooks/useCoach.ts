@@ -37,6 +37,13 @@ export function useCoach(
   selected: Tile | null,
   dealing: boolean,
 ) {
+  // 和了・流局の解説を遅れて出すためのタイマー（局が変わったら取り消す）
+  const endTimer = useRef<number | null>(null)
+  const cancelEndTimer = () => {
+    if (endTimer.current !== null) window.clearTimeout(endTimer.current)
+    endTimer.current = null
+  }
+  useEffect(() => cancelEndTimer, [])
   const [popup, setPopup] = useState<{ matches: CoachMatch[]; manual: boolean; id: number } | null>(null)
   const [page, setPage] = useState(0)
   const store = useRef<CoachStore>(loadCoachStore())
@@ -131,7 +138,16 @@ export function useCoach(
       }
       saveCoachStore(store.current)
       // 和了・流局の解説は、和了の演出が終わるころに出す
-      if (timing === 'win' || timing === 'draw-game') window.setTimeout(() => show(chosen), 4200)
+      if (timing === 'win' || timing === 'draw-game') {
+        const round = gameRef.current.roundNo
+        cancelEndTimer()
+        endTimer.current = window.setTimeout(() => {
+          endTimer.current = null
+          const g = gameRef.current
+          // 演出を飛ばして次の局へ進んでいたら出さない（前の局の解説が残らないように）
+          if (g.roundNo === round && g.phase.type === 'roundEnd') show(chosen)
+        }, 4200)
+      }
       else show(chosen)
     },
     [gameRef, show],
@@ -153,7 +169,11 @@ export function useCoach(
     const p = prev.current
     prev.current = now
     if (!p) return
-    if (now.roundNo !== p.roundNo) setPopup((c) => (c && !c.manual ? null : c))
+    // 局の結果画面を離れたら（次の局へ・終局へ）、結果についての解説は閉じる
+    if (now.roundNo !== p.roundNo || (p.phase === 'roundEnd' && now.phase !== 'roundEnd')) {
+      cancelEndTimer()
+      setPopup((c) => (c && !c.manual ? null : c))
+    }
     if (p.dealing && !now.dealing) {
       evaluate('deal')
       if (buildView(s).allLast) evaluate('allLast')
@@ -218,7 +238,10 @@ export function useCoach(
     setPopup({ matches: ms.slice(0, 8), manual: true, id: ++seq.current })
   }, [gameRef])
 
-  const close = useCallback(() => setPopup(null), [])
+  const close = useCallback(() => {
+    cancelEndTimer()
+    setPopup(null)
+  }, [])
   const mute = useCallback((m: CoachMatch) => {
     store.current = { ...store.current, muted: [...new Set([...store.current.muted, m.ruleId])] }
     saveCoachStore(store.current)
