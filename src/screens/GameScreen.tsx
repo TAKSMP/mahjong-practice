@@ -240,9 +240,10 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
       return
     }
     let delay = 80
-    if (p.type === 'draw') delay = st.turn === 0 ? 260 : 120
-    else if (p.type === 'action') delay = 520
-    else if (p.type === 'response') delay = 120
+    // 相手の「ツモ → 少し考える → 打牌」が目で追えるテンポにする（打牌・理牌のアニメーションを待つ）
+    if (p.type === 'draw') delay = st.turn === 0 ? 260 : 300
+    else if (p.type === 'action') delay = 820
+    else if (p.type === 'response') delay = 320
     const id = setTimeout(() => {
       autoStep(st, settings.cpuLevel, [0])
       bump()

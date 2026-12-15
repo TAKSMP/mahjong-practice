@@ -105,7 +105,7 @@ export function Table({
             <div className="wide-rack-label">{player.name}</div>
             <div className="wide-rack-row">
               <div className="wide-rack-tiles" aria-label={`${player.name}の手牌 ${player.hand.length}枚`}>
-                {player.hand.map((t) => <TileView key={t} modelId={t} kind={kindOf(t)} red={handsOn && redSet.has(t)} back={!handsOn} />)}
+                {player.hand.map((t) => <TileView key={t} modelId={t} kind={kindOf(t)} red={handsOn && redSet.has(t)} back={!handsOn} className={t === player.drawn ? 'tile-drawn' : undefined} />)}
               </div>
               {player.melds.length > 0 ? (
                 <div className="wide-rack-melds">

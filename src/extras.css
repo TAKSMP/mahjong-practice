@@ -17,8 +17,11 @@
   .game .wide-rack-3 .wide-rack-row { position: relative; }
   .game .wide-rack-1 .wide-rack-melds,
   .game .wide-rack-2 .wide-rack-melds,
-  .game .wide-rack-3 .wide-rack-melds { position: absolute; right: 100%; bottom: 0; margin-right: calc(var(--rack) * 0.9); gap: calc(var(--rack) * 0.4); white-space: nowrap; }
-  .game .wide-rack-2 .wide-rack-melds { margin-right: calc(var(--rack) * 1.4); }
+  .game .wide-rack-3 .wide-rack-melds { position: absolute; right: 100%; bottom: 0; margin-right: calc(var(--rack) * 2.5); gap: calc(var(--rack) * 0.4); white-space: nowrap; }
+  .game .wide-rack-2 .wide-rack-melds { margin-right: calc(var(--rack) * 2.9); }
+  /* 相手のツモ牌は、手牌から少し離して各自の右手側に置く（3D側も同じ位置に描く） */
+  .game .wide-rack-tiles { position: relative; }
+  .game .wide-rack-tiles .tile-drawn { position: absolute; right: 100%; bottom: 0; margin-right: calc(var(--rack) * 0.55); }
 }
 
 /* 牌効率の数字の表示切り替え（牌名ボタンと同じ見た目） */
