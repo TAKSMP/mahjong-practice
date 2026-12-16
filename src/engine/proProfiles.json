@@ -96,7 +96,15 @@
      "shrink": 0.689
     }
    },
-   "hypotheses": null
+   "hypotheses": null,
+   "cond": {
+    "call": {
+     "dealer": 0.99,
+     "early": 0.975,
+     "late": 1.022,
+     "top": 1.094
+    }
+   }
   },
   {
    "id": "shibukawa_nanba",
@@ -168,7 +176,15 @@
      "shrink": 0.599
     }
    },
-   "hypotheses": null
+   "hypotheses": null,
+   "cond": {
+    "call": {
+     "dealer": 0.952,
+     "child": 1.02,
+     "late": 1.02,
+     "top": 1.146
+    }
+   }
   },
   {
    "id": "sasaki_hisato",
@@ -241,7 +257,15 @@
      "shrink": 0.81
     }
    },
-   "hypotheses": null
+   "hypotheses": null,
+   "cond": {
+    "call": {
+     "dealer": 1.012,
+     "early": 1.089,
+     "late": 0.8,
+     "top": 1.101
+    }
+   }
   },
   {
    "id": "kurosawa_saki",
@@ -317,7 +341,16 @@
      "shrink": 0.782
     }
    },
-   "hypotheses": null
+   "hypotheses": null,
+   "cond": {
+    "call": {
+     "dealer": 1.152,
+     "child": 0.933,
+     "early": 0.8,
+     "late": 1.25,
+     "top": 0.92
+    }
+   }
   },
   {
    "id": "ooi_takaharu",
@@ -390,7 +423,16 @@
      "shrink": 0.766
     }
    },
-   "hypotheses": null
+   "hypotheses": null,
+   "cond": {
+    "call": {
+     "dealer": 1.082,
+     "child": 0.96,
+     "early": 1.058,
+     "late": 0.876,
+     "top": 0.953
+    }
+   }
   },
   {
    "id": "hori_shingo",
@@ -462,7 +504,14 @@
      "shrink": 0.724
     }
    },
-   "hypotheses": null
+   "hypotheses": null,
+   "cond": {
+    "call": {
+     "early": 1.077,
+     "late": 0.891,
+     "top": 1.187
+    }
+   }
   },
   {
    "id": "sonoda_ken",
@@ -536,7 +585,16 @@
      "shrink": 0.778
     }
    },
-   "hypotheses": null
+   "hypotheses": null,
+   "cond": {
+    "call": {
+     "dealer": 0.898,
+     "child": 1.046,
+     "early": 0.951,
+     "late": 1.126,
+     "top": 1.062
+    }
+   }
   },
   {
    "id": "suzuki_yu",
@@ -610,7 +668,12 @@
      "shrink": 0.649
     }
    },
-   "hypotheses": null
+   "hypotheses": null,
+   "cond": {
+    "call": {
+     "top": 0.989
+    }
+   }
   },
   {
    "id": "suzuki_taro",
@@ -683,7 +746,14 @@
      "shrink": 0.767
     }
    },
-   "hypotheses": null
+   "hypotheses": null,
+   "cond": {
+    "call": {
+     "dealer": 0.984,
+     "late": 1.024,
+     "top": 1.098
+    }
+   }
   },
   {
    "id": "mizuhara_akina",
@@ -755,7 +825,16 @@
      "shrink": 0.717
     }
    },
-   "hypotheses": null
+   "hypotheses": null,
+   "cond": {
+    "call": {
+     "dealer": 1.044,
+     "child": 0.98,
+     "early": 1.056,
+     "late": 0.935,
+     "top": 0.916
+    }
+   }
   },
   {
    "id": "date_arisa",
@@ -827,7 +906,15 @@
      "shrink": 0.686
     }
    },
-   "hypotheses": null
+   "hypotheses": null,
+   "cond": {
+    "call": {
+     "dealer": 1.064,
+     "child": 0.962,
+     "late": 1.012,
+     "top": 1.018
+    }
+   }
   },
   {
    "id": "takami_mari",
@@ -899,7 +986,14 @@
      "shrink": 0.737
     }
    },
-   "hypotheses": null
+   "hypotheses": null,
+   "cond": {
+    "call": {
+     "dealer": 1.062,
+     "child": 0.966,
+     "top": 1.041
+    }
+   }
   },
   {
    "id": "nikaido_aki",
@@ -972,7 +1066,16 @@
      "shrink": 0.768
     }
    },
-   "hypotheses": null
+   "hypotheses": null,
+   "cond": {
+    "call": {
+     "dealer": 1.232,
+     "child": 0.906,
+     "early": 0.938,
+     "late": 1.081,
+     "top": 1.043
+    }
+   }
   },
   {
    "id": "nikaido_rumi",
@@ -1045,7 +1148,16 @@
      "shrink": 0.502
     }
    },
-   "hypotheses": null
+   "hypotheses": null,
+   "cond": {
+    "call": {
+     "dealer": 1.167,
+     "child": 0.919,
+     "early": 0.863,
+     "late": 1.126,
+     "top": 0.96
+    }
+   }
   },
   {
    "id": "setokuma_naoki",
@@ -1119,7 +1231,16 @@
      "shrink": 0.789
     }
    },
-   "hypotheses": null
+   "hypotheses": null,
+   "cond": {
+    "call": {
+     "dealer": 1.059,
+     "child": 0.968,
+     "early": 0.867,
+     "late": 1.25,
+     "top": 0.849
+    }
+   }
   },
   {
    "id": "nakabayashi_kei",
@@ -1191,7 +1312,16 @@
      "shrink": 0.665
     }
    },
-   "hypotheses": null
+   "hypotheses": null,
+   "cond": {
+    "call": {
+     "dealer": 0.968,
+     "child": 1.018,
+     "early": 1.011,
+     "late": 1.036,
+     "top": 1.053
+    }
+   }
   },
   {
    "id": "uchikawa_kotaro",
@@ -1263,7 +1393,16 @@
      "shrink": 0.744
     }
    },
-   "hypotheses": null
+   "hypotheses": null,
+   "cond": {
+    "call": {
+     "dealer": 1.092,
+     "child": 0.952,
+     "early": 1.015,
+     "late": 0.932,
+     "top": 0.987
+    }
+   }
   },
   {
    "id": "shiratori_sho",
@@ -1336,7 +1475,15 @@
      "shrink": 0.762
     }
    },
-   "hypotheses": null
+   "hypotheses": null,
+   "cond": {
+    "call": {
+     "dealer": 1.012,
+     "early": 1.011,
+     "late": 1.049,
+     "top": 0.903
+    }
+   }
   },
   {
    "id": "matsumoto_yoshihiro",
@@ -1408,7 +1555,16 @@
      "shrink": 0.773
     }
    },
-   "hypotheses": null
+   "hypotheses": null,
+   "cond": {
+    "call": {
+     "dealer": 0.948,
+     "child": 1.027,
+     "early": 0.97,
+     "late": 1.055,
+     "top": 0.879
+    }
+   }
   },
   {
    "id": "kobayashi_go",
@@ -1482,7 +1638,15 @@
      "shrink": 0.718
     }
    },
-   "hypotheses": null
+   "hypotheses": null,
+   "cond": {
+    "call": {
+     "dealer": 0.873,
+     "child": 1.058,
+     "early": 1.084,
+     "late": 0.836
+    }
+   }
   },
   {
    "id": "uotani_yuumi",
@@ -1554,7 +1718,16 @@
      "shrink": 0.669
     }
    },
-   "hypotheses": null
+   "hypotheses": null,
+   "cond": {
+    "call": {
+     "dealer": 0.951,
+     "child": 1.023,
+     "early": 0.91,
+     "late": 1.087,
+     "top": 0.865
+    }
+   }
   },
   {
    "id": "kayomori_sayaka",
@@ -1627,7 +1800,15 @@
      "shrink": 0.746
     }
    },
-   "hypotheses": null
+   "hypotheses": null,
+   "cond": {
+    "call": {
+     "dealer": 1.028,
+     "early": 0.961,
+     "late": 0.931,
+     "top": 1.013
+    }
+   }
   },
   {
    "id": "tojo_rio",
@@ -1699,7 +1880,16 @@
      "shrink": 0.62
     }
    },
-   "hypotheses": null
+   "hypotheses": null,
+   "cond": {
+    "call": {
+     "dealer": 0.897,
+     "child": 1.049,
+     "early": 0.916,
+     "late": 1.039,
+     "top": 1.026
+    }
+   }
   },
   {
    "id": "honda_tomohiro",
@@ -1772,7 +1962,16 @@
      "shrink": 0.696
     }
    },
-   "hypotheses": null
+   "hypotheses": null,
+   "cond": {
+    "call": {
+     "dealer": 0.936,
+     "child": 1.032,
+     "early": 1.094,
+     "late": 0.94,
+     "top": 0.907
+    }
+   }
   },
   {
    "id": "katsumata_kenji",
@@ -1846,7 +2045,16 @@
      "shrink": 0.787
     }
    },
-   "hypotheses": null
+   "hypotheses": null,
+   "cond": {
+    "call": {
+     "dealer": 1.046,
+     "child": 0.972,
+     "early": 0.933,
+     "late": 1.145,
+     "top": 0.865
+    }
+   }
   },
   {
    "id": "takizawa_kazunori",
@@ -1920,7 +2128,15 @@
      "shrink": 0.789
     }
    },
-   "hypotheses": null
+   "hypotheses": null,
+   "cond": {
+    "call": {
+     "dealer": 1.082,
+     "child": 0.962,
+     "early": 0.99,
+     "top": 0.896
+    }
+   }
   },
   {
    "id": "watanabe_futoshi",
@@ -1993,7 +2209,16 @@
      "shrink": 0.608
     }
    },
-   "hypotheses": null
+   "hypotheses": null,
+   "cond": {
+    "call": {
+     "dealer": 0.8,
+     "child": 1.102,
+     "early": 1.092,
+     "late": 0.866,
+     "top": 1.054
+    }
+   }
   },
   {
    "id": "kondo_seiichi",
@@ -2069,7 +2294,16 @@
      "shrink": 0.618
     }
    },
-   "hypotheses": null
+   "hypotheses": null,
+   "cond": {
+    "call": {
+     "dealer": 1.086,
+     "child": 0.953,
+     "early": 0.951,
+     "late": 1.065,
+     "top": 0.883
+    }
+   }
   },
   {
    "id": "tsuchida_kosho",
@@ -2096,7 +2330,8 @@
    "hypotheses": {
     "sevenPairsBias": 1.2,
     "allTripletsBias": 1.05
-   }
+   },
+   "cond": null
   },
   {
    "id": "murakami_jun",
@@ -2169,7 +2404,107 @@
      "shrink": 0.623
     }
    },
-   "hypotheses": null
+   "hypotheses": null,
+   "cond": {
+    "call": {
+     "dealer": 0.846,
+     "child": 1.078,
+     "early": 0.8,
+     "late": 1.25,
+     "top": 0.881
+    }
+   }
   }
- ]
+ ],
+ "condMethod": "条件別補正 = clip(1 + w×(本人の条件比/全員の条件比 − 1), 0.8, 1.25)、w = 機会数/(機会数+300)。半荘を較正用・検証用に分けた相関が0.3未満、または比べられた選手が30人未満の条件は補正しない。",
+ "condReliability": {
+  "callOpp#dealer": {
+   "players": 56,
+   "corr": 0.38
+  },
+  "callOpp#child": {
+   "players": 56,
+   "corr": 0.369
+  },
+  "callOpp#early": {
+   "players": 56,
+   "corr": 0.577
+  },
+  "callOpp#mid": {
+   "players": 56,
+   "corr": 0.15
+  },
+  "callOpp#late": {
+   "players": 53,
+   "corr": 0.519
+  },
+  "callOpp#top": {
+   "players": 56,
+   "corr": 0.351
+  },
+  "callOpp#last": {
+   "players": 53,
+   "corr": 0.03
+  },
+  "riichiChoice#dealer": {
+   "players": 25,
+   "corr": 0.085
+  },
+  "riichiChoice#child": {
+   "players": 46,
+   "corr": 0.162
+  },
+  "riichiChoice#early": {
+   "players": 18,
+   "corr": 0.473
+  },
+  "riichiChoice#mid": {
+   "players": 40,
+   "corr": -0.081
+  },
+  "riichiChoice#late": {
+   "players": 19,
+   "corr": 0.32
+  },
+  "riichiChoice#top": {
+   "players": 18,
+   "corr": 0.397
+  },
+  "riichiChoice#last": {
+   "players": 19,
+   "corr": 0.305
+  },
+  "pushVsRiichi#dealer": {
+   "players": 54,
+   "corr": 0.184
+  },
+  "pushVsRiichi#child": {
+   "players": 56,
+   "corr": 0.195
+  },
+  "pushVsRiichi#early": {
+   "players": 40,
+   "corr": -0.038
+  },
+  "pushVsRiichi#mid": {
+   "players": 56,
+   "corr": -0.054
+  },
+  "pushVsRiichi#late": {
+   "players": 56,
+   "corr": 0.128
+  },
+  "pushVsRiichi#top": {
+   "players": 53,
+   "corr": 0.242
+  },
+  "pushVsRiichi#last": {
+   "players": 54,
+   "corr": 0.041
+  },
+  "pushVsRiichi#vsDealer": {
+   "players": 56,
+   "corr": 0.218
+  }
+ }
 }

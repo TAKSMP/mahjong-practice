@@ -130,7 +130,7 @@ function pushFoldNote(s: GameState, strategy: Strategy, why: string[], best: Can
   if (FOLD.includes(strategy) && chosen.dealIn > best.dealIn + 0.03) {
     return {
       kind: 'pushTooMuch',
-      text: `【押し引き】${who}のリーチに対して、AIの判断は「${strategy}」でした。${kindLabel(k)}は危険度が高く、手の価値（約${Math.round(best.points / 100) * 100}点の見込み）に比べて押しすぎです。${kindLabel(best.e.kind)}なら放銃の危険がより小さくなります。`,
+      text: `【押し引き】${who}のリーチに対して、AIの判断は「${strategy}」でした。${kindLabel(k)}は危険度が高く、${chosen.e.shanten >= 2 ? `手がまだ遠く（${chosen.e.shanten}シャンテン）和了の見込みが小さいわりに` : `和了れたときの打点（約${Math.round(chosen.points / 100) * 100}点）に比べて`}押しすぎです。${kindLabel(best.e.kind)}なら放銃の危険がより小さくなります。`,
     }
   }
   if (ATTACK.includes(strategy) && chosen.e.shanten > best.e.shanten && chosen.dealIn < best.dealIn) {

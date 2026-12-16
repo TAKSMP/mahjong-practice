@@ -63,7 +63,13 @@ export interface CpuProfile {
   kifu?: Record<string, { numerator: number; denominator: number; rate: number; mean30: number; shrink: number } | null>
   /** ユーザーがこの端末で係数を調整したか */
   tuned?: boolean
+  /** 牌譜から較正した条件別の補正（親・子、巡目、局開始時の順位など）。信頼性を確かめられた条件だけ */
+  cond?: SituationalCond | null
 }
+
+export type CondTag = 'dealer' | 'child' | 'early' | 'mid' | 'late' | 'top' | 'last' | 'vsDealer'
+/** call＝鳴き（副露・役牌・遠鳴き）、riichi＝リーチ、push＝押し（リスク許容） */
+export type SituationalCond = Partial<Record<'call' | 'riichi' | 'push', Partial<Record<CondTag, number>>>>
 
 const BASE: StyleParams = {
   aggression: 1,
@@ -114,6 +120,7 @@ interface RawPro {
   params: Partial<StyleParams>
   source: CpuProfile['source']
   kifu: CpuProfile['kifu']
+  cond?: SituationalCond | null
 }
 
 /** 匿名名が同じモデルには、Ⅰ・Ⅱ を付けて区別する */
@@ -152,6 +159,7 @@ export const PROFILES: CpuProfile[] = [
       tags: r.tags,
       source: r.source,
       kifu: r.kifu,
+      cond: r.cond ?? null,
     } satisfies CpuProfile
   }),
 ]
@@ -165,6 +173,7 @@ export const LEGACY_IDS: Record<string, string> = {
 }
 
 export const PRO_META = {
+  condMethod: (PRO_DATA as { condMethod?: string }).condMethod ?? '',
   asOf: (PRO_DATA as { asOf: string }).asOf,
   kifu: (PRO_DATA as { kifuSource: { dateRange: string[]; games: number; kyoku: number; name: string; url: string; license: string } }).kifuSource,
   method: (PRO_DATA as { method: string }).method,
@@ -274,4 +283,19 @@ export const TENDENCY_KEYS = [
 /** 係数 0.6〜1.6 を棒の長さ 0〜1 に（1.0＝30名の平均＝真ん中） */
 export function tendencyValues(p: CpuProfile): number[] {
   return TENDENCY_KEYS.map(({ key }) => Math.max(0.04, Math.min(1, (p.params[key] - 0.6) / 1.0)))
+}
+
+const COND_JP: Record<CondTag, string> = { dealer: '親番', child: '子番', early: '序盤', mid: '中盤', late: '終盤', top: 'トップ目', last: 'ラス目', vsDealer: '親リーチを受けたとき' }
+const GROUP_JP = { call: '鳴き', riichi: 'リーチ', push: '押し' } as const
+
+/** 条件別の傾向の短い説明（差が大きいものから最大3つ）。例：「トップ目で鳴きが増える」 */
+export function condSummary(p: CpuProfile): string[] {
+  const out: { v: number; text: string }[] = []
+  for (const [g, row] of Object.entries(p.cond ?? {})) {
+    for (const [tg, v] of Object.entries(row ?? {})) {
+      if (typeof v !== 'number' || Math.abs(v - 1) < 0.08) continue
+      out.push({ v: Math.abs(v - 1), text: `${COND_JP[tg as CondTag]}で${GROUP_JP[g as keyof typeof GROUP_JP]}が${v > 1 ? '増える' : '減る'}` })
+    }
+  }
+  return out.sort((a, b) => b.v - a.v).slice(0, 3).map((x) => x.text)
 }

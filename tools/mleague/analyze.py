@@ -71,6 +71,33 @@ def add(p, metric, hit, gid):
             s[0] += 1
 
 WIND_ORDER = ['1z', '2z', '3z', '4z']
+
+# 局開始時の持ち点（同じ半荘の前の局の終了時の点数。最初の局は 25000 点）
+start_score = {}
+_prev = {}
+for kid in sorted(kyoku):
+    gid = kyoku[kid][1]
+    start_score[kid] = _prev.get(gid) or {p: 25000 for p in endscore[kid]}
+    _prev[gid] = endscore[kid]
+
+def cond_tags(kid, p, wall, facing=()):
+    """条件別の集計に使う状況（親・子、巡目、局開始時の順位、親リーチを受けているか）"""
+    tags = ['dealer' if wind[kid].get(p) == '1z' else 'child']
+    tags.append('early' if wall >= 46 else 'mid' if wall >= 24 else 'late')
+    sc = start_score.get(kid, {})
+    if len(sc) == 4 and p in sc:
+        order = sorted(sc, key=lambda q: -sc[q])
+        if order[0] == p and sc[order[0]] > sc[order[1]]:
+            tags.append('top')
+        elif order[-1] == p and sc[order[-1]] < sc[order[-2]]:
+            tags.append('last')
+    if any(wind[kid].get(r) == '1z' for r in facing):
+        tags.append('vsDealer')
+    return tags
+
+def add_cond(p, metric, hit, gid, tags):
+    for tg in tags:
+        add(p, f'{metric}#{tg}', hit, gid)
 print('replaying', file=sys.stderr)
 for kid, evs in events.items():
     evs.sort()
@@ -127,6 +154,7 @@ for kid, evs in events.items():
                     shb = min(3, prev[1])
                     add(a, f'pushVsRiichi.sh{shb}', k not in safe, gid)
                     add(a, 'pushVsRiichi', k not in safe, gid)
+                    add_cond(a, 'pushVsRiichi', k not in safe, gid, cond_tags(kid, a, wall, facing))
             elif a not in reached and not facing and last_action.get(a) == 'draw' and prev[1] >= 1:
                 add(a, 'shantenBack', st[1] > prev[1], gid)
             # 門前で初めてテンパイした打牌：リーチかダマか
@@ -138,6 +166,7 @@ for kid, evs in events.items():
                     ctx = 'oikake' if facing else 'senkou'
                     shape = 'good' if tp[0] in GOOD else 'bad'
                     add(a, 'riichiChoice', bool(is_reach), gid)
+                    add_cond(a, 'riichiChoice', bool(is_reach), gid, cond_tags(kid, a, wall))
                     add(a, f'riichiChoice.{ctx}', bool(is_reach), gid)
                     add(a, f'riichiChoice.{shape}', bool(is_reach), gid)
                     add(a, 'chiitoiTenpai', tp[1] == 0 and st[2] > 0, gid)
@@ -184,6 +213,7 @@ for kid, evs in events.items():
             called = bool(taker and taker[1] == p)
             yakuhai = k in ('5z', '6z', '7z', rw, w[p])
             add(p, 'callOpp', called, gid)
+            add_cond(p, 'callOpp', called, gid, cond_tags(kid, p, wall))
             add(p, f'callOpp.sh{min(3, stsh)}', called, gid)
             if yakuhai and can_pon and menzen:
                 add(p, 'yakuhaiFirst', called, gid)

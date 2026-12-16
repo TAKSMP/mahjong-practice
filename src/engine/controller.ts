@@ -1,6 +1,7 @@
 // 進行の自動処理（CPUの手番・応答をまとめて進める）
 
-import { cpuCallAction, cpuTurnAction, type CpuLevel } from './ai'
+import type { CpuLevel } from './ai'
+import { decideCall, decideTurn } from './aiProvider'
 import { applyTurnAction, drawTile, respond, type GameState } from './game'
 
 export type StepResult = 'progress' | 'waitHuman' | 'roundEnd' | 'gameEnd'
@@ -16,13 +17,13 @@ export function autoStep(s: GameState, level: CpuLevel, humanSeats: number[] = [
       return 'progress'
     case 'action':
       if (humanSeats.includes(s.turn)) return 'waitHuman'
-      applyTurnAction(s, cpuTurnAction(s, s.turn, s.players[s.turn].cpu?.level ?? level))
+      applyTurnAction(s, decideTurn(s, s.turn, s.players[s.turn].cpu?.level ?? level).action)
       return 'progress'
     case 'response': {
       for (let seat = 0; seat < 4; seat++) {
         if (ph.responses[seat] !== null) continue
         if (humanSeats.includes(seat)) continue
-        respond(s, seat, cpuCallAction(s, seat, ph.options[seat]!, s.players[seat].cpu?.level ?? level))
+        respond(s, seat, decideCall(s, seat, ph.options[seat]!, s.players[seat].cpu?.level ?? level))
         if (s.phase !== ph) return 'progress'
       }
       if (s.phase.type === 'response') return 'waitHuman'

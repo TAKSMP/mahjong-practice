@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import type { CpuLevel } from '../engine/ai'
-import { PROFILES, PROFILE_DISCLAIMER, RADAR_KEYS, TENDENCY_KEYS, profileById, profileLabel, radarValues, tendencyValues } from '../engine/cpuProfiles'
+import { condSummary, PROFILES, PROFILE_DISCLAIMER, RADAR_KEYS, TENDENCY_KEYS, profileById, profileLabel, radarValues, tendencyValues } from '../engine/cpuProfiles'
 import type { Rules } from '../engine/rules'
 import {
   CPU_SEATS,
@@ -148,7 +148,7 @@ export function CpuSetupScreen({ initial, rules, onRules, onBack, onStart }: Pro
                 </div>
               </div>
               <p className="cs-desc">{prof.description}</p>
-              {prof.pro ? <div className="cs-tend-note">雀風の傾向（{prof.source === 'mleague_kifu' ? 'Mリーグ牌譜から較正・中央＝30名平均' : '牌譜なし・仮説のみ'}）{prof.tuned ? <b className="cs-tuned">★この端末で調整中</b> : null}</div> : null}
+              {prof.pro ? <div className="cs-tend-note" title={condSummary(prof).length ? `条件別の傾向：${condSummary(prof).join('・')}` : undefined}>雀風の傾向（{prof.source === 'mleague_kifu' ? 'Mリーグ牌譜から較正・中央＝30名平均' : '牌譜なし・仮説のみ'}）{prof.tuned ? <b className="cs-tuned">★この端末で調整中</b> : null}{condSummary(prof).length ? <span className="cs-cond">・{condSummary(prof)[0]}</span> : null}</div> : null}
               <div className={`cs-bars ${prof.pro ? 'is-tend' : ''}`} aria-label={prof.pro ? '雀風の傾向（牌譜より・30名平均が中央）' : 'CPUの能力値'}>
                 {keys.map((k, i) => (
                   <div key={k.key} className="cs-bar">

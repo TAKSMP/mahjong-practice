@@ -55,7 +55,7 @@ export interface DiscardEval {
 export type Depth = 0 | 1 | 2
 
 /** 赤ではない、その種類の牌 id（点数計算のダミー用） */
-function plainTileOf(s: GameState, k: Kind): Tile {
+export function plainTileOf(s: GameState, k: Kind): Tile {
   for (let i = 0; i < 4; i++) if (!s.redTiles.includes(k * 4 + i)) return k * 4 + i
   return k * 4
 }

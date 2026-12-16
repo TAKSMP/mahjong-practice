@@ -6,7 +6,7 @@ import { autoStep } from '../../engine/controller'
 import { cpuThink } from '../../engine/telepathy'
 import { cpuTurnAction } from '../../engine/ai'
 import { baseProfileById, loadStyleOverrides, profileById, saveStyleOverrides } from '../../engine/cpuProfiles'
-import { styleOf } from '../../engine/pushFold'
+import { condTags, styleOf } from '../../engine/pushFold'
 import { actText, loadCpuLog, saveCpuLog, toLogEntry } from '../cpuLog'
 import { suggestTuning } from '../../stats/styleTuning'
 import type { CpuStatsStore, StatRec } from '../../stats/cpuStats'
@@ -63,7 +63,9 @@ describe('雀風の調整', () => {
     expect(baseProfileById(pro).params.openCall).toBe(before)
     const s = createGame(DEFAULT_RULES, 1)
     s.players[1].cpu = { profileId: pro, level: 'strong', name: 'x', icon: '', color: '', pro: true }
-    expect(styleOf(s, 1).openCall).toBe(1.4)
+    const cond = profileById(pro).cond?.call ?? {}
+    const f = condTags(s, 1).reduce((x, tg) => x * (cond[tg] ?? 1), 1)
+    expect(styleOf(s, 1).openCall).toBeCloseTo(1.4 * f, 6)
     saveStyleOverrides({})
     expect(profileById(pro).params.openCall).toBe(before)
   })

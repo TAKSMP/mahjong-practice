@@ -5,9 +5,10 @@
 // ・使うのは公開情報と自分の手牌だけ
 
 import type { DiscardEval } from './analysis'
-import { profileById, type StyleParams } from './cpuProfiles'
+import { profileById, type CondTag, type StyleParams } from './cpuProfiles'
 import { doraIndicators, isOpen, kyokuIndex, liveRemaining, ranking, visibleCounts, type GameState } from './game'
 import { readOpponent, type OpponentRead } from './opponent'
+import { oneShantenValue } from './expectedValue'
 import { dangerAgainst, type Threat } from './safety'
 import { doraFromIndicator, isDragon, isYaochu, kindOf, toCounts, type Kind } from './tiles'
 
@@ -39,8 +40,38 @@ export interface PushFoldDecision {
 const isYakuhai = (s: GameState, seat: number, k: Kind) => isDragon(k) || k === 27 + s.roundWind || k === 27 + ((seat - s.dealer + 4) % 4)
 
 /** 雀風パラメータ（CPU でなければ標準） */
+/** 雀風パラメータ（CPU でなければ標準）。牌譜から較正した条件別の補正（親・子、巡目、順位）があれば掛ける */
 export function styleOf(s: GameState, seat: number): StyleParams {
-  return profileById(s.players[seat].cpu?.profileId).params
+  const prof = profileById(s.players[seat].cpu?.profileId)
+  const cond = prof.cond
+  if (!cond) return prof.params
+  const tags = condTags(s, seat)
+  const f = (g: keyof NonNullable<typeof cond>) => {
+    const row = cond[g]
+    if (!row) return 1
+    let x = 1
+    for (const tg of tags) x *= row[tg] ?? 1
+    return x
+  }
+  const call = f('call')
+  const riichi = f('riichi')
+  const push = f('push')
+  if (call === 1 && riichi === 1 && push === 1) return prof.params
+  const p = prof.params
+  return { ...p, openCall: p.openCall * call, earlyYakuhaiCall: p.earlyYakuhaiCall * call, distantCall: p.distantCall * call, riichi: p.riichi * riichi, riskTolerance: p.riskTolerance * push }
+}
+
+/** 条件別の補正に使う状況（牌譜の集計と同じ区切り：山の残り46枚以上＝序盤、24枚未満＝終盤） */
+export function condTags(s: GameState, seat: number): CondTag[] {
+  const tags: CondTag[] = [seat === s.dealer ? 'dealer' : 'child']
+  const wall = liveRemaining(s)
+  tags.push(wall >= 46 ? 'early' : wall >= 24 ? 'mid' : 'late')
+  const sc = s.players.map((p) => p.score)
+  const sorted = [...sc].sort((a, b) => b - a)
+  if (sc[seat] === sorted[0] && sorted[0] > sorted[1]) tags.push('top')
+  else if (sc[seat] === sorted[3] && sorted[3] < sorted[2]) tags.push('last')
+  if (s.players.some((p, i) => i !== seat && p.riichi && i === s.dealer)) tags.push('vsDealer')
+  return tags
 }
 
 /** 自分のツモ回数の残り（目安） */
@@ -90,15 +121,19 @@ function attackOf(s: GameState, seat: number, e: DiscardEval, riichi: boolean): 
       : 0
     return { win: reach(waits, d) * compete, points: pts }
   }
-  const pts = roughPoints(s, seat, e)
   if (e.shanten === 1) {
+    // 高度な期待値計算：有効牌ごとのテンパイ形を点数計算した打点（役のないテンパイは和了れる割合を下げる）
+    const ev = oneShantenValue(s, seat, e, riichi)
     const toTenpai = 1 - Math.pow(1 - e.ukeireTotal / U, d)
-    const waits = e.quality?.avgWaits ?? 5
+    const waits = ev && ev.waits > 0 ? ev.waits : e.quality?.avgWaits ?? 5
     const good = e.quality?.goodTenpaiRate ?? 0.5
     // テンパイまでにかかる巡目のぶん、和了までの残りが減る
     const turnsAfter = Math.max(0, d - Math.min(d, U / Math.max(1, e.ukeireTotal)))
-    return { win: toTenpai * reach(waits * (0.8 + 0.3 * good), turnsAfter) * compete, points: pts }
+    const yaku = ev ? ev.yakuRate : 1
+    const pts = ev && ev.points > 0 ? ev.points : roughPoints(s, seat, e)
+    return { win: toTenpai * yaku * reach(waits * (0.8 + 0.3 * good), turnsAfter) * compete, points: pts }
   }
+  const pts = roughPoints(s, seat, e)
   const spread = e.quality?.nextUkeire ?? e.ukeireTotal
   const f = e.shanten === 2 ? 0.25 : 0.07
   return { win: Math.min(0.25, f * (e.ukeireTotal / 20) * (0.6 + spread / 60) * Math.min(1, d / 12)), points: pts }

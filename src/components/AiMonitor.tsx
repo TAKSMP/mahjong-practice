@@ -15,7 +15,7 @@ export function AiMonitor({ s, ver }: { s: GameState; ver: number }) {
       <div className="ai-row ai-summary">
         <span className={`ai-strategy st-${m.strategy}`}>{m.strategy}</span>
         <span>{m.shanten <= 0 ? 'テンパイ' : `${m.shanten}シャンテン`}</span>
-        <span>手の価値 約{m.handValue.toLocaleString()}点</span>
+        <span>和了れたときの打点 約{m.handValue.toLocaleString()}点{(m.candidates[0]?.shanten ?? 0) >= 2 ? '（手が遠いので目安）' : ''}</span>
       </div>
       <p className="ai-why">{m.why.join(' ')}</p>
       <div className="ai-bars">

@@ -161,3 +161,4 @@
 .cs-cardpick .cs-fav { position: absolute; top: 0; left: calc(50% + 1.2em); width: 28px; height: 28px; border-radius: 50%; background: #000a; font-size: 1em; }
 .cs-root .cs-reroll { min-height: 30px; padding: .25em .8em; border-radius: 999px; border: 1px solid #ffffff40; background: #ffffff14; font-size: .85em; white-space: nowrap; }
 .cs-tuned { margin-left:6px; color:#f2c46b; font-weight:700; }
+.cs-cond { margin-left:4px; color:#e8c98c; }

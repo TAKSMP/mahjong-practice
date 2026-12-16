@@ -16,7 +16,16 @@ import {
   type HintTag,
 } from '../engine/advisor'
 import { autoStep } from '../engine/controller'
-import { cpuThink, type Thought } from '../engine/telepathy'
+import { cpuThink as ruleThink, type Thought } from '../engine/telepathy'
+import { activeProviderId, decideTurn } from '../engine/aiProvider'
+import type { CpuLevel } from '../engine/ai'
+
+/** CPU の考え：ルールベースAIなら心の声つき。外部エンジンを使っているときは行動だけ（心の声は作れない） */
+function cpuThink(s: GameState, seat: number, level: CpuLevel): Thought {
+  if (activeProviderId() === 'rule') return ruleThink(s, seat, level)
+  const d = decideTurn(s, seat, level)
+  return { seat, action: d.action, lines: d.provider === 'rule' ? ruleThink(s, seat, level).lines : ['（外部AIの判断のため、心の声はありません）'] }
+}
 import { toLogEntry, type CpuLogEntry } from '../learn/cpuLog'
 import { TelepathyBubble, tpJustDragged } from '../components/TelepathyBubble'
 import { AiMonitor } from '../components/AiMonitor'
