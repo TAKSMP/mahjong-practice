@@ -3,7 +3,7 @@
 import { rdTiles } from '../reading'
 import { useState } from 'react'
 import type { Feedback } from '../engine/advisor'
-import { type GameState, type WinRecord, seatWindIndex, WIND_JP } from '../engine/game'
+import { type GameState, type WinRecord, seatWindIndex, WIND_JP, displayName } from '../engine/game'
 import { doraFromIndicator, kindLabel, kindOf, sortTiles } from '../engine/tiles'
 import { YAKU_BY_ID } from '../engine/yakuData'
 import { paymentLabel } from '../engine/yaku'
@@ -59,8 +59,8 @@ function WinBlock({ s, w }: { s: GameState; w: WinRecord }) {
   return (
     <div className="win-block">
       <div className="win-who">
-        {s.players[w.winner].name}（{WIND_JP[seatWindIndex(s, w.winner)]}家{isDealer ? '・親' : ''}）
-        {w.from === null ? ' ツモ' : ` ← ${s.players[w.from].name}`}
+        {displayName(s, w.winner)}（{WIND_JP[seatWindIndex(s, w.winner)]}家{isDealer ? '・親' : ''}）
+        {w.from === null ? ' ツモ' : ` ← ${displayName(s, w.from)}`}
       </div>
       <HandLine hand={w.hand} melds={w.melds} seat={w.winner} winTile={w.tile} />
       <div className="yaku-list">
@@ -201,7 +201,7 @@ export function RoundResultOverlay({
             {s.players.map((p, i) => (
               <div key={i} className="draw-row">
                 <div className="draw-name">
-                  {p.name} <span className={res.tenpai[i] ? 'tenpai' : 'noten'}>{res.tenpai[i] ? 'テンパイ' : 'ノーテン'}</span>
+                  {displayName(s, i)} <span className={res.tenpai[i] ? 'tenpai' : 'noten'}>{res.tenpai[i] ? 'テンパイ' : 'ノーテン'}</span>
                 </div>
                 {res.tenpai[i] ? <HandLine hand={res.hands[i]} melds={p.melds} seat={i} /> : null}
               </div>
@@ -212,12 +212,12 @@ export function RoundResultOverlay({
         {res.type === 'abort' ? <div className="draw-note">途中流局は点数の移動なしで、同じ親でやり直しになります（本場が1つ増えます）。</div> : null}
         <HandsSection s={s} title="全員の手牌（この局の終わりの状態）" defaultOpen />
         <div className="score-table">
-          {s.players.map((p, i) => {
+          {s.players.map((_p, i) => {
             const d = res.scoreDelta[i]
             return (
               <div key={i} className="score-row">
                 <span className="score-name">
-                  {WIND_JP[seatWindIndex(s, i)]} {p.name}
+                  {WIND_JP[seatWindIndex(s, i)]} {displayName(s, i)}
                 </span>
                 <span className="score-val">{res.scoresAfter[i]}</span>
                 <span className={`score-delta ${d > 0 ? 'plus' : d < 0 ? 'minus' : ''}`}>{d > 0 ? `+${d}` : d < 0 ? `${d}` : '±0'}</span>
@@ -273,7 +273,7 @@ export function GameEndOverlay({ s, onAgain, onTitle, onHide, onReport, onCoach 
           {f.order.map((seat, rank) => (
             <div key={seat} className={`final-row ${seat === 0 ? 'final-me' : ''}`}>
               <span className="final-rank">{rank + 1}位</span>
-              <span className="final-name">{s.players[seat].name}</span>
+              <span className="final-name">{displayName(s, seat)}</span>
               <span className="final-score">{f.scores[seat]}</span>
               <span className={`final-pt ${f.points[seat] >= 0 ? 'plus' : 'minus'}`}>
                 {f.points[seat] >= 0 ? '+' : ''}

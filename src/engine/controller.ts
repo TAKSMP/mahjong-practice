@@ -16,13 +16,13 @@ export function autoStep(s: GameState, level: CpuLevel, humanSeats: number[] = [
       return 'progress'
     case 'action':
       if (humanSeats.includes(s.turn)) return 'waitHuman'
-      applyTurnAction(s, cpuTurnAction(s, s.turn, level))
+      applyTurnAction(s, cpuTurnAction(s, s.turn, s.players[s.turn].cpu?.level ?? level))
       return 'progress'
     case 'response': {
       for (let seat = 0; seat < 4; seat++) {
         if (ph.responses[seat] !== null) continue
         if (humanSeats.includes(seat)) continue
-        respond(s, seat, cpuCallAction(s, seat, ph.options[seat]!, level))
+        respond(s, seat, cpuCallAction(s, seat, ph.options[seat]!, s.players[seat].cpu?.level ?? level))
         if (s.phase !== ph) return 'progress'
       }
       if (s.phase.type === 'response') return 'waitHuman'

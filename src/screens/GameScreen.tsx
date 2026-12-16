@@ -36,7 +36,7 @@ import { MeldView, Table, isRedTile, setRedTiles } from '../components/Table'
 import { useDealFlow, RoundFlow, FinalFlow } from '../components/RoundFlow'
 import { CoachPopup } from '../components/CoachPopup'
 import { useCoach } from '../hooks/useCoach'
-import { visibleCounts, isDiscardFuriten } from '../engine/game'
+import { visibleCounts, isDiscardFuriten, displayName } from '../engine/game'
 import { waitDetails } from '../engine/analysis'
 import { TileName, TileView } from '../components/Tile'
 import { GameEndOverlay, RoundResultOverlay } from '../components/ResultOverlay'
@@ -229,7 +229,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
         applyTurnAction(st, cur.action)
         bump()
       } else {
-        const th = cpuThink(st, st.turn, settings.cpuLevel)
+        const th = cpuThink(st, st.turn, st.players[st.turn].cpu?.level ?? settings.cpuLevel)
         thoughtRef.current = th
         setThought(th)
       }
@@ -889,11 +889,11 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
         </button>
       ) : null}
       {telepathy && thought && thought.seat === s.turn && ph.type === 'action' && !isEnd ? (
-        <TelepathyBubble thought={thought} name={s.players[thought.seat].name} />
+        <TelepathyBubble thought={thought} name={displayName(s, thought.seat)} />
       ) : null}
       {tpWaiting && !thought && !isEnd ? (
         <div className={`tp-prompt tp-seat-${s.turn}`}>
-          👆 タップで{s.players[s.turn].name}の{ph.type === 'draw' ? 'ツモ' : '心の声'}
+          👆 タップで{displayName(s, s.turn)}の{ph.type === 'draw' ? 'ツモ' : '心の声'}
         </div>
       ) : null}
       {!isEnd && settings.coachEnabled !== false ? (

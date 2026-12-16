@@ -16,6 +16,8 @@ import { CATALOG } from './coach/catalog'
 import { QuizScreen } from './screens/QuizScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { TitleScreen } from './screens/TitleScreen'
+import { CpuSetupScreen } from './screens/CpuSetupScreen'
+import { CPU_SEATS, loadLastSetup, loadSetup, saveLastSetup, toIdentity, type CpuSetup } from './cpuSetup'
 import {
   EMPTY_STATS,
   loadRules,
@@ -30,7 +32,7 @@ import {
   type PlayStats,
 } from './settings'
 
-type Screen = 'title' | 'game' | 'settings' | 'help' | 'quiz' | 'report' | 'coach'
+type Screen = 'title' | 'cpuSetup' | 'game' | 'settings' | 'help' | 'quiz' | 'report' | 'coach'
 
 function isValidSave(g: GameState | null): g is GameState {
   return !!g && g.version === 1 && Array.isArray(g.players) && g.players.length === 4 && g.phase?.type !== 'gameEnd'
@@ -69,8 +71,11 @@ export function App() {
   useEffect(() => saveQuizProgress(quiz), [quiz])
   useEffect(() => saveReports(reports), [reports])
 
-  const startNew = () => {
+  const startNew = (setup: CpuSetup) => {
     const g = createGame(rules)
+    // 席ごとの CPU（キャラクター・強さ・名前・アイコン）。風は局ごとに変わるので別管理
+    for (const seat of CPU_SEATS) g.players[seat].cpu = toIdentity(setup, seat)
+    saveLastSetup(setup)
     saveGame(g)
     draftRounds.current = []
     lastReportId.current = null
@@ -147,7 +152,7 @@ export function App() {
             setSaved(isValidSave(g) ? g : null)
             setScreen('title')
           }}
-          onNewGame={startNew}
+          onNewGame={() => startNew(loadLastSetup(settings.cpuLevel) ?? loadSetup(settings.cpuLevel))}
           onGameFinished={onGameFinished}
           onRoundFinished={onRoundFinished}
           onOpenHelp={() => openHelp('game')}
@@ -159,6 +164,19 @@ export function App() {
             setCoachTab('review')
             setScreen('coach')
           }}
+        />
+      </div>
+    )
+  }
+  if (screen === 'cpuSetup') {
+    return (
+      <div className="app">
+        <CpuSetupScreen
+          initial={loadSetup(settings.cpuLevel)}
+          rules={rules}
+          onRules={setRules}
+          onBack={() => setScreen('title')}
+          onStart={startNew}
         />
       </div>
     )
@@ -215,7 +233,7 @@ export function App() {
         stats={stats}
         rules={rules}
         settings={settings}
-        onStart={startNew}
+        onStart={() => setScreen('cpuSetup')}
         onResume={resume}
         onSettings={() => setScreen('settings')}
         onHelp={() => openHelp('title')}

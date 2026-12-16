@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { ranking, roundLabel, seatWindIndex, type GameState, type WinRecord } from '../engine/game'
+import { ranking, roundLabel, seatWindIndex, displayName, type GameState, type WinRecord } from '../engine/game'
 import { kindOf, sortTiles } from '../engine/tiles'
 import { paymentLabel } from '../engine/yaku'
 import { playSound } from '../sound'
@@ -125,7 +125,7 @@ function WinIntro({ s, onDone }: { s: GameState; onDone: () => void }) {
             <div key={w.winner} className={`fx-emblem ${w.from === null ? 'fx-emblem-tsumo' : 'fx-emblem-ron'}`} style={pos(CALL_POS[w.winner])}>
               <span className="fx-ink" aria-hidden="true" />
               <b>{w.from === null ? 'ツモ' : 'ロン'}</b>
-              <small>{s.players[w.winner].name}</small>
+              <small>{displayName(s, w.winner)}</small>
             </div>
           ))
         : null}
@@ -192,8 +192,8 @@ function WinPanel({ s, win, index, total, onNext, onDetails }: { s: GameState; w
         <div className="fx-band-inner">
           <div className="fx-winner">
             <div className={`fx-winner-call ${tsumo ? 'fx-emblem-tsumo' : 'fx-emblem-ron'}`}>{tsumo ? 'ツモ' : 'ロン'}</div>
-            <div className="fx-winner-name">{s.players[win.winner].name}</div>
-            {!tsumo ? <div className="fx-winner-from">{s.players[win.from!].name}から</div> : null}
+            <div className="fx-winner-name">{displayName(s, win.winner)}</div>
+            {!tsumo ? <div className="fx-winner-from">{displayName(s, win.from!)}から</div> : null}
             {total > 1 ? <div className="fx-winner-count">{index + 1} / {total}</div> : null}
           </div>
           <div className="fx-band-main">
@@ -309,7 +309,7 @@ function ScoreTransfer({ s, onNext, onDetails }: { s: GameState; onNext: () => v
           })}
         </svg>
       ) : null}
-      {s.players.map((p, i) => {
+      {s.players.map((_p, i) => {
         const oldRank = before.indexOf(i) + 1
         const newRank = after.indexOf(i) + 1
         const rankHidden = changed && step >= 3 && step < 4
@@ -319,7 +319,7 @@ function ScoreTransfer({ s, onNext, onDetails }: { s: GameState; onNext: () => v
         const rest = Math.round(delta * (1 - progress))
         return (
           <div key={i} className={`fx-seat-score fx-seat-score-${i} ${i === 0 ? 'fx-self' : ''}`} style={pos(SCORE_POS[i])}>
-            <small className="fx-seat-name">{p.name}</small>
+            <small className="fx-seat-name">{displayName(s, i)}</small>
             <div className="fx-seat-row">
               <b key={`${rank}-${rankHidden}`} className={`fx-rank ${rankHidden ? 'fx-rank-hide' : ''} ${step >= 4 && newRank !== oldRank ? 'fx-rank-change' : ''}`}>
                 {rank}
@@ -401,7 +401,7 @@ export function FinalFlow({ s, details, onAgain, onTitle, onReport, onCoach }: {
               {i + 1}
               <small>位</small>
             </b>
-            <span className="fx-final-name">{s.players[seat].name}</span>
+            <span className="fx-final-name">{displayName(s, seat)}</span>
             <strong>{f.scores[seat]}</strong>
             <em className={f.points[seat] >= 0 ? 'fx-positive' : 'fx-negative'}>
               {f.points[seat] >= 0 ? '+' : ''}

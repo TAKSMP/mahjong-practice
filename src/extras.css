@@ -142,3 +142,10 @@
 .game.side-fabs-hidden .names-fab, .game.side-fabs-hidden .hands-fab, .game.side-fabs-hidden .aim-fab, .game.side-fabs-hidden .eff-fab, .game.side-fabs-hidden .tp-fab { transform: translateX(calc(-100% - 3vw)); opacity: 0; pointer-events: none; }
 .game .side-fabs-toggle { position:absolute; z-index:8; left:var(--safe-l,0px); top:26%; width:clamp(18px,4.2dvh,28px); height:clamp(40px,10dvh,64px); padding:0; border-radius:0 8px 8px 0; border:1px solid #c9a66b88; border-left:none; background:linear-gradient(#263c62,#16233d); color:#e9d5a8; font-size:clamp(14px,4dvh,24px); line-height:1; box-shadow:2px 2px 6px #0007; }
 .game.side-fabs-hidden .side-fabs-toggle { background:linear-gradient(#8c673b,#5c4022); color:#fff4d9; }
+
+/* 対局中の CPU 名札（アイコン＋名前＋席） */
+.game .wide-rack-label.has-cpu { display:flex; align-items:center; gap:5px; white-space:nowrap; }
+.game .wide-rack-label .cpu-ava { display:inline-grid; place-items:center; width:1.75em; height:1.75em; border-radius:50%; color:#fff; font-weight:800; font-size:.9em; box-shadow:0 0 0 1.5px #f3dfae inset, 0 1px 3px #0008; flex:none; }
+.game .wide-rack-label .cpu-lbl { display:flex; flex-direction:column; line-height:1.1; }
+.game .wide-rack-label .cpu-lbl small { font-size:.68em; opacity:.75; }
+.setting-note { margin: 8px 0; padding: 8px 10px; border-radius: 8px; background: #ffffff10; font-size: .9em; line-height: 1.5; }

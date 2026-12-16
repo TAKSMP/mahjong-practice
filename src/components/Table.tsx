@@ -102,7 +102,16 @@ export function Table({
         const active = (ph.type === 'action' || ph.type === 'draw') && s.turn === seat
         return (
           <div key={seat} className={`wide-rack wide-rack-${seat} ${active ? 'active' : ''}`}>
-            <div className="wide-rack-label">{player.name}</div>
+            <div className={`wide-rack-label ${player.cpu ? 'has-cpu' : ''}`} title={player.cpu ? `${player.name}：${player.cpu.name}` : undefined}>
+              {player.cpu ? (
+                <>
+                  <span className="cpu-ava" style={{ background: player.cpu.color }} aria-hidden="true">{player.cpu.icon}</span>
+                  <span className="cpu-lbl"><small>{player.name}</small>{player.cpu.name}</span>
+                </>
+              ) : (
+                player.name
+              )}
+            </div>
             <div className="wide-rack-row">
               <div className="wide-rack-tiles" aria-label={`${player.name}の手牌 ${player.hand.length}枚`}>
                 {player.hand.map((t) => <TileView key={t} modelId={t} kind={kindOf(t)} red={handsOn && redSet.has(t)} back={!handsOn} className={t === player.drawn ? 'tile-drawn' : undefined} />)}

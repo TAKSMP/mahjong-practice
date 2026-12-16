@@ -37,8 +37,21 @@ export interface Discard {
   seq: number
 }
 
-export interface Player {
+/** CPU の素性（キャラクター・強さ・表示名・アイコン）。席ごとに持ち、局ごとの風とは別 */
+export interface CpuIdentity {
+  profileId: string
+  level: 'weak' | 'normal' | 'strong'
   name: string
+  icon: string
+  color: string
+  pro: boolean
+}
+
+export interface Player {
+  /** 席の呼び名（あなた・下家・対面・上家）。解説文などで使う */
+  name: string
+  /** CPU のキャラクター（人間・古い保存データにはない） */
+  cpu?: CpuIdentity
   human: boolean
   hand: Tile[]
   drawn: Tile | null
@@ -1072,4 +1085,9 @@ export function checkTileConservation(s: GameState): boolean {
   for (let i = DEAD_WALL_START - s.kanCount; i < DEAD_WALL_START; i++) add(s.wall[i])
   for (let i = DEAD_WALL_START + s.rinshanUsed; i < 136; i++) add(s.wall[i])
   return seen.size === 136
+}
+
+/** 画面に出す名前（CPU はキャラクター名、なければ席の呼び名） */
+export function displayName(s: GameState, seat: number): string {
+  return s.players[seat].cpu?.name ?? s.players[seat].name
 }

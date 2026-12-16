@@ -6,6 +6,7 @@ import { TileView } from '../components/Tile'
 import maiden from '../lobby-assets/maiden.webp'
 import garden from '../lobby-assets/garden.webp'
 import './lobby.css'
+import { loadSetup, setupSummary } from '../cpuSetup'
 
 interface Props {
   canResume: boolean
@@ -28,7 +29,6 @@ interface Props {
   onResetStats: () => void
 }
 const HINT_JP = { before: '打つ前のヒント', after: '打った直後の指摘', off: 'なし' }
-const LEVEL_JP = { weak: 'よわい', normal: 'ふつう', strong: 'つよい' }
 // 桜の花びら：大きさ・速さ・揺れ・流れる向きをばらつかせる（決まった式なので描画のたびに同じ）
 const PETALS = Array.from({ length: 26 }, (_, i) => {
   const r = (n: number) => ((i * 7919 + n * 104729) % 1000) / 1000
@@ -86,7 +86,7 @@ export function TitleScreen(p: Props) {
         </div>
         <div className="lobby-rules">
           <div>{rules.length === 'tonpuu' ? '東風戦' : '半荘戦'}・赤{rules.aka}枚・喰いタン{rules.kuitan ? 'あり' : 'なし'}</div>
-          <div>サポート：{HINT_JP[settings.hintMode]}<br/>CPU：{LEVEL_JP[settings.cpuLevel]}</div>
+          <div>サポート：{HINT_JP[settings.hintMode]}<br/>CPU：{setupSummary(loadSetup(settings.cpuLevel))}</div>
         </div>
         <section className="lobby-stats" aria-label="あなたの成績">
           <h2><span aria-hidden="true">✿</span> あなたの成績</h2>
