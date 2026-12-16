@@ -20,6 +20,7 @@ import {
   type Preset,
 } from '../cpuSetup'
 import garden from '../lobby-assets/garden.webp'
+import { CpuAvatar, HAS_PRO_IMAGES, proAvatarUrl, proCardUrl } from '../components/CpuAvatar'
 import { playSound } from '../sound'
 import './cpu-setup.css'
 
@@ -114,8 +115,12 @@ export function CpuSetupScreen({ initial, rules, onRules, onBack, onStart }: Pro
             <section key={seat} className={`cs-card ${prof.pro ? 'is-pro' : ''}`} style={{ '--i': idx, '--cs-color': prof.avatar.color } as CSSProperties}>
               <div className="cs-seat">{SEAT_LABEL[seat]}</div>
               <div className="cs-who">
-                <button type="button" className="cs-ava" onClick={() => { tap(); setIconFor(iconFor === seat ? null : seat) }} aria-label="アイコンを変える">
-                  {conf.icon || prof.avatar.mark}
+                <button type="button" className={`cs-ava ${proAvatarUrl(prof.id, prof.pro && setup.realNames && !conf.icon) ? 'has-img' : ''}`} onClick={() => { tap(); setIconFor(iconFor === seat ? null : seat) }} aria-label="アイコンを変える">
+                  {proAvatarUrl(prof.id, prof.pro && setup.realNames && !conf.icon) ? (
+                    <CpuAvatar className="cs-ava-img" profileId={prof.id} real mark={prof.avatar.mark} color={prof.avatar.color} label={name} />
+                  ) : (
+                    conf.icon || prof.avatar.mark
+                  )}
                 </button>
                 <div className="cs-names">
                   {editName === seat ? (
@@ -237,9 +242,12 @@ function CharacterPicker({ seat, current, realNames, onPick, onClose }: { seat: 
     const name = profileLabel(p, realNames) + p.style + (realNames ? p.realName : '')
     return !q.trim() || name.includes(q.trim())
   })
-  const pages = Math.max(1, Math.ceil(list.length / PER_PAGE))
+  // 実名表示＋画像入りの版では、名前入りのカード画像で選ぶ（1ページ 10 名）
+  const cardMode = realNames && HAS_PRO_IMAGES
+  const per = cardMode ? 10 : PER_PAGE
+  const pages = Math.max(1, Math.ceil(list.length / per))
   const pg = Math.min(page, pages - 1)
-  const shown = list.slice(pg * PER_PAGE, pg * PER_PAGE + PER_PAGE)
+  const shown = list.slice(pg * per, pg * per + per)
   const toggleFav = (id: string) => {
     const next = favs.includes(id) ? favs.filter((x) => x !== id) : [...favs, id]
     setFavs(next)
@@ -262,8 +270,21 @@ function CharacterPicker({ seat, current, realNames, onPick, onClose }: { seat: 
             <button key={t} type="button" className={tag === t ? 'on' : ''} onClick={() => { setTag(tag === t ? null : t); setPage(0) }}>{t}</button>
           ))}
         </div>
-        <div className="cs-grid">
-          {shown.map((p) => (
+        <div className={`cs-grid ${cardMode ? 'is-cards' : ''}`}>
+          {cardMode
+            ? shown.map((p) => (
+                <div key={p.id} className={`cs-cardpick ${current === p.id ? 'on' : ''}`}>
+                  <button type="button" className="cs-cardpick-main" onClick={() => onPick(p.id)} aria-label={`${profileLabel(p, realNames)}（${p.tags.join('・')}）`}>
+                    <img src={proCardUrl(p.id, true)} alt={profileLabel(p, realNames)} loading="lazy" decoding="async" draggable={false} onError={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = 'hidden')} />
+                    <small>{p.tags.slice(0, 2).join('・')}</small>
+                  </button>
+                  <button type="button" className={`cs-fav ${favs.includes(p.id) ? 'on' : ''}`} onClick={() => toggleFav(p.id)} aria-label="お気に入り" aria-pressed={favs.includes(p.id)}>
+                    {favs.includes(p.id) ? '★' : '☆'}
+                  </button>
+                </div>
+              ))
+            : null}
+          {!cardMode && shown.map((p) => (
             <div key={p.id} className={`cs-item ${current === p.id ? 'on' : ''}`}>
               <button type="button" className="cs-item-main" onClick={() => onPick(p.id)}>
                 <span className="cs-ava sm" style={{ background: p.avatar.color }}>{p.avatar.mark}</span>

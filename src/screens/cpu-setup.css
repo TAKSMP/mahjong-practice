@@ -148,3 +148,14 @@
   .cs-ava { width: 30px; height: 30px; }
   .cs-lock { display: none; }
 }
+
+.cs-ava.has-img { padding: 0; overflow: hidden; }
+.cs-ava .cs-ava-img { width: 100%; height: 100%; }
+/* カード画像で選ぶ一覧：5列×2段。画像は縦横比を保つ（引き伸ばさない） */
+.cs-grid.is-cards { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
+.cs-cardpick { position: relative; min-height: 0; border-radius: 10px; border: 2px solid transparent; display: flex; flex-direction: column; align-items: center; }
+.cs-cardpick.on { border-color: var(--gold); }
+.cs-cardpick-main { width: 100%; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0; border: 0; background: none; }
+.cs-cardpick-main img { flex: 1; min-height: 0; max-width: 100%; aspect-ratio: 299 / 484; object-fit: contain; border-radius: 8px; box-shadow: 0 2px 8px #000a; }
+.cs-cardpick-main small { font-size: .68em; color: #cdb98e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.cs-cardpick .cs-fav { position: absolute; top: 0; left: calc(50% + 1.2em); width: 28px; height: 28px; border-radius: 50%; background: #000a; font-size: 1em; }

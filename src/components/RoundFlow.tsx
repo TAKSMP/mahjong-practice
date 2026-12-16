@@ -1,3 +1,4 @@
+import { CpuAvatar } from './CpuAvatar'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { ranking, roundLabel, seatWindIndex, displayName, type GameState, type WinRecord } from '../engine/game'
 import { kindOf, sortTiles } from '../engine/tiles'
@@ -192,7 +193,7 @@ function WinPanel({ s, win, index, total, onNext, onDetails }: { s: GameState; w
         <div className="fx-band-inner">
           <div className="fx-winner">
             <div className={`fx-winner-call ${tsumo ? 'fx-emblem-tsumo' : 'fx-emblem-ron'}`}>{tsumo ? 'ツモ' : 'ロン'}</div>
-            <div className="fx-winner-name">{displayName(s, win.winner)}</div>
+            <div className="fx-winner-name">{s.players[win.winner].cpu ? <CpuAvatar className="final-ava big" profileId={s.players[win.winner].cpu!.profileId} real={s.players[win.winner].cpu!.real} mark={s.players[win.winner].cpu!.icon} color={s.players[win.winner].cpu!.color} label={displayName(s, win.winner)} /> : null}{displayName(s, win.winner)}</div>
             {!tsumo ? <div className="fx-winner-from">{displayName(s, win.from!)}から</div> : null}
             {total > 1 ? <div className="fx-winner-count">{index + 1} / {total}</div> : null}
           </div>
@@ -401,7 +402,7 @@ export function FinalFlow({ s, details, onAgain, onTitle, onReport, onCoach }: {
               {i + 1}
               <small>位</small>
             </b>
-            <span className="fx-final-name">{displayName(s, seat)}</span>
+            <span className="fx-final-name">{s.players[seat].cpu ? <CpuAvatar className="final-ava" profileId={s.players[seat].cpu!.profileId} real={s.players[seat].cpu!.real} mark={s.players[seat].cpu!.icon} color={s.players[seat].cpu!.color} label={displayName(s, seat)} /> : null}{displayName(s, seat)}</span>
             <strong>{f.scores[seat]}</strong>
             <em className={f.points[seat] >= 0 ? 'fx-positive' : 'fx-negative'}>
               {f.points[seat] >= 0 ? '+' : ''}

@@ -1,5 +1,6 @@
 // 卓（4人の河・副露・点数）
 
+import { CpuAvatar } from './CpuAvatar'
 import type { GameEvent, GameState, Meld } from '../engine/game'
 import { liveRemaining, roundLabel, seatWindIndex, WIND_JP } from '../engine/game'
 import { kindOf } from '../engine/tiles'
@@ -105,7 +106,7 @@ export function Table({
             <div className={`wide-rack-label ${player.cpu ? 'has-cpu' : ''}`} title={player.cpu ? `${player.name}：${player.cpu.name}` : undefined}>
               {player.cpu ? (
                 <>
-                  <span className="cpu-ava" style={{ background: player.cpu.color }} aria-hidden="true">{player.cpu.icon}</span>
+                  <CpuAvatar className="cpu-ava" profileId={player.cpu.profileId} real={player.cpu.real} mark={player.cpu.icon} color={player.cpu.color} label={player.cpu.name} />
                   <span className="cpu-lbl"><small>{player.name}</small>{player.cpu.name}</span>
                 </>
               ) : (

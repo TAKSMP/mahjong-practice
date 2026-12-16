@@ -45,6 +45,8 @@ export interface CpuIdentity {
   icon: string
   color: string
   pro: boolean
+  /** 実名表示で始めた対局か（画像の表示に使う。AI の判断には使わない） */
+  real?: boolean
 }
 
 export interface Player {

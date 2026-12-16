@@ -145,7 +145,7 @@ export function toIdentity(setup: CpuSetup, seat: CpuSeat): CpuIdentity {
   const s = setup.seats[seat]
   const p = profileById(s.profileId)
   const name = s.customName.trim() || profileLabel(p, setup.realNames)
-  return { profileId: p.id, level: p.pro ? 'strong' : s.level, name, icon: s.icon || p.avatar.mark, color: p.avatar.color, pro: p.pro }
+  return { profileId: p.id, level: p.pro ? 'strong' : s.level, name, icon: s.icon || p.avatar.mark, color: p.avatar.color, pro: p.pro, real: p.pro && setup.realNames && !s.icon }
 }
 
 const LEVEL_JP: Record<CpuLevel, string> = { weak: 'よわい', normal: 'ふつう', strong: 'つよい' }

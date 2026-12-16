@@ -17,6 +17,7 @@ import { QuizScreen } from './screens/QuizScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { TitleScreen } from './screens/TitleScreen'
 import { CpuSetupScreen } from './screens/CpuSetupScreen'
+import { proAvatarUrl } from './components/CpuAvatar'
 import { CPU_SEATS, loadLastSetup, loadSetup, saveLastSetup, toIdentity, type CpuSetup } from './cpuSetup'
 import {
   EMPTY_STATS,
@@ -75,6 +76,11 @@ export function App() {
     const g = createGame(rules)
     // 席ごとの CPU（キャラクター・強さ・名前・アイコン）。風は局ごとに変わるので別管理
     for (const seat of CPU_SEATS) g.players[seat].cpu = toIdentity(setup, seat)
+    // 選んだ3名の画像を先に読み込んでおく（実名表示・画像入りの版だけ）
+    for (const seat of CPU_SEATS) {
+      const u = proAvatarUrl(g.players[seat].cpu?.profileId, g.players[seat].cpu?.real)
+      if (u) new Image().src = u
+    }
     saveLastSetup(setup)
     saveGame(g)
     draftRounds.current = []

@@ -1,5 +1,6 @@
 // 局の結果・終局の結果
 
+import { CpuAvatar } from './CpuAvatar'
 import { rdTiles } from '../reading'
 import { useState } from 'react'
 import type { Feedback } from '../engine/advisor'
@@ -273,7 +274,7 @@ export function GameEndOverlay({ s, onAgain, onTitle, onHide, onReport, onCoach 
           {f.order.map((seat, rank) => (
             <div key={seat} className={`final-row ${seat === 0 ? 'final-me' : ''}`}>
               <span className="final-rank">{rank + 1}位</span>
-              <span className="final-name">{displayName(s, seat)}</span>
+              <span className="final-name">{s.players[seat].cpu ? <CpuAvatar className="final-ava" profileId={s.players[seat].cpu!.profileId} real={s.players[seat].cpu!.real} mark={s.players[seat].cpu!.icon} color={s.players[seat].cpu!.color} label={displayName(s, seat)} /> : null}{displayName(s, seat)}</span>
               <span className="final-score">{f.scores[seat]}</span>
               <span className={`final-pt ${f.points[seat] >= 0 ? 'plus' : 'minus'}`}>
                 {f.points[seat] >= 0 ? '+' : ''}
