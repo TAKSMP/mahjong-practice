@@ -5,6 +5,7 @@
 // ・新しいモデルは PROFILES に1件足すだけで、設定画面と AI の両方に反映される。
 
 import type { CpuLevel } from './ai'
+import PRO_DATA from './proProfiles.json'
 
 /** 雀風パラメータ（標準 AI＝1.00）。評価が近い候補どうしの選択や、戦術の重みに使う */
 export interface StyleParams {
@@ -24,6 +25,18 @@ export interface StyleParams {
   placementPriority: number
   lateGameTenpai: number
   safeTileRetention: number
+  /** 役牌の最初の鳴き（門前の役牌ポン）を選ぶ傾向 */
+  earlyYakuhaiCall: number
+  /** 2シャンテン以上からの鳴き（遠鳴き・役牌以外）を選ぶ傾向 */
+  distantCall: number
+  /** シャンテン戻し（良形・高打点のために一歩戻す）を選ぶ傾向 */
+  shantenBack: number
+  /** 6ブロックを残す傾向（牌譜では未集計。1.0 固定） */
+  sixBlockRetention: number
+  /** 七対子に向かう傾向 */
+  sevenPairsBias: number
+  /** 対々和に向かう傾向（仮説） */
+  allTripletsBias: number
 }
 
 export interface CpuProfile {
@@ -42,6 +55,12 @@ export interface CpuProfile {
   /** アバター（独自の抽象アイコン。写真・肖像は使わない） */
   avatar: { mark: string; color: string }
   params: StyleParams
+  /** 雀風タグ（絞り込み用） */
+  tags: string[]
+  /** 係数の出どころ：mleague_kifu＝Mリーグ牌譜の集計から較正／hypothesis＝仮説のみ／design＝設計上の仮設定 */
+  source: 'mleague_kifu' | 'hypothesis' | 'design' | 'none'
+  /** 牌譜から集計した傾向（機会数つき）。表示用 */
+  kifu?: Record<string, { numerator: number; denominator: number; rate: number; mean30: number; shrink: number } | null>
 }
 
 const BASE: StyleParams = {
@@ -61,66 +80,100 @@ const BASE: StyleParams = {
   placementPriority: 1,
   lateGameTenpai: 1,
   safeTileRetention: 1,
+  earlyYakuhaiCall: 1,
+  distantCall: 1,
+  shantenBack: 1,
+  sixBlockRetention: 1,
+  sevenPairsBias: 1,
+  allTripletsBias: 1,
 }
 
+const STANDARD: CpuProfile = {
+  id: 'standard',
+  pro: false,
+  realName: '標準AI',
+  anonName: '標準AI',
+  style: 'バランス型',
+  description: '攻守・速度・打点のバランスを取る基本の AI。強さを3段階から選べます。',
+  avatar: { mark: '標', color: '#5b7bb5' },
+  params: { ...BASE },
+  tags: ['バランス'],
+  source: 'none',
+}
+
+const COLORS = ['#c0587e', '#3f9a8f', '#d0703a', '#8a62c4', '#4f86c6', '#b8883a', '#5f9e4f', '#c45a4a', '#6a6fc2', '#2f8fa6']
+
+interface RawPro {
+  id: string
+  realName: string
+  anonName: string
+  designNotes: string
+  tags: string[]
+  params: Partial<StyleParams>
+  source: CpuProfile['source']
+  kifu: CpuProfile['kifu']
+}
+
+/** 匿名名が同じモデルには、Ⅰ・Ⅱ を付けて区別する */
+function uniqueAnon(list: RawPro[]): Map<string, string> {
+  const count = new Map<string, number>()
+  for (const p of list) count.set(p.anonName, (count.get(p.anonName) ?? 0) + 1)
+  const seen = new Map<string, number>()
+  const out = new Map<string, string>()
+  for (const p of list) {
+    if ((count.get(p.anonName) ?? 0) > 1) {
+      const n = (seen.get(p.anonName) ?? 0) + 1
+      seen.set(p.anonName, n)
+      out.set(p.id, `${p.anonName}${['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ'][n - 1]}`)
+    } else out.set(p.id, p.anonName)
+  }
+  return out
+}
+
+const RAW = (PRO_DATA as { profiles: RawPro[] }).profiles
+const ANON = uniqueAnon(RAW)
+
 export const PROFILES: CpuProfile[] = [
-  {
-    id: 'standard',
-    pro: false,
-    realName: '標準AI',
-    anonName: '標準AI',
-    style: 'バランス型',
-    description: '攻守・速度・打点のバランスを取る基本の AI。強さを3段階から選べます。',
-    avatar: { mark: '標', color: '#5b7bb5' },
-    params: { ...BASE },
-  },
-  {
-    id: 'okada',
-    pro: true,
-    realName: '岡田紗佳モデル',
-    anonName: '堅実先制型',
-    style: '堅実な攻守と先制攻撃',
-    description: '無理な放銃を避けつつ、良形の先制リーチを積極的に打つ。門前の手作りをやや重視。',
-    avatar: { mark: '堅', color: '#c0587e' },
-    params: { ...BASE, aggression: 1.0, defense: 1.15, openCall: 0.9, riichi: 1.15, handValue: 1.05, situationReading: 1.05, closedHand: 1.1, speed: 1.0, safeTileRetention: 1.1 },
-  },
-  {
-    id: 'shibukawa',
-    pro: true,
-    realName: '渋川難波モデル',
-    anonName: '精密分析型',
-    style: '局面分析とメリハリの押し引き',
-    description: '河・副露・手出しをよく見て、手の価値を細かく評価。勝負所では押し、不利なら早めに撤退。',
-    avatar: { mark: '析', color: '#3f9a8f' },
-    params: { ...BASE, aggression: 1.05, defense: 1.15, openCall: 1.1, riichi: 1.0, handValue: 1.05, situationReading: 1.25, handFlexibility: 1.15, speed: 1.05, placementPriority: 1.1 },
-  },
-  {
-    id: 'sasaki',
-    pro: true,
-    realName: '佐々木寿人モデル',
-    anonName: '積極リーチ型',
-    style: '先制リーチと積極的な攻撃',
-    description: '先制テンパイの価値を高く見て、リーチで攻める。親番の勝負を重視し、勝負手ではリスクも取る。',
-    avatar: { mark: '攻', color: '#d0703a' },
-    params: { ...BASE, aggression: 1.2, defense: 1.0, openCall: 0.85, riichi: 1.25, handValue: 1.1, situationReading: 1.05, speed: 1.1, riskTolerance: 1.15, dealerPriority: 1.2, dama: 0.85, closedHand: 1.1 },
-  },
-  {
-    id: 'kurosawa',
-    pro: true,
-    realName: '黒沢咲モデル',
-    anonName: '門前高打点型',
-    style: '門前・高打点志向',
-    description: '安易に鳴かず、門前で打点を高める。リーチ・門前ツモを重く見て、勝負手は押し切る。',
-    avatar: { mark: '雅', color: '#8a62c4' },
-    params: { ...BASE, aggression: 1.1, defense: 1.05, openCall: 0.65, riichi: 1.1, handValue: 1.25, situationReading: 1.0, closedHand: 1.3, speed: 0.9 },
-  },
+  STANDARD,
+  ...RAW.map((r, i) => {
+    const anon = ANON.get(r.id) ?? r.anonName
+    return {
+      id: r.id,
+      pro: true,
+      realName: `${r.realName}モデル`,
+      anonName: anon,
+      style: r.anonName,
+      description: r.designNotes,
+      // 独自の抽象アバター（雀風名の1文字目）。写真・肖像は使わない
+      avatar: { mark: anon.replace(/^(標準|局面|精密|柔軟|高速|変則|先制|積極|堅実|門前|均衡|慎重|ダマ|テンポ|重厚|デジタル|対子)?/, '').slice(0, 1) || anon.slice(0, 1), color: COLORS[i % COLORS.length] },
+      params: { ...BASE, ...r.params },
+      tags: r.tags,
+      source: r.source,
+      kifu: r.kifu,
+    } satisfies CpuProfile
+  }),
 ]
+
+/** 以前のバージョンのID（4名のころ）→ 今のID */
+export const LEGACY_IDS: Record<string, string> = {
+  okada: 'okada_sayaka',
+  shibukawa: 'shibukawa_nanba',
+  sasaki: 'sasaki_hisato',
+  kurosawa: 'kurosawa_saki',
+}
+
+export const PRO_META = {
+  asOf: (PRO_DATA as { asOf: string }).asOf,
+  kifu: (PRO_DATA as { kifuSource: { dateRange: string[]; games: number; kyoku: number; name: string; url: string; license: string } }).kifuSource,
+  method: (PRO_DATA as { method: string }).method,
+}
 
 export const PROFILE_DISCLAIMER =
   'プロ雀士モデルは、公開されている雀風や戦術解説を参考にした非公式のゲーム用AIです。本人の思考や打牌を完全に再現するものではありません。'
 
 export function profileById(id: string | undefined): CpuProfile {
-  return PROFILES.find((p) => p.id === id) ?? PROFILES[0]
+  const real = id && LEGACY_IDS[id] ? LEGACY_IDS[id] : id
+  return PROFILES.find((p) => p.id === real) ?? PROFILES[0]
 }
 
 /** 表示名（実名表記か匿名表記か） */
@@ -143,4 +196,19 @@ const LEVEL_SCALE: Record<CpuLevel, number> = { weak: 0.62, normal: 0.8, strong:
 /** 0〜1 の棒の長さ。標準のつよい＝0.7 付近、パラメータ 1.3 で満タン */
 export function radarValues(p: CpuProfile, level: CpuLevel): number[] {
   return RADAR_KEYS.map(({ key }) => Math.max(0.08, Math.min(1, ((p.params[key] - 0.3) / 1.0) * LEVEL_SCALE[level])))
+}
+
+/** プロ雀士モデルのカードに出す「雀風の傾向」（牌譜から較正した係数。本人の能力値ではない） */
+export const TENDENCY_KEYS = [
+  { key: 'openCall', label: '副露' },
+  { key: 'earlyYakuhaiCall', label: '役牌' },
+  { key: 'distantCall', label: '遠鳴き' },
+  { key: 'riichi', label: 'リーチ' },
+  { key: 'dama', label: 'ダマ' },
+  { key: 'riskTolerance', label: '押し' },
+] as const
+
+/** 係数 0.6〜1.6 を棒の長さ 0〜1 に（1.0＝30名の平均＝真ん中） */
+export function tendencyValues(p: CpuProfile): number[] {
+  return TENDENCY_KEYS.map(({ key }) => Math.max(0.04, Math.min(1, (p.params[key] - 0.6) / 1.0)))
 }

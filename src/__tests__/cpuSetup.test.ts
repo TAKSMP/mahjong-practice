@@ -27,12 +27,12 @@ describe('CPU設定', () => {
     expect(normalizeSetup(null).seats[2].profileId).toBe('standard')
     const n = normalizeSetup({ seats: { 1: { profileId: 'nobody', level: 'god', icon: '💣' }, 2: { profileId: 'sasaki', level: 'weak' } } })
     expect(n.seats[1]).toMatchObject({ profileId: 'standard', level: 'normal', icon: '' })
-    expect(n.seats[2]).toMatchObject({ profileId: 'sasaki', level: 'strong' })
+    expect(n.seats[2]).toMatchObject({ profileId: 'sasaki_hisato', level: 'strong' }) // 以前のID（sasaki）を今のIDに読み替え
   })
   it('表示名はIDと分離：匿名表記と実名表記で名前だけが変わる', () => {
     const s = defaultSetup()
     s.seats[3] = withProfile(s.seats[3], 'kurosawa')
-    expect(toIdentity(s, 3)).toMatchObject({ profileId: 'kurosawa', name: '門前高打点型', level: 'strong' })
+    expect(toIdentity(s, 3)).toMatchObject({ profileId: 'kurosawa_saki', name: '門前高打点型', level: 'strong' })
     expect(toIdentity({ ...s, realNames: true }, 3).name).toBe('黒沢咲モデル')
     s.seats[3].customName = 'サキ'
     expect(toIdentity(s, 3).name).toBe('サキ')

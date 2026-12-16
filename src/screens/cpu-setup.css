@@ -97,7 +97,7 @@
 .cs-picker { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: #0008; }
 .cs-picker-box { width: min(560px, 86vw); max-height: 92dvh; display: flex; flex-direction: column; border-radius: 14px; background: #121a38; border: 1px solid var(--gold); box-shadow: 0 12px 40px #000c; overflow: hidden; }
 .cs-picker-head { display: flex; align-items: center; justify-content: space-between; padding: .5em .9em; font-weight: 800; color: var(--gold); border-bottom: 1px solid #ffffff1f; }
-.cs-picker-head button { border: 0; background: none; font-size: 1.3em; padding: 0 .3em; }
+.cs-picker-head button { border: 0; background: none; font-size: 1.3em; padding: 0 .3em; min-width: 32px; min-height: 32px; }
 .cs-picker-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px; overflow: auto; }
 .cs-picker-list > button { display: flex; align-items: center; gap: .6em; min-height: 44px; padding: .35em .6em; border-radius: 10px; border: 1px solid #ffffff25; background: #ffffff0c; text-align: left; }
 .cs-picker-list > button.on { border-color: var(--gold); background: #e8c98a22; }
@@ -105,3 +105,46 @@
 .cs-pick-text small { font-size: .78em; color: #cdb98e; }
 
 @media (prefers-reduced-motion: reduce) { .cs-card { animation: none; } }
+
+.cs-root .cs-table-btn { flex: 0 0 auto; padding: .25em .8em; background: linear-gradient(#5a3e1c, #3a2710); border-color: #e8c98a99; }
+.cs-tend-note { font-size: .66em; color: #bfae86; margin-bottom: -2px; }
+.cs-bars.is-tend .cs-bar span { width: 3.6em; }
+.cs-bars.is-tend .cs-bar i { position: relative; }
+.cs-bars.is-tend .cs-bar i::after { content: ''; position: absolute; left: 40%; top: -1px; bottom: -1px; width: 1px; background: #fff8; }
+.cs-picker-wide { width: min(820px, 96vw); height: min(380px, 96dvh); }
+.cs-picker-head { gap: 8px; }
+.cs-picker-head > span { white-space: nowrap; }
+.cs-search { flex: 1; min-width: 0; min-height: 30px; padding: .2em .6em; border-radius: 8px; border: 1px solid #ffffff40; background: #0b1226; color: var(--ink); font: inherit; }
+.cs-std { min-height: 30px; padding: .2em .7em !important; border-radius: 8px; border: 1px solid #e8c98a88 !important; background: #2a2142 !important; font-size: .85em !important; white-space: nowrap; }
+.cs-tags { display: flex; gap: 4px; padding: 6px 8px 2px; overflow-x: auto; flex: none; }
+.cs-tags button { flex: none; min-height: 28px; padding: .15em .7em; border-radius: 999px; border: 1px solid #ffffff30; background: #ffffff0d; font-size: .8em; }
+.cs-tags button.on { background: linear-gradient(#e8c98a, #b8893f); color: #2a1a05; border-color: #f3dfae; font-weight: 800; }
+.cs-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 6px; padding: 6px 8px; }
+.cs-item { position: relative; display: flex; align-items: stretch; border-radius: 10px; border: 1px solid #ffffff25; background: #ffffff0c; min-height: 0; }
+.cs-item.on { border-color: var(--gold); background: #e8c98a22; }
+.cs-item-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: .5em; padding: .25em .5em; border: 0; background: none; text-align: left; }
+.cs-item-main b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .92em; }
+.cs-item-main small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-fav { flex: none; width: 36px; border: 0; background: none; font-size: 1.15em; color: #c9b88f; }
+.cs-fav.on { color: #f5c542; }
+.cs-empty { grid-column: 1 / -1; text-align: center; opacity: .7; }
+.cs-pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px 8px; font-size: .8em; flex: none; }
+.cs-pager button { min-height: 30px; padding: .2em .9em; border-radius: 8px; border: 1px solid #ffffff30; background: #ffffff10; }
+.cs-pager button:disabled { opacity: .35; }
+.cs-tables { width: min(560px, 92vw); }
+.cs-table-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px; }
+.cs-table-list button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 52px; padding: .4em .7em; border-radius: 10px; border: 1px solid #ffffff25; background: #ffffff0c; text-align: left; }
+.cs-table-list small { font-size: .78em; color: #cdb98e; }
+
+.cs-desc, .cs-tend-note, .cs-bars, .cs-seat, .cs-who { flex: none; }
+.cs-card.is-pro .cs-desc { -webkit-line-clamp: 1; }
+.cs-bars.is-tend .cs-bar span { width: 2.8em; }
+.cs-bar span { white-space: nowrap; }
+.cs-bars.is-tend .cs-bar span { width: 3.3em; }
+/* 背の低い横画面（852×340 など）：説明を省いて、ボタンが必ず収まるようにする */
+@media (max-height: 365px) {
+  .cs-card.is-pro .cs-desc, .cs-tend-note { display: none; }
+  .cs-card { gap: 3px; padding-top: 5px; padding-bottom: 5px; }
+  .cs-ava { width: 30px; height: 30px; }
+  .cs-lock { display: none; }
+}

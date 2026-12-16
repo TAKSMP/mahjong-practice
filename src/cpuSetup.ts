@@ -50,7 +50,8 @@ export function normalizeSetup(raw: unknown, fallbackLevel: CpuLevel = 'normal')
   for (const seat of [1, 2, 3] as CpuSeat[]) {
     const s = (r.seats as Record<string, Partial<CpuSeatSetup>> | undefined)?.[seat]
     if (!s || typeof s !== 'object') continue
-    const prof = PROFILES.find((p) => p.id === s.profileId) ?? PROFILES[0]
+    // 以前のID（okada など）も今のIDに読み替える。知らないIDは標準AIに戻す
+    const prof = profileById(s.profileId)
     const level = LEVELS.includes(s.level as CpuLevel) ? (s.level as CpuLevel) : fallbackLevel
     out.seats[seat] = {
       profileId: prof.id,
@@ -158,4 +159,39 @@ export function setupSummary(setup: CpuSetup): string {
     const id = toIdentity(setup, seat)
     return id.pro ? id.name : `${id.name}・${levelJp(id.level)}`
   }).join(' ／ ')
+}
+
+/** 対戦卓のプリセット（左から 上家・対面・下家） */
+export const TABLE_PRESETS: { name: string; note: string; ids: [string, string, string] | null }[] = [
+  { name: '攻撃卓', note: '押しとリーチの強い3人', ids: ['sasaki_hisato', 'suzuki_yu', 'setokuma_naoki'] },
+  { name: '速攻卓', note: '鳴きの多い3人', ids: ['kobayashi_go', 'sonoda_ken', 'watanabe_futoshi'] },
+  { name: '門前高打点卓', note: '鳴かずに高く作る3人', ids: ['kurosawa_saki', 'kondo_seiichi', 'kayomori_sayaka'] },
+  { name: '分析卓', note: '局面判断を重視する3人', ids: ['ooi_takaharu', 'hori_shingo', 'shibukawa_nanba'] },
+  { name: '変則卓', note: '手組みが独特な3人', ids: ['suzuki_taro', 'tsuchida_kosho', 'nikaido_rumi'] },
+  { name: 'ランダム卓', note: 'プロ雀士モデルから3人', ids: null },
+]
+
+export function applyTablePreset(cur: CpuSetup, idx: number, rnd: () => number = Math.random): CpuSetup {
+  const t = TABLE_PRESETS[idx]
+  if (!t.ids) return applyPreset(cur, 'proRandom', rnd)
+  const next: CpuSetup = { ...cur, seats: { ...cur.seats } }
+  CPU_SEATS.forEach((seat, i) => (next.seats[seat] = withProfile(next.seats[seat], t.ids![i])))
+  return next
+}
+
+const FAV_KEY = 'mj-practice:cpu-fav'
+export function loadFavorites(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(FAV_KEY) || '[]')
+    return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []
+  } catch {
+    return []
+  }
+}
+export function saveFavorites(ids: string[]) {
+  try {
+    localStorage.setItem(FAV_KEY, JSON.stringify(ids))
+  } catch {
+    /* noop */
+  }
 }

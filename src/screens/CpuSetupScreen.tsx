@@ -1,13 +1,17 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import type { CpuLevel } from '../engine/ai'
-import { PROFILES, PROFILE_DISCLAIMER, RADAR_KEYS, profileById, profileLabel, radarValues } from '../engine/cpuProfiles'
+import { PROFILES, PROFILE_DISCLAIMER, RADAR_KEYS, TENDENCY_KEYS, profileById, profileLabel, radarValues, tendencyValues } from '../engine/cpuProfiles'
 import type { Rules } from '../engine/rules'
 import {
   CPU_SEATS,
   ICONS,
   SEAT_LABEL,
   applyPreset,
+  applyTablePreset,
+  loadFavorites,
   loadLastSetup,
+  saveFavorites,
+  TABLE_PRESETS,
   saveSetup,
   withLevel,
   withProfile,
@@ -48,6 +52,7 @@ export function CpuSetupScreen({ initial, rules, onRules, onBack, onStart }: Pro
   const [picker, setPicker] = useState<CpuSeat | null>(null)
   const [iconFor, setIconFor] = useState<CpuSeat | null>(null)
   const [editName, setEditName] = useState<CpuSeat | null>(null)
+  const [tables, setTables] = useState(false)
   const hasLast = !!loadLastSetup()
 
   useEffect(() => saveSetup(setup), [setup])
@@ -83,6 +88,9 @@ export function CpuSetupScreen({ initial, rules, onRules, onBack, onStart }: Pro
       </header>
 
       <nav className="cs-presets" aria-label="一括設定">
+        <button type="button" className="cs-table-btn" onClick={() => { tap(); setTables(true) }}>
+          対戦卓 ▾
+        </button>
         {PRESETS.map((p) => (
           <button
             key={p.v}
@@ -100,7 +108,8 @@ export function CpuSetupScreen({ initial, rules, onRules, onBack, onStart }: Pro
           const conf = setup.seats[seat]
           const prof = profileById(conf.profileId)
           const name = conf.customName.trim() || profileLabel(prof, setup.realNames)
-          const bars = radarValues(prof, conf.level)
+          const bars = prof.pro ? tendencyValues(prof) : radarValues(prof, conf.level)
+          const keys = prof.pro ? TENDENCY_KEYS : RADAR_KEYS
           return (
             <section key={seat} className={`cs-card ${prof.pro ? 'is-pro' : ''}`} style={{ '--i': idx, '--cs-color': prof.avatar.color } as CSSProperties}>
               <div className="cs-seat">{SEAT_LABEL[seat]}</div>
@@ -124,12 +133,13 @@ export function CpuSetupScreen({ initial, rules, onRules, onBack, onStart }: Pro
                       {name}<span aria-hidden="true"> ✎</span>
                     </button>
                   )}
-                  <div className="cs-style">{prof.style}</div>
+                  <div className="cs-style">{prof.pro && !setup.realNames ? prof.tags.join('・') : prof.style}</div>
                 </div>
               </div>
               <p className="cs-desc">{prof.description}</p>
-              <div className="cs-bars" aria-label="能力値">
-                {RADAR_KEYS.map((k, i) => (
+              {prof.pro ? <div className="cs-tend-note">雀風の傾向（{prof.source === 'mleague_kifu' ? 'Mリーグ牌譜から較正・中央＝30名平均' : '牌譜なし・仮説のみ'}）</div> : null}
+              <div className={`cs-bars ${prof.pro ? 'is-tend' : ''}`} aria-label={prof.pro ? '雀風の傾向（牌譜より・30名平均が中央）' : 'CPUの能力値'}>
+                {keys.map((k, i) => (
                   <div key={k.key} className="cs-bar">
                     <span>{k.label}</span>
                     <i><b style={{ width: `${Math.round(bars[i] * 100)}%` }} /></i>
@@ -180,46 +190,101 @@ export function CpuSetupScreen({ initial, rules, onRules, onBack, onStart }: Pro
       </footer>
 
       {picker !== null ? (
-        <div className="cs-picker" role="dialog" aria-label="キャラクターを選ぶ" onClick={() => setPicker(null)}>
-          <div className="cs-picker-box" onClick={(e) => e.stopPropagation()}>
+        <CharacterPicker
+          seat={picker}
+          current={setup.seats[picker].profileId}
+          realNames={setup.realNames}
+          onPick={(id) => { tap(); updateSeat(picker, (s) => withProfile(s, id)); setPicker(null) }}
+          onClose={() => setPicker(null)}
+        />
+      ) : null}
+      {tables ? (
+        <div className="cs-picker" role="dialog" aria-label="対戦卓を選ぶ" onClick={() => setTables(false)}>
+          <div className="cs-picker-box cs-tables" onClick={(e) => e.stopPropagation()}>
             <div className="cs-picker-head">
-              {SEAT_LABEL[picker]}のキャラクター
-              <button type="button" onClick={() => setPicker(null)} aria-label="閉じる">×</button>
+              対戦卓（左から 上家・対面・下家）
+              <button type="button" onClick={() => setTables(false)} aria-label="閉じる">×</button>
             </div>
-            <div className="cs-picker-list">
-              {PROFILES.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  className={setup.seats[picker].profileId === p.id ? 'on' : ''}
-                  onClick={() => { tap(); updateSeat(picker, (s) => withProfile(s, p.id)); setPicker(null) }}
-                >
-                  <span className="cs-ava sm" style={{ background: p.avatar.color }}>{p.avatar.mark}</span>
-                  <span className="cs-pick-text">
-                    <b>{profileLabel(p, setup.realNames)}</b>
-                    <small>{p.style}{p.pro ? '（強さ：つよい固定）' : '（強さを選べる）'}</small>
-                  </span>
+            <div className="cs-table-list">
+              {TABLE_PRESETS.map((t, i) => (
+                <button key={t.name} type="button" onClick={() => { tap(); setSetup((cur) => applyTablePreset(cur, i)); setTables(false) }}>
+                  <b>{t.name}</b>
+                  <small>{t.ids ? t.ids.map((id) => profileLabel(profileById(id), setup.realNames)).join('・') : t.note}</small>
                 </button>
               ))}
-              <button
-                type="button"
-                onClick={() => {
-                  tap()
-                  const p = PROFILES[Math.floor(Math.random() * PROFILES.length)]
-                  updateSeat(picker, (s) => withProfile(s, p.id))
-                  setPicker(null)
-                }}
-              >
-                <span className="cs-ava sm" style={{ background: '#666' }}>？</span>
-                <span className="cs-pick-text">
-                  <b>ランダム</b>
-                  <small>キャラクターをランダムに選ぶ</small>
-                </span>
-              </button>
             </div>
           </div>
         </div>
       ) : null}
+    </div>
+  )
+}
+
+const TAGS = ['副露多め', '門前', 'リーチ', 'ダマ', '押し', '慎重', '打点', '手組み', '変則', 'バランス']
+const PER_PAGE = 9
+
+/** キャラクター一覧（検索・雀風タグ・お気に入り・ページ送り・ランダム） */
+function CharacterPicker({ seat, current, realNames, onPick, onClose }: { seat: CpuSeat; current: string; realNames: boolean; onPick: (id: string) => void; onClose: () => void }) {
+  const [q, setQ] = useState('')
+  const [tag, setTag] = useState<string | null>(null)
+  const [favOnly, setFavOnly] = useState(false)
+  const [favs, setFavs] = useState<string[]>(loadFavorites)
+  const [page, setPage] = useState(0)
+  const pros = PROFILES.filter((p) => p.pro)
+  const list = pros.filter((p) => {
+    if (favOnly && !favs.includes(p.id)) return false
+    if (tag && !p.tags.includes(tag)) return false
+    const name = profileLabel(p, realNames) + p.style + (realNames ? p.realName : '')
+    return !q.trim() || name.includes(q.trim())
+  })
+  const pages = Math.max(1, Math.ceil(list.length / PER_PAGE))
+  const pg = Math.min(page, pages - 1)
+  const shown = list.slice(pg * PER_PAGE, pg * PER_PAGE + PER_PAGE)
+  const toggleFav = (id: string) => {
+    const next = favs.includes(id) ? favs.filter((x) => x !== id) : [...favs, id]
+    setFavs(next)
+    saveFavorites(next)
+  }
+  return (
+    <div className="cs-picker" role="dialog" aria-label="キャラクターを選ぶ" onClick={onClose}>
+      <div className="cs-picker-box cs-picker-wide" onClick={(e) => e.stopPropagation()}>
+        <div className="cs-picker-head">
+          <span>{SEAT_LABEL[seat]}のキャラクター</span>
+          <input className="cs-search" type="search" placeholder="名前・雀風で検索" value={q} onChange={(e) => { setQ(e.target.value); setPage(0) }} />
+          <button type="button" className="cs-std" onClick={() => onPick('standard')}>標準AI</button>
+          <button type="button" className="cs-std" onClick={() => onPick(list.length ? list[Math.floor(Math.random() * list.length)].id : pros[0].id)}>🎲 ランダム</button>
+          <button type="button" onClick={onClose} aria-label="閉じる">×</button>
+        </div>
+        <div className="cs-tags" role="group" aria-label="雀風で絞り込み">
+          <button type="button" className={!tag && !favOnly ? 'on' : ''} onClick={() => { setTag(null); setFavOnly(false); setPage(0) }}>すべて</button>
+          <button type="button" className={favOnly ? 'on' : ''} onClick={() => { setFavOnly(!favOnly); setPage(0) }}>★ お気に入り</button>
+          {TAGS.map((t) => (
+            <button key={t} type="button" className={tag === t ? 'on' : ''} onClick={() => { setTag(tag === t ? null : t); setPage(0) }}>{t}</button>
+          ))}
+        </div>
+        <div className="cs-grid">
+          {shown.map((p) => (
+            <div key={p.id} className={`cs-item ${current === p.id ? 'on' : ''}`}>
+              <button type="button" className="cs-item-main" onClick={() => onPick(p.id)}>
+                <span className="cs-ava sm" style={{ background: p.avatar.color }}>{p.avatar.mark}</span>
+                <span className="cs-pick-text">
+                  <b>{profileLabel(p, realNames)}</b>
+                  <small>{p.tags.join('・')}</small>
+                </span>
+              </button>
+              <button type="button" className={`cs-fav ${favs.includes(p.id) ? 'on' : ''}`} onClick={() => toggleFav(p.id)} aria-label="お気に入り" aria-pressed={favs.includes(p.id)}>
+                {favs.includes(p.id) ? '★' : '☆'}
+              </button>
+            </div>
+          ))}
+          {shown.length === 0 ? <p className="cs-empty">該当するモデルがありません</p> : null}
+        </div>
+        <div className="cs-pager">
+          <button type="button" disabled={pg === 0} onClick={() => setPage(pg - 1)}>‹ 前へ</button>
+          <span>{pg + 1} / {pages}（{list.length}名）・強さは「つよい」固定</span>
+          <button type="button" disabled={pg >= pages - 1} onClick={() => setPage(pg + 1)}>次へ ›</button>
+        </div>
+      </div>
     </div>
   )
 }

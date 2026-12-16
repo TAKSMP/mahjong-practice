@@ -242,7 +242,10 @@ export function callWorth(
   // 終盤ほど速度が大事
   if (d <= 6) score += 0.4
   if (seat === s.dealer) score += 0.2 * style.dealerPriority
-  score *= style.openCall * style.speed
+  // 鳴きの傾向（牌譜から較正）：役牌の1鳴き・遠鳴きは、それぞれの係数だけを使う（二重に掛けない）
+  // 場面に合う係数を1つだけ選ぶ（門前の役牌ポン→役牌1鳴き、2シャンテン以上の役牌以外→遠鳴き、それ以外→副露全体）
+  const tendency = info.yakuhai && !isOpen(p) ? style.earlyYakuhaiCall : !info.yakuhai && info.shBefore >= 2 ? style.distantCall : style.openCall
+  score *= tendency * style.speed
   return score >= 0.7
 }
 
@@ -255,6 +258,11 @@ export function styleRefine(s: GameState, seat: number, legal: DiscardEval[]): D
   const sorted = legal.slice().sort((a, b) => b.value - a.value)
   const top = sorted[0]
   const near = sorted.filter((e) => e.shanten === top.shanten && top.value - e.value <= 150)
+  // シャンテン戻し：イーシャンテンでも愚形が残りやすいとき、序盤なら一歩戻して良形・高打点を目指す（傾向が強い雀風ほど選ぶ）
+  if (top.shanten === 1 && (top.quality?.goodTenpaiRate ?? 1) < 0.35 && s.players[seat].discards.length < 7 && style.shantenBack > 1) {
+    const back = sorted.find((e) => e.shanten === 2 && e.ukeireTotal >= top.ukeireTotal * (2.2 / style.shantenBack ** 2))
+    if (back) return back
+  }
   if (near.length <= 1) return top
   const vis = visibleCounts(s, seat)
   const pts = near.map((e) => roughPoints(s, seat, e))
@@ -268,11 +276,22 @@ export function styleRefine(s: GameState, seat: number, legal: DiscardEval[]): D
       (style.handValue - 1) * 0.25 * (pts[i] - avgPts) + // 打点が高く残る打牌を好む
       (style.safeTileRetention - 1) * (safeTile ? -400 : 0) + // 安全牌を手に残す
       ((style.tileEfficiency + style.speed) / 2 - 1) * e.ukeireTotal * 40 + // 受け入れの広さを好む
-      (style.handFlexibility - 1) * (e.quality?.goodTenpaiRate ?? 0.5) * 300 // 良形になりやすい形を好む
+      (style.handFlexibility - 1) * (e.quality?.goodTenpaiRate ?? 0.5) * 300 + // 良形になりやすい形を好む
+      (style.sevenPairsBias - 1) * pairsKept(s, seat, e) * 150 + // 七対子の傾向：対子を多く残す
+      (style.allTripletsBias - 1) * pairsKept(s, seat, e) * 80 // 対々和の傾向（仮説）
     if (score > bestScore) {
       bestScore = score
       best = e
     }
   })
   return best
+}
+
+/** その牌を切った後に残る対子の数（門前で4組以上あるときだけ数える） */
+function pairsKept(s: GameState, seat: number, e: DiscardEval): number {
+  const p = s.players[seat]
+  if (isOpen(p)) return 0
+  const c = toCounts(p.hand.filter((t) => t !== e.tile))
+  const pairs = c.filter((n) => n >= 2).length
+  return pairs >= 4 ? pairs : 0
 }

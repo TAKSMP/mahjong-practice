@@ -1,0 +1,2175 @@
+{
+ "schemaVersion": 2,
+ "asOf": "2026-12-15",
+ "kifuSource": {
+  "name": "konoui/m-league-game-db",
+  "url": "https://github.com/konoui/m-league-game-db",
+  "license": "MIT",
+  "terms": "README: 利用許可の申請や利用の明記は不要（自由に使用可）",
+  "dateRange": [
+   "2018-10-01",
+   "2026-12-14"
+  ],
+  "games": 2120,
+  "kyoku": 25888,
+  "split": "半荘単位：game_id 偶数＝較正用(cal)、奇数＝検証用(val)"
+ },
+ "method": "係数 = clip(1 + w×(率/30名平均−1), 0.6, 1.6)、w = 機会数/(機会数+300)。能力値・確率ではなく、共通AIの評価が近い候補の選び方の傾向。",
+ "mean30": {
+  "openCall": 0.0983,
+  "earlyYakuhaiCall": 0.4513,
+  "distantCall": 0.0567,
+  "riichi": 0.6949,
+  "riskTolerance": 0.2478,
+  "shantenBack": 0.0192,
+  "sevenPairsBias": 0.0741,
+  "dama": 0.3051
+ },
+ "profiles": [
+  {
+   "id": "okada_sayaka",
+   "realName": "岡田紗佳",
+   "anonName": "標準先制型",
+   "designNotes": "先制リーチと良形。守備強化は仮説であり放銃率から断定しない。",
+   "tags": [
+    "バランス"
+   ],
+   "params": {
+    "openCall": 0.893,
+    "earlyYakuhaiCall": 0.99,
+    "distantCall": 0.833,
+    "riichi": 1.035,
+    "dama": 0.921,
+    "riskTolerance": 0.965,
+    "shantenBack": 0.981,
+    "sevenPairsBias": 0.967
+   },
+   "source": "mleague_kifu",
+   "kifu": {
+    "openCall": {
+     "numerator": 643,
+     "denominator": 7364,
+     "rate": 0.0873,
+     "mean30": 0.0983,
+     "shrink": 0.961
+    },
+    "earlyYakuhaiCall": {
+     "numerator": 205,
+     "denominator": 462,
+     "rate": 0.4437,
+     "mean30": 0.4513,
+     "shrink": 0.606
+    },
+    "distantCall": {
+     "numerator": 205,
+     "denominator": 4399,
+     "rate": 0.0466,
+     "mean30": 0.0567,
+     "shrink": 0.936
+    },
+    "riichi": {
+     "numerator": 486,
+     "denominator": 666,
+     "rate": 0.7297,
+     "mean30": 0.6949,
+     "shrink": 0.689
+    },
+    "riskTolerance": {
+     "numerator": 828,
+     "denominator": 3473,
+     "rate": 0.2384,
+     "mean30": 0.2478,
+     "shrink": 0.92
+    },
+    "shantenBack": {
+     "numerator": 374,
+     "denominator": 19869,
+     "rate": 0.0188,
+     "mean30": 0.0192,
+     "shrink": 0.985
+    },
+    "sevenPairsBias": {
+     "numerator": 47,
+     "denominator": 666,
+     "rate": 0.0706,
+     "mean30": 0.0741,
+     "shrink": 0.689
+    }
+   },
+   "hypotheses": null
+  },
+  {
+   "id": "shibukawa_nanba",
+   "realName": "渋川難波",
+   "anonName": "局面分析型",
+   "designNotes": "副露と門前を使い分ける。読みの精度は未計測。",
+   "tags": [
+    "リーチ"
+   ],
+   "params": {
+    "openCall": 1.078,
+    "earlyYakuhaiCall": 1.075,
+    "distantCall": 0.986,
+    "riichi": 1.073,
+    "dama": 0.834,
+    "riskTolerance": 0.969,
+    "shantenBack": 0.976,
+    "sevenPairsBias": 1.085
+   },
+   "source": "mleague_kifu",
+   "kifu": {
+    "openCall": {
+     "numerator": 515,
+     "denominator": 4840,
+     "rate": 0.1064,
+     "mean30": 0.0983,
+     "shrink": 0.942
+    },
+    "earlyYakuhaiCall": {
+     "numerator": 150,
+     "denominator": 288,
+     "rate": 0.5208,
+     "mean30": 0.4513,
+     "shrink": 0.49
+    },
+    "distantCall": {
+     "numerator": 164,
+     "denominator": 2937,
+     "rate": 0.0558,
+     "mean30": 0.0567,
+     "shrink": 0.907
+    },
+    "riichi": {
+     "numerator": 350,
+     "denominator": 449,
+     "rate": 0.7795,
+     "mean30": 0.6949,
+     "shrink": 0.599
+    },
+    "riskTolerance": {
+     "numerator": 511,
+     "denominator": 2137,
+     "rate": 0.2391,
+     "mean30": 0.2478,
+     "shrink": 0.877
+    },
+    "shantenBack": {
+     "numerator": 247,
+     "denominator": 13193,
+     "rate": 0.0187,
+     "mean30": 0.0192,
+     "shrink": 0.978
+    },
+    "sevenPairsBias": {
+     "numerator": 38,
+     "denominator": 449,
+     "rate": 0.0846,
+     "mean30": 0.0741,
+     "shrink": 0.599
+    }
+   },
+   "hypotheses": null
+  },
+  {
+   "id": "sasaki_hisato",
+   "realName": "佐々木寿人",
+   "anonName": "先制リーチ型",
+   "designNotes": "高リーチ頻度を重視。押し率まで一律に上げない。",
+   "tags": [
+    "リーチ",
+    "慎重"
+   ],
+   "params": {
+    "openCall": 0.903,
+    "earlyYakuhaiCall": 0.966,
+    "distantCall": 0.799,
+    "riichi": 1.113,
+    "dama": 0.743,
+    "riskTolerance": 0.909,
+    "shantenBack": 0.974,
+    "sevenPairsBias": 1.097
+   },
+   "source": "mleague_kifu",
+   "kifu": {
+    "openCall": {
+     "numerator": 1140,
+     "denominator": 12887,
+     "rate": 0.0885,
+     "mean30": 0.0983,
+     "shrink": 0.977
+    },
+    "earlyYakuhaiCall": {
+     "numerator": 409,
+     "denominator": 949,
+     "rate": 0.431,
+     "mean30": 0.4513,
+     "shrink": 0.76
+    },
+    "distantCall": {
+     "numerator": 349,
+     "denominator": 7786,
+     "rate": 0.0448,
+     "mean30": 0.0567,
+     "shrink": 0.963
+    },
+    "riichi": {
+     "numerator": 1011,
+     "denominator": 1277,
+     "rate": 0.7917,
+     "mean30": 0.6949,
+     "shrink": 0.81
+    },
+    "riskTolerance": {
+     "numerator": 1249,
+     "denominator": 5577,
+     "rate": 0.224,
+     "mean30": 0.2478,
+     "shrink": 0.949
+    },
+    "shantenBack": {
+     "numerator": 659,
+     "denominator": 35256,
+     "rate": 0.0187,
+     "mean30": 0.0192,
+     "shrink": 0.992
+    },
+    "sevenPairsBias": {
+     "numerator": 106,
+     "denominator": 1277,
+     "rate": 0.083,
+     "mean30": 0.0741,
+     "shrink": 0.81
+    }
+   },
+   "hypotheses": null
+  },
+  {
+   "id": "kurosawa_saki",
+   "realName": "黒沢咲",
+   "anonName": "門前高打点型",
+   "designNotes": "低副露、低役牌一鳴き、高打点、ダマの選択も重視。",
+   "tags": [
+    "門前",
+    "ダマ",
+    "押し",
+    "打点"
+   ],
+   "params": {
+    "openCall": 0.6,
+    "earlyYakuhaiCall": 0.6,
+    "distantCall": 0.6,
+    "riichi": 0.905,
+    "dama": 1.216,
+    "riskTolerance": 1.14,
+    "shantenBack": 1.028,
+    "sevenPairsBias": 1.014,
+    "handValue": 1.15
+   },
+   "source": "mleague_kifu",
+   "kifu": {
+    "openCall": {
+     "numerator": 398,
+     "denominator": 10893,
+     "rate": 0.0365,
+     "mean30": 0.0983,
+     "shrink": 0.973
+    },
+    "earlyYakuhaiCall": {
+     "numerator": 170,
+     "denominator": 835,
+     "rate": 0.2036,
+     "mean30": 0.4513,
+     "shrink": 0.736
+    },
+    "distantCall": {
+     "numerator": 83,
+     "denominator": 6587,
+     "rate": 0.0126,
+     "mean30": 0.0567,
+     "shrink": 0.956
+    },
+    "riichi": {
+     "numerator": 655,
+     "denominator": 1073,
+     "rate": 0.6104,
+     "mean30": 0.6949,
+     "shrink": 0.782
+    },
+    "riskTolerance": {
+     "numerator": 1469,
+     "denominator": 5162,
+     "rate": 0.2846,
+     "mean30": 0.2478,
+     "shrink": 0.945
+    },
+    "shantenBack": {
+     "numerator": 565,
+     "denominator": 28622,
+     "rate": 0.0197,
+     "mean30": 0.0192,
+     "shrink": 0.99
+    },
+    "sevenPairsBias": {
+     "numerator": 81,
+     "denominator": 1073,
+     "rate": 0.0755,
+     "mean30": 0.0741,
+     "shrink": 0.782
+    }
+   },
+   "hypotheses": null
+  },
+  {
+   "id": "ooi_takaharu",
+   "realName": "多井隆晴",
+   "anonName": "精密攻守型",
+   "designNotes": "低放銃とやや低リーチ。副露は標準域を維持。",
+   "tags": [
+    "慎重",
+    "手組み"
+   ],
+   "params": {
+    "openCall": 0.985,
+    "earlyYakuhaiCall": 0.948,
+    "distantCall": 0.978,
+    "riichi": 1.0,
+    "dama": 1.0,
+    "riskTolerance": 0.863,
+    "shantenBack": 1.264,
+    "sevenPairsBias": 0.865
+   },
+   "source": "mleague_kifu",
+   "kifu": {
+    "openCall": {
+     "numerator": 1120,
+     "denominator": 11582,
+     "rate": 0.0967,
+     "mean30": 0.0983,
+     "shrink": 0.975
+    },
+    "earlyYakuhaiCall": {
+     "numerator": 344,
+     "denominator": 820,
+     "rate": 0.4195,
+     "mean30": 0.4513,
+     "shrink": 0.732
+    },
+    "distantCall": {
+     "numerator": 400,
+     "denominator": 7220,
+     "rate": 0.0554,
+     "mean30": 0.0567,
+     "shrink": 0.96
+    },
+    "riichi": {
+     "numerator": 683,
+     "denominator": 983,
+     "rate": 0.6948,
+     "mean30": 0.6949,
+     "shrink": 0.766
+    },
+    "riskTolerance": {
+     "numerator": 1072,
+     "denominator": 5062,
+     "rate": 0.2118,
+     "mean30": 0.2478,
+     "shrink": 0.944
+    },
+    "shantenBack": {
+     "numerator": 756,
+     "denominator": 31102,
+     "rate": 0.0243,
+     "mean30": 0.0192,
+     "shrink": 0.99
+    },
+    "sevenPairsBias": {
+     "numerator": 60,
+     "denominator": 983,
+     "rate": 0.061,
+     "mean30": 0.0741,
+     "shrink": 0.766
+    }
+   },
+   "hypotheses": null
+  },
+  {
+   "id": "hori_shingo",
+   "realName": "堀慎吾",
+   "anonName": "柔軟期待値型",
+   "designNotes": "副露とダマを活用。遠鳴きの判断を較正。",
+   "tags": [
+    "バランス"
+   ],
+   "params": {
+    "openCall": 1.115,
+    "earlyYakuhaiCall": 1.139,
+    "distantCall": 1.186,
+    "riichi": 0.962,
+    "dama": 1.087,
+    "riskTolerance": 0.985,
+    "shantenBack": 1.021,
+    "sevenPairsBias": 1.033
+   },
+   "source": "mleague_kifu",
+   "kifu": {
+    "openCall": {
+     "numerator": 1001,
+     "denominator": 9110,
+     "rate": 0.1099,
+     "mean30": 0.0983,
+     "shrink": 0.968
+    },
+    "earlyYakuhaiCall": {
+     "numerator": 295,
+     "denominator": 537,
+     "rate": 0.5493,
+     "mean30": 0.4513,
+     "shrink": 0.642
+    },
+    "distantCall": {
+     "numerator": 377,
+     "denominator": 5563,
+     "rate": 0.0678,
+     "mean30": 0.0567,
+     "shrink": 0.949
+    },
+    "riichi": {
+     "numerator": 518,
+     "denominator": 787,
+     "rate": 0.6582,
+     "mean30": 0.6949,
+     "shrink": 0.724
+    },
+    "riskTolerance": {
+     "numerator": 1024,
+     "denominator": 4202,
+     "rate": 0.2437,
+     "mean30": 0.2478,
+     "shrink": 0.933
+    },
+    "shantenBack": {
+     "numerator": 477,
+     "denominator": 24352,
+     "rate": 0.0196,
+     "mean30": 0.0192,
+     "shrink": 0.988
+    },
+    "sevenPairsBias": {
+     "numerator": 61,
+     "denominator": 787,
+     "rate": 0.0775,
+     "mean30": 0.0741,
+     "shrink": 0.724
+    }
+   },
+   "hypotheses": null
+  },
+  {
+   "id": "sonoda_ken",
+   "realName": "園田賢",
+   "anonName": "柔軟副露型",
+   "designNotes": "高副露・遠鳴き、役牌一鳴きを較正。",
+   "tags": [
+    "副露多め",
+    "リーチ",
+    "押し"
+   ],
+   "params": {
+    "openCall": 1.5,
+    "earlyYakuhaiCall": 1.169,
+    "distantCall": 1.6,
+    "riichi": 1.052,
+    "dama": 0.881,
+    "riskTolerance": 1.13,
+    "shantenBack": 0.997,
+    "sevenPairsBias": 0.89
+   },
+   "source": "mleague_kifu",
+   "kifu": {
+    "openCall": {
+     "numerator": 1724,
+     "denominator": 11596,
+     "rate": 0.1487,
+     "mean30": 0.0983,
+     "shrink": 0.975
+    },
+    "earlyYakuhaiCall": {
+     "numerator": 367,
+     "denominator": 652,
+     "rate": 0.5629,
+     "mean30": 0.4513,
+     "shrink": 0.685
+    },
+    "distantCall": {
+     "numerator": 785,
+     "denominator": 6970,
+     "rate": 0.1126,
+     "mean30": 0.0567,
+     "shrink": 0.959
+    },
+    "riichi": {
+     "numerator": 780,
+     "denominator": 1052,
+     "rate": 0.7414,
+     "mean30": 0.6949,
+     "shrink": 0.778
+    },
+    "riskTolerance": {
+     "numerator": 1519,
+     "denominator": 5391,
+     "rate": 0.2818,
+     "mean30": 0.2478,
+     "shrink": 0.947
+    },
+    "shantenBack": {
+     "numerator": 608,
+     "denominator": 31770,
+     "rate": 0.0191,
+     "mean30": 0.0192,
+     "shrink": 0.991
+    },
+    "sevenPairsBias": {
+     "numerator": 67,
+     "denominator": 1052,
+     "rate": 0.0637,
+     "mean30": 0.0741,
+     "shrink": 0.778
+    }
+   },
+   "hypotheses": null
+  },
+  {
+   "id": "suzuki_yu",
+   "realName": "鈴木優",
+   "anonName": "高速戦闘型",
+   "designNotes": "高副露・役牌一鳴き・押し。",
+   "tags": [
+    "副露多め",
+    "リーチ",
+    "押し"
+   ],
+   "params": {
+    "openCall": 1.457,
+    "earlyYakuhaiCall": 1.25,
+    "distantCall": 1.523,
+    "riichi": 1.096,
+    "dama": 0.781,
+    "riskTolerance": 1.213,
+    "shantenBack": 0.825,
+    "sevenPairsBias": 0.809
+   },
+   "source": "mleague_kifu",
+   "kifu": {
+    "openCall": {
+     "numerator": 870,
+     "denominator": 5982,
+     "rate": 0.1454,
+     "mean30": 0.0983,
+     "shrink": 0.952
+    },
+    "earlyYakuhaiCall": {
+     "numerator": 232,
+     "denominator": 351,
+     "rate": 0.661,
+     "mean30": 0.4513,
+     "shrink": 0.539
+    },
+    "distantCall": {
+     "numerator": 310,
+     "denominator": 3487,
+     "rate": 0.0889,
+     "mean30": 0.0567,
+     "shrink": 0.921
+    },
+    "riichi": {
+     "numerator": 442,
+     "denominator": 554,
+     "rate": 0.7978,
+     "mean30": 0.6949,
+     "shrink": 0.649
+    },
+    "riskTolerance": {
+     "numerator": 867,
+     "denominator": 2833,
+     "rate": 0.306,
+     "mean30": 0.2478,
+     "shrink": 0.904
+    },
+    "shantenBack": {
+     "numerator": 259,
+     "denominator": 16422,
+     "rate": 0.0158,
+     "mean30": 0.0192,
+     "shrink": 0.982
+    },
+    "sevenPairsBias": {
+     "numerator": 29,
+     "denominator": 554,
+     "rate": 0.0523,
+     "mean30": 0.0741,
+     "shrink": 0.649
+    }
+   },
+   "hypotheses": null
+  },
+  {
+   "id": "suzuki_taro",
+   "realName": "鈴木たろう",
+   "anonName": "変則構築型",
+   "designNotes": "副露・押し・遠鳴き。変則役志向は牌譜で要検証。",
+   "tags": [
+    "副露多め",
+    "押し"
+   ],
+   "params": {
+    "openCall": 1.298,
+    "earlyYakuhaiCall": 1.079,
+    "distantCall": 1.529,
+    "riichi": 0.997,
+    "dama": 1.007,
+    "riskTolerance": 1.127,
+    "shantenBack": 0.916,
+    "sevenPairsBias": 0.986
+   },
+   "source": "mleague_kifu",
+   "kifu": {
+    "openCall": {
+     "numerator": 1358,
+     "denominator": 10580,
+     "rate": 0.1284,
+     "mean30": 0.0983,
+     "shrink": 0.972
+    },
+    "earlyYakuhaiCall": {
+     "numerator": 337,
+     "denominator": 670,
+     "rate": 0.503,
+     "mean30": 0.4513,
+     "shrink": 0.691
+    },
+    "distantCall": {
+     "numerator": 557,
+     "denominator": 6324,
+     "rate": 0.0881,
+     "mean30": 0.0567,
+     "shrink": 0.955
+    },
+    "riichi": {
+     "numerator": 685,
+     "denominator": 990,
+     "rate": 0.6919,
+     "mean30": 0.6949,
+     "shrink": 0.767
+    },
+    "riskTolerance": {
+     "numerator": 1341,
+     "denominator": 4766,
+     "rate": 0.2814,
+     "mean30": 0.2478,
+     "shrink": 0.941
+    },
+    "shantenBack": {
+     "numerator": 508,
+     "denominator": 28915,
+     "rate": 0.0176,
+     "mean30": 0.0192,
+     "shrink": 0.99
+    },
+    "sevenPairsBias": {
+     "numerator": 72,
+     "denominator": 990,
+     "rate": 0.0727,
+     "mean30": 0.0741,
+     "shrink": 0.767
+    }
+   },
+   "hypotheses": null
+  },
+  {
+   "id": "mizuhara_akina",
+   "realName": "瑞原明奈",
+   "anonName": "先制リーチ型",
+   "designNotes": "高リーチ、標準的な副露。",
+   "tags": [
+    "バランス"
+   ],
+   "params": {
+    "openCall": 0.969,
+    "earlyYakuhaiCall": 1.099,
+    "distantCall": 0.888,
+    "riichi": 1.037,
+    "dama": 0.917,
+    "riskTolerance": 1.01,
+    "shantenBack": 0.828,
+    "sevenPairsBias": 0.983
+   },
+   "source": "mleague_kifu",
+   "kifu": {
+    "openCall": {
+     "numerator": 738,
+     "denominator": 7764,
+     "rate": 0.0951,
+     "mean30": 0.0983,
+     "shrink": 0.963
+    },
+    "earlyYakuhaiCall": {
+     "numerator": 261,
+     "denominator": 499,
+     "rate": 0.523,
+     "mean30": 0.4513,
+     "shrink": 0.625
+    },
+    "distantCall": {
+     "numerator": 238,
+     "denominator": 4764,
+     "rate": 0.05,
+     "mean30": 0.0567,
+     "shrink": 0.941
+    },
+    "riichi": {
+     "numerator": 555,
+     "denominator": 760,
+     "rate": 0.7303,
+     "mean30": 0.6949,
+     "shrink": 0.717
+    },
+    "riskTolerance": {
+     "numerator": 867,
+     "denominator": 3461,
+     "rate": 0.2505,
+     "mean30": 0.2478,
+     "shrink": 0.92
+    },
+    "shantenBack": {
+     "numerator": 335,
+     "denominator": 21147,
+     "rate": 0.0158,
+     "mean30": 0.0192,
+     "shrink": 0.986
+    },
+    "sevenPairsBias": {
+     "numerator": 55,
+     "denominator": 760,
+     "rate": 0.0724,
+     "mean30": 0.0741,
+     "shrink": 0.717
+    }
+   },
+   "hypotheses": null
+  },
+  {
+   "id": "date_arisa",
+   "realName": "伊達朱里紗",
+   "anonName": "先制リーチ・慎重押し型",
+   "designNotes": "高リーチと低めの押し率を両立。",
+   "tags": [
+    "バランス"
+   ],
+   "params": {
+    "openCall": 1.021,
+    "earlyYakuhaiCall": 1.028,
+    "distantCall": 1.059,
+    "riichi": 1.037,
+    "dama": 0.915,
+    "riskTolerance": 0.922,
+    "shantenBack": 1.012,
+    "sevenPairsBias": 1.105
+   },
+   "source": "mleague_kifu",
+   "kifu": {
+    "openCall": {
+     "numerator": 674,
+     "denominator": 6712,
+     "rate": 0.1004,
+     "mean30": 0.0983,
+     "shrink": 0.957
+    },
+    "earlyYakuhaiCall": {
+     "numerator": 196,
+     "denominator": 414,
+     "rate": 0.4734,
+     "mean30": 0.4513,
+     "shrink": 0.58
+    },
+    "distantCall": {
+     "numerator": 248,
+     "denominator": 4113,
+     "rate": 0.0603,
+     "mean30": 0.0567,
+     "shrink": 0.932
+    },
+    "riichi": {
+     "numerator": 480,
+     "denominator": 655,
+     "rate": 0.7328,
+     "mean30": 0.6949,
+     "shrink": 0.686
+    },
+    "riskTolerance": {
+     "numerator": 680,
+     "denominator": 3001,
+     "rate": 0.2266,
+     "mean30": 0.2478,
+     "shrink": 0.909
+    },
+    "shantenBack": {
+     "numerator": 346,
+     "denominator": 17809,
+     "rate": 0.0194,
+     "mean30": 0.0192,
+     "shrink": 0.983
+    },
+    "sevenPairsBias": {
+     "numerator": 56,
+     "denominator": 655,
+     "rate": 0.0855,
+     "mean30": 0.0741,
+     "shrink": 0.686
+    }
+   },
+   "hypotheses": null
+  },
+  {
+   "id": "takami_mari",
+   "realName": "高宮まり",
+   "anonName": "積極門前型",
+   "designNotes": "やや高リーチ、標準域の副露。",
+   "tags": [
+    "バランス"
+   ],
+   "params": {
+    "openCall": 0.999,
+    "earlyYakuhaiCall": 0.957,
+    "distantCall": 1.016,
+    "riichi": 1.04,
+    "dama": 0.908,
+    "riskTolerance": 1.022,
+    "shantenBack": 0.997,
+    "sevenPairsBias": 0.927
+   },
+   "source": "mleague_kifu",
+   "kifu": {
+    "openCall": {
+     "numerator": 872,
+     "denominator": 8884,
+     "rate": 0.0982,
+     "mean30": 0.0983,
+     "shrink": 0.967
+    },
+    "earlyYakuhaiCall": {
+     "numerator": 267,
+     "denominator": 632,
+     "rate": 0.4225,
+     "mean30": 0.4513,
+     "shrink": 0.678
+    },
+    "distantCall": {
+     "numerator": 307,
+     "denominator": 5327,
+     "rate": 0.0576,
+     "mean30": 0.0567,
+     "shrink": 0.947
+    },
+    "riichi": {
+     "numerator": 615,
+     "denominator": 839,
+     "rate": 0.733,
+     "mean30": 0.6949,
+     "shrink": 0.737
+    },
+    "riskTolerance": {
+     "numerator": 977,
+     "denominator": 3850,
+     "rate": 0.2538,
+     "mean30": 0.2478,
+     "shrink": 0.928
+    },
+    "shantenBack": {
+     "numerator": 476,
+     "denominator": 24883,
+     "rate": 0.0191,
+     "mean30": 0.0192,
+     "shrink": 0.988
+    },
+    "sevenPairsBias": {
+     "numerator": 56,
+     "denominator": 839,
+     "rate": 0.0667,
+     "mean30": 0.0741,
+     "shrink": 0.737
+    }
+   },
+   "hypotheses": null
+  },
+  {
+   "id": "nikaido_aki",
+   "realName": "二階堂亜樹",
+   "anonName": "堅実門前型",
+   "designNotes": "低副露・高ダマ・低めの押し。",
+   "tags": [
+    "門前",
+    "ダマ"
+   ],
+   "params": {
+    "openCall": 0.746,
+    "earlyYakuhaiCall": 0.845,
+    "distantCall": 0.66,
+    "riichi": 0.924,
+    "dama": 1.174,
+    "riskTolerance": 0.931,
+    "shantenBack": 0.968,
+    "sevenPairsBias": 1.024
+   },
+   "source": "mleague_kifu",
+   "kifu": {
+    "openCall": {
+     "numerator": 749,
+     "denominator": 10315,
+     "rate": 0.0726,
+     "mean30": 0.0983,
+     "shrink": 0.972
+    },
+    "earlyYakuhaiCall": {
+     "numerator": 256,
+     "denominator": 726,
+     "rate": 0.3526,
+     "mean30": 0.4513,
+     "shrink": 0.708
+    },
+    "distantCall": {
+     "numerator": 226,
+     "denominator": 6196,
+     "rate": 0.0365,
+     "mean30": 0.0567,
+     "shrink": 0.954
+    },
+    "riichi": {
+     "numerator": 622,
+     "denominator": 994,
+     "rate": 0.6258,
+     "mean30": 0.6949,
+     "shrink": 0.768
+    },
+    "riskTolerance": {
+     "numerator": 1118,
+     "denominator": 4867,
+     "rate": 0.2297,
+     "mean30": 0.2478,
+     "shrink": 0.942
+    },
+    "shantenBack": {
+     "numerator": 521,
+     "denominator": 28051,
+     "rate": 0.0186,
+     "mean30": 0.0192,
+     "shrink": 0.989
+    },
+    "sevenPairsBias": {
+     "numerator": 76,
+     "denominator": 994,
+     "rate": 0.0765,
+     "mean30": 0.0741,
+     "shrink": 0.768
+    }
+   },
+   "hypotheses": null
+  },
+  {
+   "id": "nikaido_rumi",
+   "realName": "二階堂瑠美",
+   "anonName": "門前手作り型",
+   "designNotes": "低副露・高ダマ。複合形優先は仮説。",
+   "tags": [
+    "門前",
+    "ダマ"
+   ],
+   "params": {
+    "openCall": 0.77,
+    "earlyYakuhaiCall": 0.892,
+    "distantCall": 0.746,
+    "riichi": 0.945,
+    "dama": 1.124,
+    "riskTolerance": 1.023,
+    "shantenBack": 1.143,
+    "sevenPairsBias": 1.059
+   },
+   "source": "mleague_kifu",
+   "kifu": {
+    "openCall": {
+     "numerator": 250,
+     "denominator": 3393,
+     "rate": 0.0737,
+     "mean30": 0.0983,
+     "shrink": 0.919
+    },
+    "earlyYakuhaiCall": {
+     "numerator": 88,
+     "denominator": 255,
+     "rate": 0.3451,
+     "mean30": 0.4513,
+     "shrink": 0.459
+    },
+    "distantCall": {
+     "numerator": 83,
+     "denominator": 2066,
+     "rate": 0.0402,
+     "mean30": 0.0567,
+     "shrink": 0.873
+    },
+    "riichi": {
+     "numerator": 187,
+     "denominator": 302,
+     "rate": 0.6192,
+     "mean30": 0.6949,
+     "shrink": 0.502
+    },
+    "riskTolerance": {
+     "numerator": 377,
+     "denominator": 1481,
+     "rate": 0.2546,
+     "mean30": 0.2478,
+     "shrink": 0.832
+    },
+    "shantenBack": {
+     "numerator": 206,
+     "denominator": 9358,
+     "rate": 0.022,
+     "mean30": 0.0192,
+     "shrink": 0.969
+    },
+    "sevenPairsBias": {
+     "numerator": 25,
+     "denominator": 302,
+     "rate": 0.0828,
+     "mean30": 0.0741,
+     "shrink": 0.502
+    }
+   },
+   "hypotheses": null
+  },
+  {
+   "id": "setokuma_naoki",
+   "realName": "瀬戸熊直樹",
+   "anonName": "門前リーチ型",
+   "designNotes": "高リーチ・低副露・高打点。",
+   "tags": [
+    "門前",
+    "打点"
+   ],
+   "params": {
+    "openCall": 0.616,
+    "earlyYakuhaiCall": 0.696,
+    "distantCall": 0.6,
+    "riichi": 0.961,
+    "dama": 1.089,
+    "riskTolerance": 0.963,
+    "shantenBack": 0.691,
+    "sevenPairsBias": 0.987,
+    "handValue": 1.08
+   },
+   "source": "mleague_kifu",
+   "kifu": {
+    "openCall": {
+     "numerator": 654,
+     "denominator": 10996,
+     "rate": 0.0595,
+     "mean30": 0.0983,
+     "shrink": 0.973
+    },
+    "earlyYakuhaiCall": {
+     "numerator": 198,
+     "denominator": 761,
+     "rate": 0.2602,
+     "mean30": 0.4513,
+     "shrink": 0.717
+    },
+    "distantCall": {
+     "numerator": 196,
+     "denominator": 6668,
+     "rate": 0.0294,
+     "mean30": 0.0567,
+     "shrink": 0.957
+    },
+    "riichi": {
+     "numerator": 743,
+     "denominator": 1125,
+     "rate": 0.6604,
+     "mean30": 0.6949,
+     "shrink": 0.789
+    },
+    "riskTolerance": {
+     "numerator": 1166,
+     "denominator": 4899,
+     "rate": 0.238,
+     "mean30": 0.2478,
+     "shrink": 0.942
+    },
+    "shantenBack": {
+     "numerator": 388,
+     "denominator": 29380,
+     "rate": 0.0132,
+     "mean30": 0.0192,
+     "shrink": 0.99
+    },
+    "sevenPairsBias": {
+     "numerator": 82,
+     "denominator": 1125,
+     "rate": 0.0729,
+     "mean30": 0.0741,
+     "shrink": 0.789
+    }
+   },
+   "hypotheses": null
+  },
+  {
+   "id": "nakabayashi_kei",
+   "realName": "仲林圭",
+   "anonName": "高速副露型",
+   "designNotes": "高副露・役牌一鳴き、早い和了巡目。",
+   "tags": [
+    "副露多め"
+   ],
+   "params": {
+    "openCall": 1.236,
+    "earlyYakuhaiCall": 1.185,
+    "distantCall": 1.322,
+    "riichi": 1.017,
+    "dama": 0.96,
+    "riskTolerance": 1.016,
+    "shantenBack": 0.702,
+    "sevenPairsBias": 0.832
+   },
+   "source": "mleague_kifu",
+   "kifu": {
+    "openCall": {
+     "numerator": 779,
+     "denominator": 6355,
+     "rate": 0.1226,
+     "mean30": 0.0983,
+     "shrink": 0.955
+    },
+    "earlyYakuhaiCall": {
+     "numerator": 237,
+     "denominator": 396,
+     "rate": 0.5985,
+     "mean30": 0.4513,
+     "shrink": 0.569
+    },
+    "distantCall": {
+     "numerator": 289,
+     "denominator": 3785,
+     "rate": 0.0764,
+     "mean30": 0.0567,
+     "shrink": 0.927
+    },
+    "riichi": {
+     "numerator": 425,
+     "denominator": 596,
+     "rate": 0.7131,
+     "mean30": 0.6949,
+     "shrink": 0.665
+    },
+    "riskTolerance": {
+     "numerator": 749,
+     "denominator": 2970,
+     "rate": 0.2522,
+     "mean30": 0.2478,
+     "shrink": 0.908
+    },
+    "shantenBack": {
+     "numerator": 230,
+     "denominator": 17214,
+     "rate": 0.0134,
+     "mean30": 0.0192,
+     "shrink": 0.983
+    },
+    "sevenPairsBias": {
+     "numerator": 33,
+     "denominator": 596,
+     "rate": 0.0554,
+     "mean30": 0.0741,
+     "shrink": 0.665
+    }
+   },
+   "hypotheses": null
+  },
+  {
+   "id": "uchikawa_kotaro",
+   "realName": "内川幸太郎",
+   "anonName": "均衡先制型",
+   "designNotes": "標準域の副露と早めのリーチ。",
+   "tags": [
+    "バランス"
+   ],
+   "params": {
+    "openCall": 1.02,
+    "earlyYakuhaiCall": 1.085,
+    "distantCall": 1.019,
+    "riichi": 1.019,
+    "dama": 0.956,
+    "riskTolerance": 1.015,
+    "shantenBack": 0.92,
+    "sevenPairsBias": 0.993
+   },
+   "source": "mleague_kifu",
+   "kifu": {
+    "openCall": {
+     "numerator": 972,
+     "denominator": 9694,
+     "rate": 0.1003,
+     "mean30": 0.0983,
+     "shrink": 0.97
+    },
+    "earlyYakuhaiCall": {
+     "numerator": 312,
+     "denominator": 614,
+     "rate": 0.5081,
+     "mean30": 0.4513,
+     "shrink": 0.672
+    },
+    "distantCall": {
+     "numerator": 338,
+     "denominator": 5846,
+     "rate": 0.0578,
+     "mean30": 0.0567,
+     "shrink": 0.951
+    },
+    "riichi": {
+     "numerator": 621,
+     "denominator": 871,
+     "rate": 0.713,
+     "mean30": 0.6949,
+     "shrink": 0.744
+    },
+    "riskTolerance": {
+     "numerator": 1129,
+     "denominator": 4484,
+     "rate": 0.2518,
+     "mean30": 0.2478,
+     "shrink": 0.937
+    },
+    "shantenBack": {
+     "numerator": 448,
+     "denominator": 25394,
+     "rate": 0.0176,
+     "mean30": 0.0192,
+     "shrink": 0.988
+    },
+    "sevenPairsBias": {
+     "numerator": 64,
+     "denominator": 871,
+     "rate": 0.0735,
+     "mean30": 0.0741,
+     "shrink": 0.744
+    }
+   },
+   "hypotheses": null
+  },
+  {
+   "id": "shiratori_sho",
+   "realName": "白鳥翔",
+   "anonName": "柔軟副露型",
+   "designNotes": "やや高副露、シャンテン戻しも較正。",
+   "tags": [
+    "副露多め",
+    "手組み"
+   ],
+   "params": {
+    "openCall": 1.157,
+    "earlyYakuhaiCall": 1.058,
+    "distantCall": 1.181,
+    "riichi": 0.974,
+    "dama": 1.058,
+    "riskTolerance": 0.976,
+    "shantenBack": 1.156,
+    "sevenPairsBias": 1.042
+   },
+   "source": "mleague_kifu",
+   "kifu": {
+    "openCall": {
+     "numerator": 1233,
+     "denominator": 10805,
+     "rate": 0.1141,
+     "mean30": 0.0983,
+     "shrink": 0.973
+    },
+    "earlyYakuhaiCall": {
+     "numerator": 336,
+     "denominator": 687,
+     "rate": 0.4891,
+     "mean30": 0.4513,
+     "shrink": 0.696
+    },
+    "distantCall": {
+     "numerator": 440,
+     "denominator": 6528,
+     "rate": 0.0674,
+     "mean30": 0.0567,
+     "shrink": 0.956
+    },
+    "riichi": {
+     "numerator": 644,
+     "denominator": 959,
+     "rate": 0.6715,
+     "mean30": 0.6949,
+     "shrink": 0.762
+    },
+    "riskTolerance": {
+     "numerator": 1112,
+     "denominator": 4605,
+     "rate": 0.2415,
+     "mean30": 0.2478,
+     "shrink": 0.939
+    },
+    "shantenBack": {
+     "numerator": 649,
+     "denominator": 29211,
+     "rate": 0.0222,
+     "mean30": 0.0192,
+     "shrink": 0.99
+    },
+    "sevenPairsBias": {
+     "numerator": 75,
+     "denominator": 959,
+     "rate": 0.0782,
+     "mean30": 0.0741,
+     "shrink": 0.762
+    }
+   },
+   "hypotheses": null
+  },
+  {
+   "id": "matsumoto_yoshihiro",
+   "realName": "松本吉弘",
+   "anonName": "慎重押し型",
+   "designNotes": "低めの押し率を反映。打点は極端に高くしない。",
+   "tags": [
+    "手組み"
+   ],
+   "params": {
+    "openCall": 0.907,
+    "earlyYakuhaiCall": 0.966,
+    "distantCall": 0.849,
+    "riichi": 1.008,
+    "dama": 0.982,
+    "riskTolerance": 0.945,
+    "shantenBack": 1.195,
+    "sevenPairsBias": 0.94
+   },
+   "source": "mleague_kifu",
+   "kifu": {
+    "openCall": {
+     "numerator": 970,
+     "denominator": 10914,
+     "rate": 0.0889,
+     "mean30": 0.0983,
+     "shrink": 0.973
+    },
+    "earlyYakuhaiCall": {
+     "numerator": 298,
+     "denominator": 694,
+     "rate": 0.4294,
+     "mean30": 0.4513,
+     "shrink": 0.698
+    },
+    "distantCall": {
+     "numerator": 323,
+     "denominator": 6762,
+     "rate": 0.0478,
+     "mean30": 0.0567,
+     "shrink": 0.958
+    },
+    "riichi": {
+     "numerator": 719,
+     "denominator": 1024,
+     "rate": 0.7021,
+     "mean30": 0.6949,
+     "shrink": 0.773
+    },
+    "riskTolerance": {
+     "numerator": 1088,
+     "denominator": 4662,
+     "rate": 0.2334,
+     "mean30": 0.2478,
+     "shrink": 0.94
+    },
+    "shantenBack": {
+     "numerator": 686,
+     "denominator": 29863,
+     "rate": 0.023,
+     "mean30": 0.0192,
+     "shrink": 0.99
+    },
+    "sevenPairsBias": {
+     "numerator": 70,
+     "denominator": 1024,
+     "rate": 0.0684,
+     "mean30": 0.0741,
+     "shrink": 0.773
+    }
+   },
+   "hypotheses": null
+  },
+  {
+   "id": "kobayashi_go",
+   "realName": "小林剛",
+   "anonName": "精密速攻型",
+   "designNotes": "非常に高い副露・役牌一鳴き、低めの打点。",
+   "tags": [
+    "副露多め",
+    "ダマ",
+    "慎重"
+   ],
+   "params": {
+    "openCall": 1.45,
+    "earlyYakuhaiCall": 1.408,
+    "distantCall": 1.472,
+    "riichi": 0.955,
+    "dama": 1.103,
+    "riskTolerance": 0.87,
+    "shantenBack": 0.872,
+    "sevenPairsBias": 1.083
+   },
+   "source": "mleague_kifu",
+   "kifu": {
+    "openCall": {
+     "numerator": 1306,
+     "denominator": 9071,
+     "rate": 0.144,
+     "mean30": 0.0983,
+     "shrink": 0.968
+    },
+    "earlyYakuhaiCall": {
+     "numerator": 396,
+     "denominator": 536,
+     "rate": 0.7388,
+     "mean30": 0.4513,
+     "shrink": 0.641
+    },
+    "distantCall": {
+     "numerator": 456,
+     "denominator": 5369,
+     "rate": 0.0849,
+     "mean30": 0.0567,
+     "shrink": 0.947
+    },
+    "riichi": {
+     "numerator": 496,
+     "denominator": 762,
+     "rate": 0.6509,
+     "mean30": 0.6949,
+     "shrink": 0.718
+    },
+    "riskTolerance": {
+     "numerator": 840,
+     "denominator": 3942,
+     "rate": 0.2131,
+     "mean30": 0.2478,
+     "shrink": 0.929
+    },
+    "shantenBack": {
+     "numerator": 409,
+     "denominator": 24480,
+     "rate": 0.0167,
+     "mean30": 0.0192,
+     "shrink": 0.988
+    },
+    "sevenPairsBias": {
+     "numerator": 63,
+     "denominator": 762,
+     "rate": 0.0827,
+     "mean30": 0.0741,
+     "shrink": 0.718
+    }
+   },
+   "hypotheses": null
+  },
+  {
+   "id": "uotani_yuumi",
+   "realName": "魚谷侑未",
+   "anonName": "ダマ活用型",
+   "designNotes": "比較的高いダマ率。門前と副露を併用。",
+   "tags": [
+    "慎重"
+   ],
+   "params": {
+    "openCall": 0.967,
+    "earlyYakuhaiCall": 0.987,
+    "distantCall": 0.934,
+    "riichi": 0.956,
+    "dama": 1.099,
+    "riskTolerance": 0.906,
+    "shantenBack": 1.072,
+    "sevenPairsBias": 1.092
+   },
+   "source": "mleague_kifu",
+   "kifu": {
+    "openCall": {
+     "numerator": 660,
+     "denominator": 6956,
+     "rate": 0.0949,
+     "mean30": 0.0983,
+     "shrink": 0.959
+    },
+    "earlyYakuhaiCall": {
+     "numerator": 206,
+     "denominator": 466,
+     "rate": 0.4421,
+     "mean30": 0.4513,
+     "shrink": 0.608
+    },
+    "distantCall": {
+     "numerator": 228,
+     "denominator": 4326,
+     "rate": 0.0527,
+     "mean30": 0.0567,
+     "shrink": 0.935
+    },
+    "riichi": {
+     "numerator": 393,
+     "denominator": 605,
+     "rate": 0.6496,
+     "mean30": 0.6949,
+     "shrink": 0.669
+    },
+    "riskTolerance": {
+     "numerator": 625,
+     "denominator": 2815,
+     "rate": 0.222,
+     "mean30": 0.2478,
+     "shrink": 0.904
+    },
+    "shantenBack": {
+     "numerator": 392,
+     "denominator": 19040,
+     "rate": 0.0206,
+     "mean30": 0.0192,
+     "shrink": 0.984
+    },
+    "sevenPairsBias": {
+     "numerator": 51,
+     "denominator": 605,
+     "rate": 0.0843,
+     "mean30": 0.0741,
+     "shrink": 0.669
+    }
+   },
+   "hypotheses": null
+  },
+  {
+   "id": "kayomori_sayaka",
+   "realName": "茅森早香",
+   "anonName": "門前打点型",
+   "designNotes": "低めの副露、比較的高い平均打点。",
+   "tags": [
+    "打点"
+   ],
+   "params": {
+    "openCall": 0.864,
+    "earlyYakuhaiCall": 0.925,
+    "distantCall": 0.747,
+    "riichi": 1.036,
+    "dama": 0.919,
+    "riskTolerance": 0.953,
+    "shantenBack": 1.064,
+    "sevenPairsBias": 0.941,
+    "handValue": 1.08
+   },
+   "source": "mleague_kifu",
+   "kifu": {
+    "openCall": {
+     "numerator": 817,
+     "denominator": 9670,
+     "rate": 0.0845,
+     "mean30": 0.0983,
+     "shrink": 0.97
+    },
+    "earlyYakuhaiCall": {
+     "numerator": 270,
+     "denominator": 671,
+     "rate": 0.4024,
+     "mean30": 0.4513,
+     "shrink": 0.691
+    },
+    "distantCall": {
+     "numerator": 246,
+     "denominator": 5914,
+     "rate": 0.0416,
+     "mean30": 0.0567,
+     "shrink": 0.952
+    },
+    "riichi": {
+     "numerator": 640,
+     "denominator": 879,
+     "rate": 0.7281,
+     "mean30": 0.6949,
+     "shrink": 0.746
+    },
+    "riskTolerance": {
+     "numerator": 1054,
+     "denominator": 4478,
+     "rate": 0.2354,
+     "mean30": 0.2478,
+     "shrink": 0.937
+    },
+    "shantenBack": {
+     "numerator": 528,
+     "denominator": 25851,
+     "rate": 0.0204,
+     "mean30": 0.0192,
+     "shrink": 0.989
+    },
+    "sevenPairsBias": {
+     "numerator": 60,
+     "denominator": 879,
+     "rate": 0.0683,
+     "mean30": 0.0741,
+     "shrink": 0.746
+    }
+   },
+   "hypotheses": null
+  },
+  {
+   "id": "tojo_rio",
+   "realName": "東城りお",
+   "anonName": "リーチ型",
+   "designNotes": "高めのリーチ。ただし早巡リーチは断定しない。",
+   "tags": [
+    "バランス"
+   ],
+   "params": {
+    "openCall": 0.962,
+    "earlyYakuhaiCall": 1.025,
+    "distantCall": 0.924,
+    "riichi": 1.037,
+    "dama": 0.915,
+    "riskTolerance": 1.0,
+    "shantenBack": 0.8,
+    "sevenPairsBias": 0.943
+   },
+   "source": "mleague_kifu",
+   "kifu": {
+    "openCall": {
+     "numerator": 467,
+     "denominator": 4954,
+     "rate": 0.0943,
+     "mean30": 0.0983,
+     "shrink": 0.943
+    },
+    "earlyYakuhaiCall": {
+     "numerator": 151,
+     "denominator": 319,
+     "rate": 0.4734,
+     "mean30": 0.4513,
+     "shrink": 0.515
+    },
+    "distantCall": {
+     "numerator": 155,
+     "denominator": 2985,
+     "rate": 0.0519,
+     "mean30": 0.0567,
+     "shrink": 0.909
+    },
+    "riichi": {
+     "numerator": 361,
+     "denominator": 490,
+     "rate": 0.7367,
+     "mean30": 0.6949,
+     "shrink": 0.62
+    },
+    "riskTolerance": {
+     "numerator": 540,
+     "denominator": 2179,
+     "rate": 0.2478,
+     "mean30": 0.2478,
+     "shrink": 0.879
+    },
+    "shantenBack": {
+     "numerator": 205,
+     "denominator": 13435,
+     "rate": 0.0153,
+     "mean30": 0.0192,
+     "shrink": 0.978
+    },
+    "sevenPairsBias": {
+     "numerator": 33,
+     "denominator": 490,
+     "rate": 0.0673,
+     "mean30": 0.0741,
+     "shrink": 0.62
+    }
+   },
+   "hypotheses": null
+  },
+  {
+   "id": "honda_tomohiro",
+   "realName": "本田朋広",
+   "anonName": "テンポ攻撃型",
+   "designNotes": "副露・役牌一鳴き・リーチを併用。",
+   "tags": [
+    "副露多め",
+    "リーチ"
+   ],
+   "params": {
+    "openCall": 1.223,
+    "earlyYakuhaiCall": 1.222,
+    "distantCall": 1.205,
+    "riichi": 1.078,
+    "dama": 0.822,
+    "riskTolerance": 1.048,
+    "shantenBack": 0.725,
+    "sevenPairsBias": 0.974
+   },
+   "source": "mleague_kifu",
+   "kifu": {
+    "openCall": {
+     "numerator": 920,
+     "denominator": 7601,
+     "rate": 0.121,
+     "mean30": 0.0983,
+     "shrink": 0.962
+    },
+    "earlyYakuhaiCall": {
+     "numerator": 286,
+     "denominator": 464,
+     "rate": 0.6164,
+     "mean30": 0.4513,
+     "shrink": 0.607
+    },
+    "distantCall": {
+     "numerator": 314,
+     "denominator": 4548,
+     "rate": 0.069,
+     "mean30": 0.0567,
+     "shrink": 0.938
+    },
+    "riichi": {
+     "numerator": 531,
+     "denominator": 687,
+     "rate": 0.7729,
+     "mean30": 0.6949,
+     "shrink": 0.696
+    },
+    "riskTolerance": {
+     "numerator": 937,
+     "denominator": 3596,
+     "rate": 0.2606,
+     "mean30": 0.2478,
+     "shrink": 0.923
+    },
+    "shantenBack": {
+     "numerator": 280,
+     "denominator": 20232,
+     "rate": 0.0138,
+     "mean30": 0.0192,
+     "shrink": 0.985
+    },
+    "sevenPairsBias": {
+     "numerator": 49,
+     "denominator": 687,
+     "rate": 0.0713,
+     "mean30": 0.0741,
+     "shrink": 0.696
+    }
+   },
+   "hypotheses": null
+  },
+  {
+   "id": "katsumata_kenji",
+   "realName": "勝又健志",
+   "anonName": "ダマ局面分析型",
+   "designNotes": "高ダマ・低めのリーチ。読み精度は未計測。",
+   "tags": [
+    "ダマ",
+    "押し",
+    "手組み"
+   ],
+   "params": {
+    "openCall": 0.938,
+    "earlyYakuhaiCall": 0.973,
+    "distantCall": 0.855,
+    "riichi": 0.898,
+    "dama": 1.232,
+    "riskTolerance": 1.097,
+    "shantenBack": 1.169,
+    "sevenPairsBias": 1.111
+   },
+   "source": "mleague_kifu",
+   "kifu": {
+    "openCall": {
+     "numerator": 1115,
+     "denominator": 12116,
+     "rate": 0.092,
+     "mean30": 0.0983,
+     "shrink": 0.976
+    },
+    "earlyYakuhaiCall": {
+     "numerator": 365,
+     "denominator": 840,
+     "rate": 0.4345,
+     "mean30": 0.4513,
+     "shrink": 0.737
+    },
+    "distantCall": {
+     "numerator": 356,
+     "denominator": 7394,
+     "rate": 0.0481,
+     "mean30": 0.0567,
+     "shrink": 0.961
+    },
+    "riichi": {
+     "numerator": 672,
+     "denominator": 1111,
+     "rate": 0.6049,
+     "mean30": 0.6949,
+     "shrink": 0.787
+    },
+    "riskTolerance": {
+     "numerator": 1497,
+     "denominator": 5481,
+     "rate": 0.2731,
+     "mean30": 0.2478,
+     "shrink": 0.948
+    },
+    "shantenBack": {
+     "numerator": 728,
+     "denominator": 32399,
+     "rate": 0.0225,
+     "mean30": 0.0192,
+     "shrink": 0.991
+    },
+    "sevenPairsBias": {
+     "numerator": 94,
+     "denominator": 1111,
+     "rate": 0.0846,
+     "mean30": 0.0741,
+     "shrink": 0.787
+    }
+   },
+   "hypotheses": null
+  },
+  {
+   "id": "takizawa_kazunori",
+   "realName": "滝沢和典",
+   "anonName": "門前ダマ型",
+   "designNotes": "低副露・高ダマ、高めの副露打点。",
+   "tags": [
+    "門前",
+    "ダマ",
+    "手組み"
+   ],
+   "params": {
+    "openCall": 0.841,
+    "earlyYakuhaiCall": 0.904,
+    "distantCall": 0.73,
+    "riichi": 0.916,
+    "dama": 1.191,
+    "riskTolerance": 1.046,
+    "shantenBack": 1.199,
+    "sevenPairsBias": 1.124
+   },
+   "source": "mleague_kifu",
+   "kifu": {
+    "openCall": {
+     "numerator": 987,
+     "denominator": 11997,
+     "rate": 0.0823,
+     "mean30": 0.0983,
+     "shrink": 0.976
+    },
+    "earlyYakuhaiCall": {
+     "numerator": 341,
+     "denominator": 868,
+     "rate": 0.3929,
+     "mean30": 0.4513,
+     "shrink": 0.743
+    },
+    "distantCall": {
+     "numerator": 295,
+     "denominator": 7240,
+     "rate": 0.0407,
+     "mean30": 0.0567,
+     "shrink": 0.96
+    },
+    "riichi": {
+     "numerator": 695,
+     "denominator": 1119,
+     "rate": 0.6211,
+     "mean30": 0.6949,
+     "shrink": 0.789
+    },
+    "riskTolerance": {
+     "numerator": 1427,
+     "denominator": 5490,
+     "rate": 0.2599,
+     "mean30": 0.2478,
+     "shrink": 0.948
+    },
+    "shantenBack": {
+     "numerator": 741,
+     "denominator": 32156,
+     "rate": 0.023,
+     "mean30": 0.0192,
+     "shrink": 0.991
+    },
+    "sevenPairsBias": {
+     "numerator": 96,
+     "denominator": 1119,
+     "rate": 0.0858,
+     "mean30": 0.0741,
+     "shrink": 0.789
+    }
+   },
+   "hypotheses": null
+  },
+  {
+   "id": "watanabe_futoshi",
+   "realName": "渡辺太",
+   "anonName": "デジタル速攻型",
+   "designNotes": "高副露・役牌一鳴き、高リーチ。着順志向は別途検証。",
+   "tags": [
+    "副露多め",
+    "リーチ"
+   ],
+   "params": {
+    "openCall": 1.522,
+    "earlyYakuhaiCall": 1.29,
+    "distantCall": 1.6,
+    "riichi": 1.098,
+    "dama": 0.778,
+    "riskTolerance": 1.02,
+    "shantenBack": 0.925,
+    "sevenPairsBias": 1.027
+   },
+   "source": "mleague_kifu",
+   "kifu": {
+    "openCall": {
+     "numerator": 755,
+     "denominator": 4947,
+     "rate": 0.1526,
+     "mean30": 0.0983,
+     "shrink": 0.943
+    },
+    "earlyYakuhaiCall": {
+     "numerator": 203,
+     "denominator": 281,
+     "rate": 0.7224,
+     "mean30": 0.4513,
+     "shrink": 0.484
+    },
+    "distantCall": {
+     "numerator": 315,
+     "denominator": 2975,
+     "rate": 0.1059,
+     "mean30": 0.0567,
+     "shrink": 0.908
+    },
+    "riichi": {
+     "numerator": 375,
+     "denominator": 465,
+     "rate": 0.8065,
+     "mean30": 0.6949,
+     "shrink": 0.608
+    },
+    "riskTolerance": {
+     "numerator": 587,
+     "denominator": 2316,
+     "rate": 0.2535,
+     "mean30": 0.2478,
+     "shrink": 0.885
+    },
+    "shantenBack": {
+     "numerator": 240,
+     "denominator": 13551,
+     "rate": 0.0177,
+     "mean30": 0.0192,
+     "shrink": 0.978
+    },
+    "sevenPairsBias": {
+     "numerator": 36,
+     "denominator": 465,
+     "rate": 0.0774,
+     "mean30": 0.0741,
+     "shrink": 0.608
+    }
+   },
+   "hypotheses": null
+  },
+  {
+   "id": "kondo_seiichi",
+   "realName": "近藤誠一",
+   "anonName": "重厚高打点型",
+   "designNotes": "高打点・低副露・高ダマ。",
+   "tags": [
+    "門前",
+    "ダマ",
+    "慎重",
+    "打点"
+   ],
+   "params": {
+    "openCall": 0.805,
+    "earlyYakuhaiCall": 0.91,
+    "distantCall": 0.841,
+    "riichi": 0.939,
+    "dama": 1.138,
+    "riskTolerance": 0.92,
+    "shantenBack": 1.083,
+    "sevenPairsBias": 1.035,
+    "handValue": 1.15
+   },
+   "source": "mleague_kifu",
+   "kifu": {
+    "openCall": {
+     "numerator": 406,
+     "denominator": 5204,
+     "rate": 0.078,
+     "mean30": 0.0983,
+     "shrink": 0.945
+    },
+    "earlyYakuhaiCall": {
+     "numerator": 132,
+     "denominator": 351,
+     "rate": 0.3761,
+     "mean30": 0.4513,
+     "shrink": 0.539
+    },
+    "distantCall": {
+     "numerator": 147,
+     "denominator": 3141,
+     "rate": 0.0468,
+     "mean30": 0.0567,
+     "shrink": 0.913
+    },
+    "riichi": {
+     "numerator": 304,
+     "denominator": 485,
+     "rate": 0.6268,
+     "mean30": 0.6949,
+     "shrink": 0.618
+    },
+    "riskTolerance": {
+     "numerator": 525,
+     "denominator": 2329,
+     "rate": 0.2254,
+     "mean30": 0.2478,
+     "shrink": 0.886
+    },
+    "shantenBack": {
+     "numerator": 297,
+     "denominator": 14269,
+     "rate": 0.0208,
+     "mean30": 0.0192,
+     "shrink": 0.979
+    },
+    "sevenPairsBias": {
+     "numerator": 38,
+     "denominator": 485,
+     "rate": 0.0784,
+     "mean30": 0.0741,
+     "shrink": 0.618
+    }
+   },
+   "hypotheses": null
+  },
+  {
+   "id": "tsuchida_kosho",
+   "realName": "土田浩翔",
+   "anonName": "対子変則型",
+   "designNotes": "七対子・対子志向は暫定仮説。実測値なし。牌の出現確率は変更しない。",
+   "tags": [
+    "変則"
+   ],
+   "params": {
+    "sevenPairsBias": 1.2,
+    "allTripletsBias": 1.05
+   },
+   "source": "hypothesis",
+   "kifu": {
+    "openCall": null,
+    "earlyYakuhaiCall": null,
+    "distantCall": null,
+    "riichi": null,
+    "riskTolerance": null,
+    "shantenBack": null,
+    "sevenPairsBias": null
+   },
+   "hypotheses": {
+    "sevenPairsBias": 1.2,
+    "allTripletsBias": 1.05
+   }
+  },
+  {
+   "id": "murakami_jun",
+   "realName": "村上淳",
+   "anonName": "門前良形型",
+   "designNotes": "低副露・高めの良形率。",
+   "tags": [
+    "門前",
+    "手組み"
+   ],
+   "params": {
+    "openCall": 0.639,
+    "earlyYakuhaiCall": 0.764,
+    "distantCall": 0.6,
+    "riichi": 0.977,
+    "dama": 1.052,
+    "riskTolerance": 0.938,
+    "shantenBack": 1.187,
+    "sevenPairsBias": 0.987
+   },
+   "source": "mleague_kifu",
+   "kifu": {
+    "openCall": {
+     "numerator": 323,
+     "denominator": 5311,
+     "rate": 0.0608,
+     "mean30": 0.0983,
+     "shrink": 0.947
+    },
+    "earlyYakuhaiCall": {
+     "numerator": 89,
+     "denominator": 351,
+     "rate": 0.2536,
+     "mean30": 0.4513,
+     "shrink": 0.539
+    },
+    "distantCall": {
+     "numerator": 107,
+     "denominator": 3386,
+     "rate": 0.0316,
+     "mean30": 0.0567,
+     "shrink": 0.919
+    },
+    "riichi": {
+     "numerator": 332,
+     "denominator": 496,
+     "rate": 0.6694,
+     "mean30": 0.6949,
+     "shrink": 0.623
+    },
+    "riskTolerance": {
+     "numerator": 530,
+     "denominator": 2299,
+     "rate": 0.2305,
+     "mean30": 0.2478,
+     "shrink": 0.885
+    },
+    "shantenBack": {
+     "numerator": 331,
+     "denominator": 14482,
+     "rate": 0.0229,
+     "mean30": 0.0192,
+     "shrink": 0.98
+    },
+    "sevenPairsBias": {
+     "numerator": 36,
+     "denominator": 496,
+     "rate": 0.0726,
+     "mean30": 0.0741,
+     "shrink": 0.623
+    }
+   },
+   "hypotheses": null
+  }
+ ]
+}
