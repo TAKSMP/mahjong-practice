@@ -71,3 +71,17 @@
 .rp-scene.sc-allLast { border-left-color:#9be3a5; }
 .rp-scene-tag { font-size:11px; padding:1px 7px; border-radius:9px; background:#ffffff1c; }
 .rp-scene-title { font-size:13px; }
+/* CPUの思考ログ */
+.rp-log-open, .rp-log-more { width:100%; }
+.rp-log-filters { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:6px; }
+.rp-log-filters select { background:#0e2129; color:inherit; border:1px solid #8e795588; border-radius:6px; padding:4px 6px; font:inherit; font-size:12.5px; }
+.rp-log-seats { display:flex; gap:4px; }
+.rp-log-seats button { background:#ffffff12; color:inherit; border:1px solid #ffffff22; border-radius:12px; padding:3px 10px; font:inherit; font-size:12px; min-height:28px; }
+.rp-log-seats button.on { background:#e8c98c; color:#1b1b1b; border-color:#e8c98c; }
+.rp-log-list { display:grid; gap:6px; }
+.rp-log { padding:7px 9px; border-radius:8px; background:#ffffff0b; display:grid; gap:3px; }
+.rp-log-head { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:12.5px; }
+.rp-log-hand { display:flex; flex-wrap:wrap; gap:1px; }
+.rp-log-hand .tile { --tw:18px; }
+.rp-log-line { font-size:12.5px; line-height:1.55; color:#e6dfcd; }
+.rp-log-line::before { content:'💭 '; }

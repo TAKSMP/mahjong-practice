@@ -8,6 +8,7 @@ import { GameScreen } from './screens/GameScreen'
 import { EMPTY_QUIZ, loadQuizProgress, saveQuizProgress, summarize, type QuizProgress } from './quiz/progress'
 import { QUESTIONS } from './quiz'
 import type { RoundEvent } from './learn/replayAnalyzer'
+import { saveCpuLog, type CpuLogEntry } from './learn/cpuLog'
 import { addReport, loadReports, saveReports, toDecisions, type GameReport, type ReportRound } from './report/report'
 import { HelpScreen } from './screens/HelpScreen'
 import { ReportScreen } from './screens/ReportScreen'
@@ -135,7 +136,7 @@ export function App() {
     })
   }
 
-  const onGameFinished = (s: GameState) => {
+  const onGameFinished = (s: GameState, cpuLog: CpuLogEntry[] = []) => {
     recordGame(s)
     const order = s.final?.order ?? ranking(s)
     setStats((st) => {
@@ -155,6 +156,7 @@ export function App() {
       }
       lastReportId.current = rep.id
       setReports((list) => addReport(list, rep))
+      saveCpuLog(rep.id, cpuLog)
     }
     draftRounds.current = []
     setSaved(null)

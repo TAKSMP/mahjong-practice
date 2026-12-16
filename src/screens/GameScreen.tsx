@@ -17,6 +17,7 @@ import {
 } from '../engine/advisor'
 import { autoStep } from '../engine/controller'
 import { cpuThink, type Thought } from '../engine/telepathy'
+import { toLogEntry, type CpuLogEntry } from '../learn/cpuLog'
 import { TelepathyBubble, tpJustDragged } from '../components/TelepathyBubble'
 import { AiMonitor } from '../components/AiMonitor'
 import { analyzeAllLast, analyzeCall, analyzeDiscard, type RoundEvent } from '../learn/replayAnalyzer'
@@ -56,7 +57,7 @@ interface Props {
   onSettingsChange: (s: AppSettings) => void
   onExit: () => void
   onNewGame: () => void
-  onGameFinished: (s: GameState) => void
+  onGameFinished: (s: GameState, cpuLog: CpuLogEntry[]) => void
   onRoundFinished: (s: GameState, feedback: Feedback[], events: RoundEvent[]) => void
   onOpenHelp: () => void
   onOpenReport: () => void
@@ -67,6 +68,7 @@ interface Snap {
   state: GameState
   feedbackLen: number
   eventsLen: number
+  logLen: number
 }
 
 const SPEED = { slow: 1.7, normal: 1, fast: 0.45 }
@@ -90,6 +92,15 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
   // 牌譜検討用：この局の鳴きの判断・オーラスの条件
   const roundEvents = useRef<{ round: number; list: RoundEvent[] }>({ round: -1, list: [] })
   const drillRound = useRef(-1)
+  // CPU の思考ログ（終局後のレポートでだけ見せる。対局中は表示しない）
+  const cpuLog = useRef<CpuLogEntry[]>([])
+  const logThought = (st: GameState, th: Thought) => {
+    try {
+      cpuLog.current.push(toLogEntry(st, th))
+    } catch {
+      /* 記録できなくても対局は続ける */
+    }
+  }
   const [undo, setUndo] = useState<Snap[]>([])
   const [menu, setMenu] = useState(false)
   // Preserve the current game when the device is rotated; pause CPU progression in portrait.
@@ -233,6 +244,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
       if (cur && cur.seat === st.turn) {
         thoughtRef.current = null
         setThought(null)
+        logThought(st, cur)
         applyTurnAction(st, cur.action)
         bump()
       } else {
@@ -279,7 +291,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
     if (p.type === 'gameEnd') {
       if (!reportedGame.current) {
         reportedGame.current = true
-        onGameFinished(st)
+        onGameFinished(st, cpuLog.current)
         saveGame(null)
       }
       return
@@ -319,7 +331,20 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
     else if (p.type === 'action') delay = 820
     else if (p.type === 'response') delay = 320
     const id = setTimeout(() => {
-      autoStep(st, settings.cpuLevel, [0])
+      const ph2 = st.phase
+      if (ph2.type === 'action' && st.turn !== 0) {
+        // CPU の打牌：テレパシーと同じ考え（行動は cpuTurnAction と同じ）を記録してから実行する
+        let th: Thought | null = null
+        try {
+          th = cpuThink(st, st.turn, st.players[st.turn].cpu?.level ?? settings.cpuLevel)
+        } catch {
+          th = null
+        }
+        if (th) {
+          logThought(st, th)
+          applyTurnAction(st, th.action)
+        } else autoStep(st, settings.cpuLevel, [0])
+      } else autoStep(st, settings.cpuLevel, [0])
       bump()
     }, delay * f)
     return () => clearTimeout(id)
@@ -359,7 +384,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
 
   const pushUndo = () => {
     // 更新関数の中で複製すると、React の実行タイミング次第で「操作後」の状態を保存してしまうため、ここで先に複製する
-    const snap = { state: cloneState(gameRef.current), feedbackLen: roundFeedback.length, eventsLen: roundEvents.current.list.length }
+    const snap = { state: cloneState(gameRef.current), feedbackLen: roundFeedback.length, eventsLen: roundEvents.current.list.length, logLen: cpuLog.current.length }
     setUndo((u) => [...u.slice(-9), snap])
   }
 
@@ -370,6 +395,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
     setUndo(undo.slice(0, -1))
     setRoundFeedback((f) => f.slice(0, last.feedbackLen))
     roundEvents.current.list = roundEvents.current.list.slice(0, last.eventsLen)
+    cpuLog.current = cpuLog.current.slice(0, last.logLen)
     setFeedback(null)
     setSelected(null)
     setRiichiMode(false)

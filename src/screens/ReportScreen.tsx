@@ -1,6 +1,7 @@
 // AI分析レポート画面（対局後の振り返り）
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { loadCpuLog } from '../learn/cpuLog'
 import { TileView } from '../components/Tile'
 import { kindLabel } from '../engine/tiles'
 import { summarize, VERDICT_JP, type GameReport, type Mistake } from '../report/report'
@@ -110,6 +111,80 @@ function SceneItem({ sc }: { sc: Scene }) {
   )
 }
 
+const SEAT_JP = ['あなた', '下家', '対面', '上家']
+
+/** CPU の思考ログ（終局後にだけ見られる。直近3対局を保存） */
+function CpuLogSection({ reportId }: { reportId: string }) {
+  const log = useMemo(() => loadCpuLog(reportId), [reportId])
+  const [open, setOpen] = useState(false)
+  const [round, setRound] = useState('')
+  const [seat, setSeat] = useState(-1)
+  const [limit, setLimit] = useState(30)
+  if (!log) return <p className="rp-note">CPUの思考ログはありません（思考ログは、この機能を入れたあとの直近3対局だけ保存しています）。</p>
+  const rounds = [...new Set(log.map((e) => e.r))]
+  const seats = [...new Set(log.map((e) => e.seat))].sort((a, b) => b - a)
+  const list = log.filter((e) => (!round || e.r === round) && (seat < 0 || e.seat === seat))
+  return (
+    <section className="rp-card" data-testid="rp-cpulog">
+      <h3>CPUの思考ログ</h3>
+      {!open ? (
+        <button className="btn rp-log-open" onClick={() => setOpen(true)} data-testid="rp-cpulog-open">
+          🔮 CPUの考えを見る（{log.length}件）
+        </button>
+      ) : (
+        <>
+          <div className="rp-log-filters">
+            <select value={round} onChange={(e) => { setRound(e.target.value); setLimit(30) }} aria-label="局">
+              <option value="">すべての局</option>
+              {rounds.map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </select>
+            <span className="rp-log-seats">
+              <button className={seat < 0 ? 'on' : ''} onClick={() => { setSeat(-1); setLimit(30) }}>全員</button>
+              {seats.map((x) => (
+                <button key={x} className={seat === x ? 'on' : ''} onClick={() => { setSeat(x); setLimit(30) }}>
+                  {SEAT_JP[x]}
+                </button>
+              ))}
+            </span>
+          </div>
+          <div className="rp-log-list">
+            {list.slice(0, limit).map((e, i) => (
+              <div key={i} className="rp-log">
+                <div className="rp-log-head">
+                  <span className="rp-where">
+                    {e.r}　{SEAT_JP[e.seat]}・{e.name}　{e.turn}打目
+                  </span>
+                  <b>{e.act}</b>
+                </div>
+                <div className="rp-log-hand">
+                  {e.hand.map((k, j) => (
+                    <TileView key={j} kind={k} className="tile-xs" />
+                  ))}
+                </div>
+                {e.lines.map((l, j) => (
+                  <div key={j} className="rp-log-line">
+                    {l}
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+          {list.length > limit ? (
+            <button className="btn rp-log-more" onClick={() => setLimit(limit + 30)}>
+              もっと見る（残り{list.length - limit}件）
+            </button>
+          ) : null}
+          <p className="rp-note">対局中の心の声（テレパシー）と同じ内容です。行動は実際の打牌と一致しています。対局中には表示しません。</p>
+        </>
+      )}
+    </section>
+  )
+}
+
 function Detail({ report }: { report: GameReport }) {
   const s = summarize(report)
   const cats = categoryScores(report)
@@ -194,6 +269,8 @@ function Detail({ report }: { report: GameReport }) {
           </div>
         </section>
       ) : null}
+
+      <CpuLogSection reportId={report.id} />
 
       <section className="rp-card">
         <h3>局ごとの一致率</h3>

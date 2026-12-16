@@ -61,6 +61,8 @@ export interface CpuProfile {
   source: 'mleague_kifu' | 'hypothesis' | 'design' | 'none'
   /** 牌譜から集計した傾向（機会数つき）。表示用 */
   kifu?: Record<string, { numerator: number; denominator: number; rate: number; mean30: number; shrink: number } | null>
+  /** ユーザーがこの端末で係数を調整したか */
+  tuned?: boolean
 }
 
 const BASE: StyleParams = {
@@ -171,9 +173,70 @@ export const PRO_META = {
 export const PROFILE_DISCLAIMER =
   'プロ雀士モデルは、公開されている雀風や戦術解説を参考にした非公式のゲーム用AIです。本人の思考や打牌を完全に再現するものではありません。'
 
-export function profileById(id: string | undefined): CpuProfile {
+/** 牌譜から較正したままの値（ユーザーの調整を含まない） */
+export function baseProfileById(id: string | undefined): CpuProfile {
   const real = id && LEGACY_IDS[id] ? LEGACY_IDS[id] : id
   return PROFILES.find((p) => p.id === real) ?? PROFILES[0]
+}
+
+// ---- 雀風の調整（ユーザーがこの端末で変えた係数。プロ雀士モデルだけ。標準AIは学習の基準なので変えない） ----
+export type StyleOverrides = Record<string, Partial<StyleParams>>
+const OV_KEY = 'mj-practice:style-overrides'
+export const PARAM_MIN = 0.6
+export const PARAM_MAX = 1.6
+const clampParam = (v: number) => Math.round(Math.max(PARAM_MIN, Math.min(PARAM_MAX, v)) * 1000) / 1000
+const TUNED = new Map<string, CpuProfile>()
+
+function rebuildTuned(ov: StyleOverrides) {
+  TUNED.clear()
+  for (const [id, part] of Object.entries(ov)) {
+    const p = PROFILES.find((x) => x.id === id)
+    if (!p || !p.pro || !part) continue
+    const params = { ...p.params }
+    let changed = false
+    for (const [k, v] of Object.entries(part)) {
+      if (typeof v !== 'number' || !(k in params) || !Number.isFinite(v)) continue
+      params[k as keyof StyleParams] = clampParam(v)
+      changed = true
+    }
+    if (changed) TUNED.set(id, { ...p, params, tuned: true })
+  }
+}
+
+export function loadStyleOverrides(): StyleOverrides {
+  try {
+    const v = JSON.parse(globalThis.localStorage?.getItem(OV_KEY) || '{}')
+    return v && typeof v === 'object' ? (v as StyleOverrides) : {}
+  } catch {
+    return {}
+  }
+}
+
+/** 調整を保存して、すぐに AI へ反映する */
+export function saveStyleOverrides(ov: StyleOverrides) {
+  const clean: StyleOverrides = {}
+  for (const [id, part] of Object.entries(ov)) {
+    const base = PROFILES.find((x) => x.id === id)
+    if (!base?.pro || !part) continue
+    const diff: Partial<StyleParams> = {}
+    for (const [k, v] of Object.entries(part)) {
+      if (typeof v === 'number' && Math.abs(clampParam(v) - base.params[k as keyof StyleParams]) > 0.0005) diff[k as keyof StyleParams] = clampParam(v)
+    }
+    if (Object.keys(diff).length) clean[id] = diff
+  }
+  try {
+    globalThis.localStorage?.setItem(OV_KEY, JSON.stringify(clean))
+  } catch {
+    /* 保存できなくても、この画面を開いている間は反映する */
+  }
+  rebuildTuned(clean)
+}
+
+rebuildTuned(loadStyleOverrides())
+
+export function profileById(id: string | undefined): CpuProfile {
+  const real = id && LEGACY_IDS[id] ? LEGACY_IDS[id] : id
+  return (real && TUNED.get(real)) || PROFILES.find((p) => p.id === real) || PROFILES[0]
 }
 
 /** 表示名（実名表記か匿名表記か） */
