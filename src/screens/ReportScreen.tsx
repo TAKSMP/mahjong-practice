@@ -3,6 +3,8 @@
 import { useMemo, useState } from 'react'
 import { loadCpuLog } from '../learn/cpuLog'
 import { TileView } from '../components/Tile'
+import { SnapBoard, type SnapMark } from './SnapBoard'
+import type { Snap } from '../learn/snapshot'
 import { kindLabel } from '../engine/tiles'
 import { summarize, VERDICT_JP, type GameReport, type Mistake } from '../report/report'
 import { CATEGORY_JP, categoryScores, extractScenes, SCENE_JP, type CategoryScore, type Scene } from '../learn/replayAnalyzer'
@@ -21,15 +23,28 @@ const fmtDate = (t: number) => {
 
 const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `${n}` : '±0')
 
+/** 場の状況を持つケースは、タップでそのときの場を開く */
+function useSnap(sn: Snap | undefined, mark: SnapMark) {
+  const [open, setOpen] = useState(false)
+  const cls = sn ? ' rp-tappable' : ''
+  const bind = sn ? { role: 'button' as const, tabIndex: 0, onClick: () => setOpen(true), onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter') setOpen(true) } } : {}
+  const hint = sn ? <span className="rp-snap-hint">場の状況を見る ›</span> : null
+  const board = sn && open ? <SnapBoard sn={sn} mark={mark} onClose={() => setOpen(false)} /> : null
+  return { cls, bind, hint, board }
+}
+
 function MistakeItem({ m }: { m: Mistake }) {
   const d = m.decision
+  const sv = useSnap(d.m?.snap, { chosen: d.chosen, best: d.best, label: `${m.roundLabel} ${m.turn}打目` })
   return (
-    <div className="rp-mistake">
+    <div className={`rp-mistake${sv.cls}`} {...sv.bind} data-testid="rp-mistake">
+      {sv.board}
       <div className="rp-mistake-head">
         <span className={`vbadge v-${d.verdict}`}>{VERDICT_JP[d.verdict]}</span>
         <span className="rp-where">
           {m.roundLabel} {m.turn}打目
         </span>
+        {sv.hint}
       </div>
       <div className="rp-swap">
         <span className="rp-swap-item">
@@ -75,14 +90,17 @@ function CategoryRow({ c }: { c: CategoryScore }) {
 }
 
 function SceneItem({ sc }: { sc: Scene }) {
+  const sv = useSnap(sc.snap, sc.kind === 'call' ? { callTile: sc.chosen, label: `${sc.roundLabel} ${sc.turn}打目のあと` } : { chosen: sc.chosen, best: sc.best, label: `${sc.roundLabel} ${sc.turn}打目` })
   return (
-    <div className={`rp-scene sc-${sc.kind}`}>
+    <div className={`rp-scene sc-${sc.kind}${sv.cls}`} {...sv.bind} data-testid="rp-scene">
+      {sv.board}
       <div className="rp-mistake-head">
         <span className="rp-scene-tag">{SCENE_JP[sc.kind]}</span>
         <span className="rp-where">
           {sc.roundLabel}
           {sc.turn > 0 ? ` ${sc.turn}打目${sc.kind === 'call' ? 'のあと' : ''}` : ' 開始時'}
         </span>
+        {sv.hint}
       </div>
       <b className="rp-scene-title">{sc.title}</b>
       {sc.chosen !== undefined && sc.kind !== 'allLast' ? (

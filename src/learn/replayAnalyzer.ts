@@ -3,6 +3,7 @@
 // ・終局後に、8項目（牌効率・攻撃・守備・押し引き・鳴き・リーチ・打点・着順）の評価と、重要局面の一覧を作る
 // ・押し引きのミスは「何切る」の再出題用に局面を保存する
 
+import { takeSnap, type Snap } from './snapshot'
 import { evaluateDiscards, type DiscardEval } from '../engine/analysis'
 import { callAdvice } from '../engine/advisor'
 import { displayName, isOpen, type CallAction, type CallOptions, type GameState } from '../engine/game'
@@ -36,6 +37,8 @@ export interface DecisionMeta {
   valueLoss?: number
   /** リーチできる牌を切ったとき：リーチしたか・AI の判断 */
   riichi?: { chosen: boolean; rec: boolean; why: string }
+  /** そのときの場の状況（タップで振り返る用。古い記録にはない） */
+  snap?: Snap
 }
 
 /** 鳴きの判断（鳴ける牌が出たとき） */
@@ -48,6 +51,7 @@ export interface CallEvent {
   chosen: CallAction['type']
   rec: CallAction['type']
   lines: string[]
+  snap?: Snap
 }
 
 /** オーラスの条件（局の開始時） */
@@ -91,7 +95,7 @@ export function analyzeDiscard(s: GameState, tile: Tile, riichi: boolean, canRii
   const chosenE = evals.find((e) => e.kind === k)
   if (!chosenE || !legal.length) return null
   const effBest = legal.slice().sort((a, b) => b.value - a.value)[0]
-  const meta: DecisionMeta = { threat: riichiThreats.length > 0, sh: chosenE.shanten, bestSh: effBest.shanten }
+  const meta: DecisionMeta = { threat: riichiThreats.length > 0, sh: chosenE.shanten, bestSh: effBest.shanten, snap: takeSnap(s) }
 
   // 打点：シャンテン数が最善と同じ候補どうしで、打点の見込みを比べる（遠い手は比べない）
   const pf = decidePushFold(s, 0, evals, riichiThreats)
@@ -190,7 +194,7 @@ export function analyzeCall(s: GameState, opts: CallOptions, a: CallAction, turn
   if (!opts.pon.length && !opts.chi.length && !opts.minkan) return null
   const adv = callAdvice(s, 0, opts, 'auto')
   const rec = adv.recommended.type === 'ron' ? 'pass' : adv.recommended.type
-  return { t: 'call', turn, tile: kindOf(ph.tile), from: displayName(s, ph.from), chosen: a.type, rec, lines: adv.lines.slice(0, 3) }
+  return { t: 'call', turn, tile: kindOf(ph.tile), from: displayName(s, ph.from), chosen: a.type, rec, lines: adv.lines.slice(0, 3), snap: takeSnap(s) }
 }
 
 /** オーラスの開始時に、順位の条件を記録する。オーラスでなければ null */
@@ -392,6 +396,8 @@ export interface Scene {
   best?: number
   /** 並べ替え用の重要度（大きいほど上） */
   weight: number
+  /** そのときの場の状況 */
+  snap?: Snap
 }
 
 const SCENE_LIMIT = 10
@@ -413,9 +419,10 @@ export function extractScenes(g: ReplayGame): Scene[] {
           chosen: d.chosen,
           best: d.best,
           weight: 9,
+          snap: m.snap,
         })
       } else if (m.threat && m.dealIn !== undefined && m.minDeal !== undefined && m.dealIn - m.minDeal > 0.05 && !(m.strategy && ATTACK.includes(m.strategy))) {
-        out.push({ kind: 'defense', roundLabel: r.label, turn, title: 'より安全な牌があった', lines: ['リーチを受けている局面で、危険度の高い牌を選んでいます。'], chosen: d.chosen, best: d.best, weight: 6 })
+        out.push({ kind: 'defense', roundLabel: r.label, turn, title: 'より安全な牌があった', lines: ['リーチを受けている局面で、危険度の高い牌を選んでいます。'], chosen: d.chosen, best: d.best, weight: 6, snap: m.snap })
       }
       if (m.riichi && m.riichi.rec !== m.riichi.chosen) {
         out.push({
@@ -426,10 +433,11 @@ export function extractScenes(g: ReplayGame): Scene[] {
           lines: [`AIの判断：${m.riichi.rec ? 'リーチ' : 'ダマ'}。${m.riichi.why}`],
           chosen: d.chosen,
           weight: 7,
+          snap: m.snap,
         })
       }
       if (m.valueRatio !== undefined && m.valueRatio < 0.6 && (m.valueLoss ?? 0) >= 1000) {
-        out.push({ kind: 'value', roundLabel: r.label, turn, title: '打点を下げた打牌', lines: [`同じ速さの候補と比べて、打点の見込みが約${m.valueLoss}点下がっています（ドラ・役の牌を手放したなど）。`], chosen: d.chosen, best: d.best, weight: 5 })
+        out.push({ kind: 'value', roundLabel: r.label, turn, title: '打点を下げた打牌', lines: [`同じ速さの候補と比べて、打点の見込みが約${m.valueLoss}点下がっています（ドラ・役の牌を手放したなど）。`], chosen: d.chosen, best: d.best, weight: 5, snap: m.snap })
       }
     })
     for (const e of r.events ?? []) {
@@ -443,6 +451,7 @@ export function extractScenes(g: ReplayGame): Scene[] {
           lines: [`${e.from}の${kindLabel(e.tile)}に対して、あなたは「${CALL_JP[e.chosen]}」、AIは「${CALL_JP[e.rec]}」。`, ...e.lines.slice(0, 2)],
           chosen: e.tile,
           weight: missed ? 8 : 6,
+          snap: e.snap,
         })
       }
       if (e.t === 'allLast') {
