@@ -5,6 +5,7 @@ import { DEPTH, cpuTurnAction, type CpuLevel } from './ai'
 import { evaluateDiscards, recommend, type DiscardEval } from './analysis'
 import { doraIndicators, getTurnOptions, isOpen, visibleCounts, type GameState, type TurnAction } from './game'
 import { threats } from './safety'
+import { decidePushFold, riichiOrDama } from './pushFold'
 import { analyzeShapes } from './shapes'
 import { shanten } from './shanten'
 import { doraFromIndicator, isDragon, isHonor, isTerminal, isYaochu, kindOf, kindReading, numOf, suitOf, toCounts, type Kind } from './tiles'
@@ -189,7 +190,18 @@ export function cpuThink(s: GameState, seat: number, level: CpuLevel): Thought {
 
   // 3. 相手のリーチ
   const rec = level !== 'weak' ? recommend(s, seat, evals) : null
-  if (riichiBy.length) {
+  // つよい：実際の判断と同じ押し引きの計算（和了見込み×打点 と 放銃見込み×失点）を言葉にする
+  const rths = ths.filter((t) => t.reason === 'riichi')
+  const pf = level === 'strong' && rths.length ? decidePushFold(s, seat, evals, rths) : null
+  if (pf) {
+    const names = rths.map((t) => who(s, t.seat)).join('・')
+    lines.push(`${names}のリーチを考えると、方針は「${pf.strategy}」。${pf.why[0]}`)
+    const sc = pf.best
+    if (sc.dealIn > 0.005 && e.danger.reasons.length) lines.push(`${nm(e.kind)}は${e.danger.label}。${e.danger.reasons[e.danger.reasons.length - 1]}`)
+    const hot = pf.reads.filter((r) => r.yakuHints.length).map((r) => `${who(s, r.seat)}は${r.yakuHints[0]}`)
+    if (hot.length) lines.push(`${hot.join('、')}。打点にも気をつけたい。`)
+    if (pf.why[1]) lines.push(pf.why[1])
+  } else if (riichiBy.length) {
     const names = riichiBy.map((x) => who(s, x)).join('と')
     if (rec && rec.mode === 'defend') {
       lines.push(`${names}がリーチしてる……${e.shanten >= 2 ? 'こっちはまだ遠いから' : '手を進める牌が危ないから'}、今回は降りよう。`)
@@ -205,10 +217,11 @@ export function cpuThink(s: GameState, seat: number, level: CpuLevel): Thought {
   }
 
   // 4. 何を残すか（河読み）
-  if (!rec || rec.mode !== 'defend') lines.push(...readLines(s, seat, e, level))
+  const folding = pf ? pf.strategy === 'ベタオリ' || pf.strategy === '守備優先' : !!rec && rec.mode === 'defend'
+  if (!folding) lines.push(...readLines(s, seat, e, level))
 
   // 5. 比較（強いCPUほど他の候補と比べる）
-  if (level === 'strong' && (!rec || rec.mode !== 'defend')) {
+  if (level === 'strong' && !folding) {
     const alt = evals
       .filter((x) => !x.forbidden && x.kind !== e.kind)
       .sort((a, b) => a.shanten - b.shanten || b.ukeireTotal - a.ukeireTotal)[0]
@@ -234,8 +247,7 @@ export function cpuThink(s: GameState, seat: number, level: CpuLevel): Thought {
       const best = Math.max(...e.waits.map((w) => w.riichiPoints))
       lines.push(level === 'strong' && best ? `リーチすれば${best}点くらいは見込める。リーチ！` : `リーチして、和了りを狙おう！`)
     } else if (!isOpen(p) && opts.riichiTiles.length && level === 'strong') {
-      const dama = Math.max(...e.waits.map((w) => w.damaPoints))
-      lines.push(`ダマでも${dama}点ある。リーチせずに、出和了りを狙おう。`)
+      lines.push(riichiOrDama(s, seat, e, ths).why)
     }
   }
 
@@ -247,7 +259,7 @@ export function cpuThink(s: GameState, seat: number, level: CpuLevel): Thought {
   }
   const doraNote = e.isDora || e.isRed ? `${e.isDora ? 'ドラ' : '赤ドラ'}の${nm(e.kind)}は惜しいけど、${e.shanten === 0 ? 'テンパイを取るためには' : '手を進めるためには'}仕方ない。` : ''
   lines.push(
-    rec && rec.mode === 'defend'
+    folding
       ? `${doraNote}${nm(e.kind)}を切ろう。`
       : doraNote
         ? `${doraNote}${nm(e.kind)}を切ろう${action.riichi ? '（リーチ宣言）' : ''}。`

@@ -12,7 +12,7 @@ const LINEUP = (process.env.LINEUP ?? 'strong,normal,weak,normal').split(',') as
 it('strength', () => {
   const stat: Record<string, { n: number; rank: number; win: number; deal: number; rounds: number }> = {}
   for (let g = 0; g < N; g++) {
-    const s = createGame({ ...DEFAULT_RULES, length: 'tonpuu' }, 1000 + Math.floor(g / 4))
+    const s = createGame({ ...DEFAULT_RULES, length: 'tonpuu' }, Number(process.env.SEED ?? 1000) + Math.floor(g / 4))
     // 同じ配牌（シード）で、席を回して偏りを減らす
     const rot = g % 4
     const lv = [0, 1, 2, 3].map((i) => LINEUP[(i + rot) % 4])

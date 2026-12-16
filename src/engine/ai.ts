@@ -10,13 +10,14 @@ import {
   type TurnAction,
 } from './game'
 import { threats } from './safety'
+import { callWorth, decidePushFold, riichiOrDama, roughPoints } from './pushFold'
 import { shanten } from './shanten'
 import { isDragon, isHonor, isYaochu, kindOf, suitOf, toCounts, type Kind, type Tile } from './tiles'
 
 export type CpuLevel = 'weak' | 'normal' | 'strong'
 
-/** 強さごとの先読みの深さ（よわい：受け入れだけ／ふつう：良形テンパイ率まで／つよい：2段目の受け入れまで） */
-export const DEPTH = { weak: 0, normal: 1, strong: 2 } as const
+/** 強さごとの先読みの深さ。つよいの2段目の受け入れ（深さ2）は自動対局で強さが上がらなかったので、判断には使わず学習の表示用に残す */
+export const DEPTH = { weak: 0, normal: 1, strong: 1 } as const
 
 /** 状態から決まる疑似乱数（「待った」でやり直しても同じ判断になる） */
 function rand(s: GameState, seat: number, salt: number): number {
@@ -65,21 +66,21 @@ export function cpuTurnAction(s: GameState, seat: number, level: CpuLevel): Turn
     const sorted = legal.slice().sort((a, b) => b.value - a.value)
     const r = rand(s, seat, 1)
     if (r < 0.3 && sorted.length > 2) choice = sorted[1 + Math.floor(rand(s, seat, 2) * 2)]
+  } else if (level === 'strong') {
+    // つよい：和了の見込み×打点と、相手ごとの放銃の見込み×失点を比べて、押し引きを決める
+    // 押し引きはリーチ者に対して計算する（鳴き・ダマの推定だけで降りると、和了を逃しすぎるため。自動対局で検証済み）
+    const ths = threats(s, seat).filter((t) => t.reason === 'riichi')
+    choice = ths.length ? decidePushFold(s, seat, evals, ths).best.e : legal.slice().sort((a, b) => b.value - a.value)[0]
   } else {
     const rec = recommend(s, seat, evals)
-    if (level === 'strong') choice = rec.best
-    else if (rec.mode === 'defend' && rec.attackBest.shanten >= 2) choice = rec.best
+    if (rec.mode === 'defend' && rec.attackBest.shanten >= 2) choice = rec.best
     else choice = rec.attackBest
   }
 
   // リーチ判断
   const canRiichi = opts.riichiTiles.some((t) => kindOf(t) === choice.kind)
   if (canRiichi && choice.shanten === 0 && choice.ukeireTotal > 0) {
-    let riichi = true
-    if (level === 'strong' && choice.waits.length > 0) {
-      const allDama = choice.waits.every((w) => w.dama && w.damaPoints >= 8000)
-      if (allDama) riichi = false
-    }
+    const riichi = level === 'strong' ? riichiOrDama(s, seat, choice, threats(s, seat)).riichi : true
     return { type: 'discard', tile: choice.tile, riichi }
   }
   return { type: 'discard', tile: choice.tile }
@@ -143,6 +144,7 @@ export function cpuCallAction(s: GameState, seat: number, opts: CallOptions, lev
   const closedTenpai = !isOpen(p) && cur === 0
   if (closedTenpai) return { type: 'pass' }
 
+  if (level === 'strong') return strongCall(s, seat, opts, k, cur, riichiThreat)
   let bestAction: CallAction = { type: 'pass' }
   let bestSh = cur
   for (const v of opts.pon) {
@@ -165,9 +167,30 @@ export function cpuCallAction(s: GameState, seat: number, opts: CallOptions, lev
       bestSh = sh
     }
   }
-  // 門前で手が早い（1シャンテン以内）なら、役牌以外は鳴かずにリーチを目指す
-  if (bestAction.type !== 'pass' && !isOpen(p) && cur <= 1 && level === 'strong' && !isYakuhaiKind(s, seat, k)) {
-    return { type: 'pass' }
-  }
   return bestAction
+}
+
+/** つよい：鳴いた後のシャンテン・役・打点・門前の価値を比べて鳴くかを決める */
+function strongCall(s: GameState, seat: number, opts: CallOptions, k: Kind, cur: number, riichiThreat: boolean): CallAction {
+  // 門前のままの手の価値（今の手で一番よい打牌をしたときの打点の目安）
+  const evals = evaluateDiscards(s, seat, false, 'auto', 0)
+  const bestE = evals.slice().sort((a, b) => b.value - a.value)[0]
+  const closedValue = bestE ? roughPoints(s, seat, bestE) : 0
+  let best: CallAction = { type: 'pass' }
+  let bestSh = 99
+  const consider = (type: 'pon' | 'chi', v: Tile[]) => {
+    const sh = bestShantenAfterCall(s, seat, v, [k])
+    // リーチを受けているときは、テンパイになる鳴き（か役牌）だけ
+    if (riichiThreat && sh > 0 && !(type === 'pon' && isYakuhaiKind(s, seat, k) && sh <= 1)) return
+    const yakuhai = type === 'pon' && isYakuhaiKind(s, seat, k)
+    const doraInCall = [...v, (s.phase as { tile: Tile }).tile].filter((t) => s.redTiles.includes(t)).length
+    const ok = callWorth(s, seat, { shBefore: cur, shAfter: sh, yakuOk: yakuPathAfterCall(s, seat, k, v, type), yakuhai, doraInCall, closedValue })
+    if (ok && sh < bestSh) {
+      best = { type, tiles: v }
+      bestSh = sh
+    }
+  }
+  for (const v of opts.pon) consider('pon', v)
+  for (const v of opts.chi) consider('chi', v)
+  return best
 }

@@ -284,3 +284,8 @@ export function tileDanger(s: GameState, viewer: number, k: Kind, ths = threats(
   // 複数のリーチ者すべてに現物なら現物
   return worst!
 }
+
+/** ある相手（target）に対する危険度（重みをかける前）。押し引きの計算で、相手ごとに使う */
+export function dangerAgainst(s: GameState, viewer: number, k: Kind, target: number): Danger {
+  return dangerVs(s, k, target, seenCounts(s, viewer))
+}
