@@ -481,9 +481,8 @@ import seKanMe from './assets/se/kan-me.mp3'
 import seRiichiMe from './assets/se/riichi-me.mp3'
 import seRonMe from './assets/se/ron-me.mp3'
 import seTsumoMe from './assets/se/tsumo-me.mp3'
-import sePonOther from './assets/se/pon-other.mp3'
-import seChiOther from './assets/se/chi-other.mp3'
-import seKanOther from './assets/se/kan-other.mp3'
+// 相手のポン・チー・カンは共通の音（0013-14-15）
+import seCallOther from './assets/se/call-other.mp3'
 import seRiichiOther from './assets/se/riichi-other.mp3'
 import seRonOther from './assets/se/ron-other.mp3'
 import seTsumoOther from './assets/se/tsumo-other.mp3'
@@ -506,9 +505,9 @@ const SAMPLE_URLS: Record<string, string> = {
   'riichi:me': seRiichiMe,
   'ron:me': seRonMe,
   'tsumo:me': seTsumoMe,
-  'pon:other': sePonOther,
-  'chi:other': seChiOther,
-  'kan:other': seKanOther,
+  'pon:other': seCallOther,
+  'chi:other': seCallOther,
+  'kan:other': seCallOther,
   'riichi:other': seRiichiOther,
   'ron:other': seRonOther,
   'tsumo:other': seTsumoOther,
