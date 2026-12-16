@@ -120,6 +120,11 @@
 .game .tp-fab { position:absolute; z-index:7; top:84%; left:max(1.2vw,var(--safe-l,0px)); padding:5px 6px; border-radius:3px; font-family:serif; font-size:clamp(9px,2.2dvh,18px); white-space:nowrap; background:linear-gradient(#3a2a5e,#1d1535); color:#e2cff7; border:1px solid #9a7bd0; }
 .game .tp-fab.on { background:linear-gradient(#7d55c7,#4a2f86); color:#fff; box-shadow:0 0 10px #a77bff99; }
 .game .tp-bubble { position:absolute; z-index:26; width:min(47vw, 460px); max-height:82%; display:flex; flex-direction:column; background:#1b1433ee; color:#f2eaff; border:1px solid #a888e8; border-radius:12px; box-shadow:0 8px 24px #000b, 0 0 14px #9b6bff55; font-size:clamp(10px,2.65dvh,15px); line-height:1.45; animation: tp-in .25s ease-out both; }
+.game .tp-bubble { touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none; }
+.game .tp-bubble.tp-dragging { cursor:grabbing; opacity:.92; box-shadow:0 12px 30px #000c, 0 0 18px #9b6bff88; }
+.game .tp-bubble.tp-moved { animation:none; }
+.game .tp-bubble .tp-grip { margin-right:6px; color:#a993d8; }
+.game .tp-bubble .tp-reset { float:right; margin:-2px -4px 0 6px; padding:0 7px; border-radius:6px; border:1px solid #9a7bd0; background:#2a1d4d; color:#eadcff; font-size:1em; line-height:1.5; }
 .game .tp-bubble .tp-head { padding:6px 10px 4px; font-weight:800; color:#d7c2ff; border-bottom:1px solid #ffffff1f; }
 .game .tp-bubble .tp-body { padding:4px 10px; overflow:auto; min-height:0; }
 .game .tp-bubble .tp-body p { margin:2px 0; }

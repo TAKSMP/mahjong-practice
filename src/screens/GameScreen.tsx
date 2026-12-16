@@ -17,6 +17,7 @@ import {
 } from '../engine/advisor'
 import { autoStep } from '../engine/controller'
 import { cpuThink, type Thought } from '../engine/telepathy'
+import { TelepathyBubble, tpJustDragged } from '../components/TelepathyBubble'
 import {
   applyTurnAction,
   canDiscard,
@@ -242,6 +243,8 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
       const t = e.target as Element | null
       if (!t || !t.closest) return
       if (t.closest('button, a, input, select, textarea, label, [role="dialog"], .overlay, .fb-popup, .coach-popup')) return
+      // 心の声のウインドウを動かした直後の指離しでは進めない
+      if (Date.now() - tpJustDragged < 250) return
       tpAdvance()
     }
     document.addEventListener('click', onTap, true)
@@ -876,15 +879,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
         </button>
       ) : null}
       {telepathy && thought && thought.seat === s.turn && ph.type === 'action' && !isEnd ? (
-        <div className={`tp-bubble tp-seat-${thought.seat}`} role="status" aria-live="polite">
-          <div className="tp-head">🔮 {s.players[thought.seat].name}の心の声</div>
-          <div className="tp-body">
-            {thought.lines.map((l, i) => (
-              <p key={i} className={i === thought.lines.length - 1 ? 'tp-last' : ''}>{l}</p>
-            ))}
-          </div>
-          <div className="tp-foot">タップで打牌 ▶</div>
-        </div>
+        <TelepathyBubble thought={thought} name={s.players[thought.seat].name} />
       ) : null}
       {tpWaiting && !thought && !isEnd ? (
         <div className={`tp-prompt tp-seat-${s.turn}`}>
