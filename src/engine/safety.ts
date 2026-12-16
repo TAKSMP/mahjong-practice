@@ -3,6 +3,7 @@
 // 「現物・スジ・壁・字牌の見え方」から推定する。
 
 import { doraIndicators, isOpen, type GameState } from './game'
+import { readOpponent } from './opponent'
 import { NUM_READING, SUIT_READING, doraFromIndicator, isHonor, isDragon, kindLabel, kindOf, numOf, type Kind } from './tiles'
 
 export interface Threat {
@@ -16,8 +17,16 @@ export function threats(s: GameState, viewer: number): Threat[] {
   const res: Threat[] = []
   s.players.forEach((p, seat) => {
     if (seat === viewer) return
-    if (p.riichi) res.push({ seat, weight: 1, reason: 'riichi' })
-    else if (isOpen(p) && p.melds.length >= 3) res.push({ seat, weight: 0.6, reason: 'open' })
+    if (p.riichi) {
+      res.push({ seat, weight: 1, reason: 'riichi' })
+      return
+    }
+    // リーチしていない相手も、公開情報からテンパイしていそうなら脅威に数える（鳴き・ダマ）
+    const r = readOpponent(s, seat)
+    if (r.tenpai >= 0.5) {
+      const weight = Math.min(0.9, (0.35 + 0.45 * r.tenpai) * (1 + 0.25 * r.value))
+      res.push({ seat, weight: Math.round(weight * 100) / 100, reason: isOpen(p) ? 'open' : 'dama' })
+    }
   })
   return res
 }
@@ -61,6 +70,26 @@ export interface Danger {
   reasons: string[]
   /** 理由に出てくる用語（解説を開くためのタグ） */
   terms: ('現物' | 'スジ' | 'カベ')[]
+  /** 待ちの種類ごとに、当たる可能性が残っているか（現物のときは空） */
+  waits?: WaitPossibility[]
+}
+
+export type WaitType = '両面' | '嵌張' | '辺張' | 'シャンポン' | '単騎'
+export interface WaitPossibility {
+  type: WaitType
+  possible: boolean
+  /** 否定・減点の理由（スジ・カベ・ワンチャンス・見えている枚数） */
+  why?: string
+}
+
+/** 待ちの種類ごとの重み（当たりやすさの目安。確率ではない） */
+const WAIT_WEIGHT: Record<WaitType, number> = { 両面: 26, 嵌張: 10, 辺張: 10, シャンポン: 8, 単騎: 4 }
+
+function waitSummary(ws: WaitPossibility[]): string {
+  const yes = [...new Set(ws.filter((w) => w.possible).map((w) => w.type))]
+  const no = [...new Set(ws.filter((w) => !w.possible).map((w) => w.type))].filter((t) => !yes.includes(t))
+  if (yes.length === 0) return '待ちの形から考えると、当たる形はほぼありません'
+  return `当たる可能性が残る待ち：${yes.join('・')}${no.length ? `（${no.join('・')}は否定できる）` : ''}`
 }
 
 export function dangerLabel(score: number): Danger['label'] {
@@ -96,6 +125,7 @@ function dangerVs(s: GameState, k: Kind, target: number, seen: number[]): Danger
   }
   const reasons: string[] = []
   const terms: Danger['terms'] = []
+  const reasonsWaits: { v?: WaitPossibility[] } = {}
   const doras = doraIndicators(s).map((t) => doraFromIndicator(kindOf(t)))
   let score: number
   if (isHonor(k)) {
@@ -164,29 +194,79 @@ function dangerVs(s: GameState, k: Kind, target: number, seen: number[]): Danger
     if (kabe) terms.push('カベ')
     // スジもカベも使えない牌：その意味を知りたい人のために解説を開けるようにする
     if (suji + kabe === 0) terms.push('スジ', 'カベ')
-    const terminal = n === 1 || n === 9
-    const nearTerminal = n === 2 || n === 8
-    if (open === 0) {
-      score = terminal ? 8 : nearTerminal ? 15 : 22
-      reasons.push('両面待ちでは当たらない形です（辺張・嵌張・シャンポン・単騎では当たる可能性が残ります）')
-    } else if (open === 1) {
-      score = terminal ? 40 : nearTerminal ? 50 : 55
-      if (suji + kabe > 0) reasons.push(`ただし「${remain}」の可能性は残っているので、まだ安全とは言えません`)
-      else reasons.push(`スジもカベもありません。「${remain}」で当たります`)
-    } else {
-      score = 72
-      reasons.push(`スジもカベもない真ん中の牌です。「${remain}」の2通りで当たります`)
+    // 待ちの種類ごとに、当たる可能性を数える（スジ・カベで否定できるのは両面の片側だけ）
+    const ws: WaitPossibility[] = []
+    const unseen = 4 - seen[k]
+    const sideOk = (num: number) => num >= 1 && num <= 9
+    // 両面（下側・上側）／辺張（12→3、89→7）
+    if (n >= 3) {
+      const isPen = n === 3
+      const deny = isPen ? blocked(1) || blocked(2) : isSafe(n - 3) || blocked(n - 1) || blocked(n - 2)
+      const one = !deny && (seen[base + n - 2] === 3 || seen[base + n - 3] === 3)
+      ws.push({ type: isPen ? '辺張' : '両面', possible: !deny, why: deny ? (isPen ? 'カベ' : isSafe(n - 3) ? 'スジ' : 'カベ') : one ? 'ワンチャンス' : undefined })
     }
-    // 残り枚数が少ないほどシャンポン・単騎の可能性が下がる
-    if (seen[k] >= 3) score -= 5
+    if (n <= 7) {
+      const isPen = n === 7
+      const deny = isPen ? blocked(8) || blocked(9) : isSafe(n + 3) || blocked(n + 1) || blocked(n + 2)
+      const one = !deny && (seen[base + n] === 3 || seen[base + n + 1] === 3)
+      ws.push({ type: isPen ? '辺張' : '両面', possible: !deny, why: deny ? (isPen ? 'カベ' : isSafe(n + 3) ? 'スジ' : 'カベ') : one ? 'ワンチャンス' : undefined })
+    }
+    // 嵌張（n-1, n+1 を持っている）
+    if (sideOk(n - 1) && sideOk(n + 1)) {
+      const deny = blocked(n - 1) || blocked(n + 1)
+      ws.push({ type: '嵌張', possible: !deny, why: deny ? 'カベ' : undefined })
+    }
+    ws.push({ type: 'シャンポン', possible: unseen >= 2, why: unseen >= 2 ? undefined : `${seen[k]}枚見えている` })
+    ws.push({ type: '単騎', possible: unseen >= 1, why: unseen >= 1 ? undefined : '4枚見えている' })
+    const terminal = n === 1 || n === 9
+    score = 0
+    for (const w of ws) {
+      if (!w.possible) continue
+      let v = WAIT_WEIGHT[w.type]
+      if (w.why === 'ワンチャンス') v *= 0.5
+      if (w.type === 'シャンポン' && terminal) v *= 1.4
+      if (w.type === 'シャンポン' && unseen === 2) v *= 0.6
+      score += v
+    }
+    score = Math.round(score)
+    if (open === 2) reasons.push(`スジもカベもない真ん中の牌です。「${remain}」の2通りで当たります`)
+    else if (open === 1 && suji + kabe > 0) reasons.push(`ただし「${remain}」の可能性は残っているので、まだ安全とは言えません`)
+    else if (open === 1) reasons.push(`スジもカベもありません。「${remain}」で当たります`)
+    else reasons.push('両面待ちでは当たらない形です（辺張・嵌張・シャンポン・単騎では当たる可能性が残ります）')
+    if (ws.some((w) => w.why === 'ワンチャンス')) reasons.push('ワンチャンス：両面の形に必要な牌が3枚見えているので、両面待ちの可能性は低め（ゼロではありません）')
+    reasons.push(waitSummary(ws))
+    // リーチ宣言牌の近く（またぎ・裏スジの目安。決めつけない）
+    const tp = s.players[target]
+    if (tp.riichi && tp.riichiIndex >= 0) {
+      const rk = kindOf(tp.discards[tp.riichiIndex].tile)
+      if (!isHonor(rk) && Math.floor(rk / 9) === Math.floor(k / 9) && rk !== k && Math.abs(numOf(rk) - n) <= 2 && score > 0) {
+        score += 4
+        reasons.push(`リーチ宣言牌（${kindLabel(rk)}）の近くの牌です。またぎスジ・裏スジは、少しだけ危険度を上げる目安です`)
+      }
+    }
+    ;(reasonsWaits as { v?: WaitPossibility[] }).v = ws
+    void remain
+    void open
   }
   const doraCount = doras.filter((d) => d === k).length
   if (doraCount > 0) {
     score += 10
     reasons.push('ドラです。当たると点数が高くなります')
   }
+  if (isHonor(k)) {
+    const unseen = 4 - seen[k]
+    reasonsWaits.v = [
+      { type: 'シャンポン', possible: unseen >= 2, why: unseen >= 2 ? undefined : `${seen[k]}枚見えている` },
+      { type: '単騎', possible: unseen >= 1 },
+    ]
+    // 終盤の生牌（まだ1枚も見えていない字牌）は、持たれている可能性が高い
+    if (seen[k] === 0 && s.players[target].discards.length >= 12) {
+      score += 5
+      reasons.push('終盤の生牌（ションパイ）：まだ1枚も見えていない字牌は、相手が対子で持っていることがあります')
+    }
+  }
   score = Math.max(1, Math.min(100, score))
-  return { score, label: dangerLabel(score), reasons, terms }
+  return { score, label: dangerLabel(score), reasons, terms, waits: reasonsWaits.v }
 }
 
 /** すべての脅威に対する危険度（一番危ない相手の値） */

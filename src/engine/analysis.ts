@@ -3,6 +3,7 @@
 import { buildWinInput, doraIndicators, isOpen, visibleCounts, type GameState } from './game'
 import { allThreats, threats, tileDanger, type Danger, type Threat } from './safety'
 import { shanten, ukeire, type UkeireTile } from './shanten'
+import { lookahead, type HandQuality } from './handQuality'
 import {
   doraFromIndicator,
   isDragon,
@@ -46,7 +47,12 @@ export interface DiscardEval {
   isRed: boolean
   /** 牌効率＋ちょっとした価値判断の点数（大きいほど切るのに向いている） */
   value: number
+  /** 先読みによる手の質（良形テンパイ率・2段目の受け入れ）。深さ0では null */
+  quality: HandQuality | null
 }
+
+/** 先読みの深さ：0＝受け入れだけ、1＝1シャンテンの質（良形テンパイ率）、2＝2シャンテンの2段目の受け入れまで */
+export type Depth = 0 | 1 | 2
 
 /** 赤ではない、その種類の牌 id（点数計算のダミー用） */
 function plainTileOf(s: GameState, k: Kind): Tile {
@@ -129,7 +135,7 @@ function tieBreak(s: GameState, seat: number, t: Tile, counts: number[], doras: 
 /** 自分の方針：自動（状況で攻め・守りを切り替え）／攻め（和了優先）／守り（放銃回避に専念） */
 export type Policy = 'auto' | 'attack' | 'defend'
 
-export function evaluateDiscards(s: GameState, seat: number, withDanger = true, policy: Policy = 'auto'): DiscardEval[] {
+export function evaluateDiscards(s: GameState, seat: number, withDanger = true, policy: Policy = 'auto', depth: Depth = 1): DiscardEval[] {
   const p = s.players[seat]
   const counts = toCounts(p.hand)
   const visible = visibleCounts(s, seat)
@@ -163,6 +169,18 @@ export function evaluateDiscards(s: GameState, seat: number, withDanger = true, 
     const danger = ths.length > 0 ? tileDanger(s, seat, k, ths) : { score: 0, label: '現物' as const, reasons: [], terms: [], target: null }
     const eff = open ? yakuWaitTotal : uk.total
     let value = -sh * 10000 + eff * 100 + tieBreak(s, seat, t, counts, doras)
+    let quality: HandQuality | null = null
+    if (depth >= 1 && (sh === 1 || (sh === 2 && depth >= 2))) {
+      counts[k]--
+      quality = lookahead(counts, p.melds.length, visible.slice(), sh, uk.tiles)
+      counts[k]++
+      if (sh === 1 && quality.goodTenpaiRate !== null) {
+        // 受け入れの枚数だけでなく、テンパイしたときに良形になりやすいか・待ちが広いかを見る
+        value += -eff * 100 * 0.35 * (1 - quality.goodTenpaiRate) + (quality.avgWaits ?? 0) * 15
+      } else if (sh === 2 && quality.nextUkeire !== null) {
+        value += quality.nextUkeire * 8
+      }
+    }
     if (sh === 0 && waits.length > 0) {
       // テンパイの選択では、待ちの広さに加えて打点も少し考える
       const avg = waits.reduce((a, w) => a + w.remaining * (open ? w.damaPoints : w.riichiPoints), 0) / Math.max(1, eff)
@@ -181,6 +199,7 @@ export function evaluateDiscards(s: GameState, seat: number, withDanger = true, 
       isDora: doras.includes(k),
       isRed: red,
       value,
+      quality,
     })
   }
   return res

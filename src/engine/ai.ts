@@ -15,6 +15,9 @@ import { isDragon, isHonor, isYaochu, kindOf, suitOf, toCounts, type Kind, type 
 
 export type CpuLevel = 'weak' | 'normal' | 'strong'
 
+/** 強さごとの先読みの深さ（よわい：受け入れだけ／ふつう：良形テンパイ率まで／つよい：2段目の受け入れまで） */
+export const DEPTH = { weak: 0, normal: 1, strong: 2 } as const
+
 /** 状態から決まる疑似乱数（「待った」でやり直しても同じ判断になる） */
 function rand(s: GameState, seat: number, salt: number): number {
   let x = (s.roundNo * 7919 + s.discardSeq * 104729 + seat * 31 + salt * 17 + s.startDealer * 3) | 0
@@ -55,7 +58,7 @@ export function cpuTurnAction(s: GameState, seat: number, level: CpuLevel): Turn
     }
   }
 
-  const evals = evaluateDiscards(s, seat, level !== 'weak')
+  const evals = evaluateDiscards(s, seat, level !== 'weak', 'auto', DEPTH[level])
   const legal = evals.filter((e) => !e.forbidden)
   let choice = legal.slice().sort((a, b) => b.value - a.value)[0]
   if (level === 'weak') {

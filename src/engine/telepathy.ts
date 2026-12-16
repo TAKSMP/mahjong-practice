@@ -1,10 +1,11 @@
 // テレパシー：CPU が「なぜその行動を取ったか」を、心の中のセリフとして組み立てる。
 // 行動そのものは cpuTurnAction と同じものを使うので、表示した考えと実際の打牌が必ず一致する。
 
-import { cpuTurnAction, type CpuLevel } from './ai'
+import { DEPTH, cpuTurnAction, type CpuLevel } from './ai'
 import { evaluateDiscards, recommend, type DiscardEval } from './analysis'
 import { doraIndicators, getTurnOptions, isOpen, visibleCounts, type GameState, type TurnAction } from './game'
 import { threats } from './safety'
+import { analyzeShapes } from './shapes'
 import { shanten } from './shanten'
 import { doraFromIndicator, isDragon, isHonor, isTerminal, isYaochu, kindOf, kindReading, numOf, suitOf, toCounts, type Kind } from './tiles'
 
@@ -95,6 +96,18 @@ function readLines(s: GameState, seat: number, e: DiscardEval, level: CpuLevel):
   const kinds = e.ukeire.length
   if (e.shanten > 0) lines.push(`これで有効牌は${kinds}種類・${total}枚。`)
   if (level === 'weak') return lines
+  // 先読み：テンパイしたときの待ちの良さ（ふつう以上）
+  const q = e.quality
+  if (q && e.shanten === 1 && q.goodTenpaiRate !== null) {
+    const shapeWord = q.goodTenpaiRate >= 0.85 ? '有効牌のどれを引いても、両面以上の良い待ちでテンパイできる' : q.goodTenpaiRate >= 0.4 ? '良い待ちになる引きと、愚形になる引きが混ざっている' : 'テンパイしても、嵌張やシャンポンの愚形になりやすい'
+    lines.push(`形は${q.iishantenType ?? 'イーシャンテン'}。${shapeWord}。`)
+  } else if (q && e.shanten === 2 && q.nextUkeire !== null && level === 'strong') {
+    lines.push(`2手先まで考えると、有効牌を引いた後もイーシャンテンの受けが広く残る形を選びたい。`)
+  }
+  // 残す複合形（ふつう以上）
+  const after = s.players[seat].hand.filter((t) => t !== e.tile)
+  const shape = analyzeShapes(after).find((x) => !x.kinds.includes(e.kind))
+  if (shape && e.shanten >= 1) lines.push(`${shape.label}は${shape.type}。${shape.note}から大事にしたい。`)
   // 序盤に近くの牌が切られている → その周りは山に残っていそう
   const early = earlyDiscards(s, seat)
   const rich = e.ukeire.filter((u) => u.remaining >= 2).sort((a, b) => b.remaining - a.remaining)
@@ -161,7 +174,7 @@ export function cpuThink(s: GameState, seat: number, level: CpuLevel): Thought {
   }
   if (action.type !== 'discard') return { seat, action, lines: ['……'] }
 
-  const evals = evaluateDiscards(s, seat, level !== 'weak')
+  const evals = evaluateDiscards(s, seat, level !== 'weak', 'auto', DEPTH[level])
   const e = evals.find((x) => x.tile === action.tile) ?? evals[0]
   const curSh = shanten(toCounts(p.hand), p.melds.length)
   const ths = threats(s, seat)
@@ -232,6 +245,13 @@ export function cpuThink(s: GameState, seat: number, level: CpuLevel): Thought {
     const best = evals.filter((x) => !x.forbidden).sort((a, b) => b.value - a.value)[0]
     if (best && best.kind !== e.kind) lines.push(`うーん、${nm(best.kind)}も迷うけど……なんとなくこっち。`)
   }
-  lines.push(rec && rec.mode === 'defend' ? `${nm(e.kind)}を切ろう。` : `${why}から、${nm(e.kind)}を切ろう${action.riichi ? '（リーチ宣言）' : ''}。`)
+  const doraNote = e.isDora || e.isRed ? `${e.isDora ? 'ドラ' : '赤ドラ'}の${nm(e.kind)}は惜しいけど、${e.shanten === 0 ? 'テンパイを取るためには' : '手を進めるためには'}仕方ない。` : ''
+  lines.push(
+    rec && rec.mode === 'defend'
+      ? `${doraNote}${nm(e.kind)}を切ろう。`
+      : doraNote
+        ? `${doraNote}${nm(e.kind)}を切ろう${action.riichi ? '（リーチ宣言）' : ''}。`
+        : `${why}から、${nm(e.kind)}を切ろう${action.riichi ? '（リーチ宣言）' : ''}。`,
+  )
   return { seat, action, lines: lines.filter((l) => l.trim().length > 0) }
 }
