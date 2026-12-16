@@ -253,8 +253,14 @@ export function useCoach(
     setPage(0)
   }, [])
 
+  /** 押し引きのミスなど、ほかの解析で見つけた局面を「何切る」の再出題に追加する（学習サポートの設定に関係なく保存） */
+  const addMistake = useCallback((rec: MistakeRecord) => {
+    store.current = { ...store.current, mistakes: [rec, ...store.current.mistakes].slice(0, 50) }
+    saveCoachStore(store.current)
+  }, [])
+
   const current = popup?.matches[Math.min(page, (popup?.matches.length ?? 1) - 1)]
   const highlights: Highlight[] = enabled ? current?.highlights ?? [] : []
   const blocking = enabled && !!popup && popup.matches.length > 0 && settings.coachPause && !popup.manual
-  return { popup: enabled ? popup : null, page, setPage, highlights, blocking, onDiscard, openManual, close, mute, store }
+  return { popup: enabled ? popup : null, page, setPage, highlights, blocking, onDiscard, openManual, close, mute, store, addMistake }
 }

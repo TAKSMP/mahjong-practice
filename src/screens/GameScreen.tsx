@@ -19,7 +19,7 @@ import { autoStep } from '../engine/controller'
 import { cpuThink, type Thought } from '../engine/telepathy'
 import { TelepathyBubble, tpJustDragged } from '../components/TelepathyBubble'
 import { AiMonitor } from '../components/AiMonitor'
-import { reviewPushFold } from '../learn/pushFoldReview'
+import { analyzeAllLast, analyzeCall, analyzeDiscard, type RoundEvent } from '../learn/replayAnalyzer'
 import {
   applyTurnAction,
   canDiscard,
@@ -57,7 +57,7 @@ interface Props {
   onExit: () => void
   onNewGame: () => void
   onGameFinished: (s: GameState) => void
-  onRoundFinished: (s: GameState, feedback: Feedback[]) => void
+  onRoundFinished: (s: GameState, feedback: Feedback[], events: RoundEvent[]) => void
   onOpenHelp: () => void
   onOpenReport: () => void
   onOpenCoach?: () => void
@@ -66,6 +66,7 @@ interface Props {
 interface Snap {
   state: GameState
   feedbackLen: number
+  eventsLen: number
 }
 
 const SPEED = { slow: 1.7, normal: 1, fast: 0.45 }
@@ -86,6 +87,9 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
   const [riichiMode, setRiichiMode] = useState(false)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [roundFeedback, setRoundFeedback] = useState<Feedback[]>([])
+  // 牌譜検討用：この局の鳴きの判断・オーラスの条件
+  const roundEvents = useRef<{ round: number; list: RoundEvent[] }>({ round: -1, list: [] })
+  const drillRound = useRef(-1)
   const [undo, setUndo] = useState<Snap[]>([])
   const [menu, setMenu] = useState(false)
   // Preserve the current game when the device is rotated; pause CPU progression in portrait.
@@ -267,7 +271,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
     if (p.type === 'roundEnd') {
       if (reportedRound.current !== st.roundNo) {
         reportedRound.current = st.roundNo
-        onRoundFinished(st, roundFeedback)
+        onRoundFinished(st, roundFeedback, roundEvents.current.list)
         saveGame(st)
       }
       return
@@ -355,7 +359,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
 
   const pushUndo = () => {
     // 更新関数の中で複製すると、React の実行タイミング次第で「操作後」の状態を保存してしまうため、ここで先に複製する
-    const snap = { state: cloneState(gameRef.current), feedbackLen: roundFeedback.length }
+    const snap = { state: cloneState(gameRef.current), feedbackLen: roundFeedback.length, eventsLen: roundEvents.current.list.length }
     setUndo((u) => [...u.slice(-9), snap])
   }
 
@@ -365,6 +369,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
     gameRef.current = last.state
     setUndo(undo.slice(0, -1))
     setRoundFeedback((f) => f.slice(0, last.feedbackLen))
+    roundEvents.current.list = roundEvents.current.list.slice(0, last.eventsLen)
     setFeedback(null)
     setSelected(null)
     setRiichiMode(false)
@@ -382,6 +387,19 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
   useEffect(() => {
     setHideResult(false)
   }, [ph.type, s.roundNo])
+
+  // 牌譜検討用：この局の鳴きの判断・オーラスの条件（局の開始時に作り直す）
+  useEffect(() => {
+    const st = gameRef.current
+    if (roundEvents.current.round === st.roundNo) return
+    let al: RoundEvent | null = null
+    try {
+      al = analyzeAllLast(st)
+    } catch {
+      al = null
+    }
+    roundEvents.current = { round: st.roundNo, list: al ? [al] : [] }
+  }, [s.roundNo]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // 局が変わったら「待った」とこの局の評価をリセット
   const roundKey = s.roundNo
@@ -403,8 +421,21 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
     // ヒントの設定に関係なく、AI分析レポートのために評価は記録する
     if (!st.players[0].riichi) {
       fb = discardFeedback(st, 0, tile, riichi, settings.policy)
-      // リーチを受けているときは、押し引きの判断も一緒に振り返る（打牌した時点の情報だけで評価）
-      const pfn = reviewPushFold(st, tile)
+      // 牌譜検討の記録（押し引き・リーチ判断・打点）。打牌した時点の情報だけで評価する
+      let an: ReturnType<typeof analyzeDiscard> = null
+      try {
+        an = analyzeDiscard(st, tile, riichi, !!turnOpts?.riichiTiles.some((x) => kindOf(x) === kindOf(tile)))
+      } catch {
+        an = null
+      }
+      if (fb && an) fb = { ...fb, meta: an.meta }
+      // 押し引きのミスは「何切る」の再出題に保存する
+      // （同じ局で何度も押し続けた場合に問題が増えすぎないよう、1局1問まで）
+      if (an?.drill && drillRound.current !== st.roundNo) {
+        drillRound.current = st.roundNo
+        coach.addMistake(an.drill)
+      }
+      const pfn = an?.note ?? null
       if (fb && pfn) {
         // 押しすぎ・降りすぎは、牌効率が良くても振り返りの対象にする（AI分析レポートの重要局面に残る）
         const worse = pfn.kind !== 'ok' && (fb.verdict === 'best' || fb.verdict === 'good')
@@ -461,6 +492,14 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
   const doRespond = (a: CallAction) => {
     const st = gameRef.current
     pushUndo()
+    if (callOpts) {
+      try {
+        const ev = analyzeCall(st, callOpts, a, roundFeedback.length)
+        if (ev) roundEvents.current.list = [...roundEvents.current.list, ev]
+      } catch {
+        /* 記録できなくても対局は続ける */
+      }
+    }
     if (advice && hintMode === 'after' && a.type !== 'ron') {
       const rec = advice.recommended
       const same = rec.type === a.type

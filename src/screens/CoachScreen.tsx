@@ -130,7 +130,7 @@ function QuizTab({ store, onStore }: { store: CoachStore; onStore: (s: CoachStor
   const list = useMemo(() => quizOrder(store.mistakes), [store.mistakes])
   const rec = current ? store.mistakes.find((m) => m.id === current) ?? null : null
   if (!store.mistakes.length)
-    return <div className="cs-empty">まだ、間違えた場面の記録がありません。対局中に、受け入れが明らかに少ない打牌などをすると、ここに記録されて、あとで「何を切る？」の形で再出題できます。</div>
+    return <div className="cs-empty">まだ、間違えた場面の記録がありません。対局中に、受け入れが明らかに少ない打牌や、リーチに対する押しすぎ・降りすぎをすると、ここに記録されて、あとで「何を切る？」の形で再出題できます。</div>
   if (rec) return <QuizPlay rec={rec} result={result} onPick={(k) => {
     if (result) return
     const retry = gradeMistake(rec, k)
@@ -153,7 +153,7 @@ function QuizTab({ store, onStore }: { store: CoachStore; onStore: (s: CoachStor
       {list.map((m) => (
         <button key={m.id} className="cs-mist" onClick={() => setCurrent(m.id)}>
           <span className={`cs-badge ${isCleared(m) ? 'lv-mastered' : 'lv-weak'}`}>{isCleared(m) ? '克服' : '未克服'}</span>
-          <span className="cs-mist-title">{m.title}</span>
+          <span className="cs-mist-title">{m.mode === 'pushfold' ? '🛡 ' : ''}{m.title}</span>
           <span className="cs-mist-sub">
             {fmtDate(m.date)}・{m.retry ? `再出題 ○${m.retry.ok} ×${m.retry.ng}` : '未出題'}
           </span>
@@ -185,7 +185,26 @@ function QuizPlay({ rec, result, onPick, onNext, onClose }: { rec: MistakeRecord
           <TileView key={i} kind={k} className="tile-xs" />
         ))}
       </div>
-      <div className="cs-play-q">この手牌から、何を切る？</div>
+      {rec.mode === 'pushfold' && rec.pf ? (
+        <div className="cs-pf-info" data-testid="cs-pf-info">
+          {rec.pf.threats.map((th, i) => (
+            <div key={i} className="cs-pf-threat">
+              <b>
+                {th.name}
+                {th.dealer ? '（親）' : ''}がリーチ
+              </b>
+              <span className="cs-pf-river">
+                {th.discards.map((k, j) => (
+                  <span key={j} className={j === th.riichiAt ? 'cs-pf-rtile' : ''}>
+                    <TileView kind={k} className="tile-xs" />
+                  </span>
+                ))}
+              </span>
+            </div>
+          ))}
+        </div>
+      ) : null}
+      <div className="cs-play-q">{rec.mode === 'pushfold' ? 'リーチを受けています。押す？引く？ 何を切る？' : 'この手牌から、何を切る？'}</div>
       <div className="cs-play-hand">
         {hand.map((k, i) => {
           const picked = result && result.chosen === k && hand.indexOf(k) === i
@@ -197,7 +216,32 @@ function QuizPlay({ rec, result, onPick, onNext, onClose }: { rec: MistakeRecord
           )
         })}
       </div>
-      {result ? (
+      {result && rec.mode === 'pushfold' && rec.pf ? (
+        <div className={`cs-feedback ${result.retry.ok ? 'ok' : 'ng'}`} data-testid="cs-feedback">
+          <b>{result.retry.ok ? '正解' : 'もう一歩'}</b>
+          <div>AIの方針：「{rec.pf.strategy}」</div>
+          <div>{rec.pf.text}</div>
+          <div>正解の候補：{rec.best.map((k) => kindLabel(k)).join('、')}</div>
+          <table className="cs-pf-table">
+            <tbody>
+              {rec.pf.rows.map((r) => (
+                <tr key={r.kind} className={`${rec.best.includes(r.kind) ? 'best' : ''} ${r.kind === result.chosen ? 'picked' : ''}`}>
+                  <td>{kindLabel(r.kind)}</td>
+                  <td>{r.shanten <= 0 ? 'テンパイ' : `${r.shanten}シャンテン`}</td>
+                  <td>{r.danger}</td>
+                  <td className="cs-pf-reason">{r.reason}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="cs-note">危険度は、その局面で見えていた情報（河・リーチ宣言牌・見えている枚数）から計算しています。放銃したかどうかの結果では決めていません。</div>
+          <div className="cs-play-actions">
+            <button className="btn btn-main" onClick={onNext}>
+              次の問題へ
+            </button>
+          </div>
+        </div>
+      ) : result ? (
         <div className={`cs-feedback ${result.retry.ok ? 'ok' : 'ng'}`} data-testid="cs-feedback">
           <b>{result.retry.ok ? '正解' : 'もう一歩'}</b>
           <div>

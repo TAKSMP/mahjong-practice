@@ -3,6 +3,7 @@
 //  - 打った直後の指摘: 選んだ牌と最善手の比較
 //  - 鳴き・リーチ・和了の判断の助言
 
+import type { DecisionMeta } from '../learn/replayAnalyzer'
 import { cpuCallAction } from './ai'
 import { evaluateDiscards, recommend, waitDetails, type DiscardEval, type Policy, type Recommendation } from './analysis'
 import {
@@ -225,6 +226,8 @@ export interface Feedback {
   bestKind: Kind
   /** 解説に出てくる守りの用語（解説ボタン用） */
   terms?: ('現物' | 'スジ' | 'カベ')[]
+  /** 牌譜検討の判断材料（押し引き・リーチ・打点） */
+  meta?: DecisionMeta
 }
 
 /** 打牌を実行する「前」の状態で呼ぶ */

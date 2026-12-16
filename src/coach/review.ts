@@ -128,6 +128,8 @@ export function gradeMistake(rec: MistakeRecord, chosen: Kind): Retry {
   const top = all[0]
   const best = all.filter((o) => o.shanten === top.shanten && o.acceptTotal === top.acceptTotal)
   const c = all.find((o) => o.kind === chosen) ?? null
+  // 押し引きの局面は、保存した正解（安全度・押す価値で決めた牌）だけで採点する
+  if (rec.mode === 'pushfold') return { ok: rec.best.includes(chosen), chosen: c, best: all.filter((o) => rec.best.includes(o.kind)), all }
   const ok = rec.best.includes(chosen) || best.some((o) => o.kind === chosen)
   return { ok, chosen: c, best, all }
 }

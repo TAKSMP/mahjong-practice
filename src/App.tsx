@@ -7,6 +7,7 @@ import type { Rules } from './engine/rules'
 import { GameScreen } from './screens/GameScreen'
 import { EMPTY_QUIZ, loadQuizProgress, saveQuizProgress, summarize, type QuizProgress } from './quiz/progress'
 import { QUESTIONS } from './quiz'
+import type { RoundEvent } from './learn/replayAnalyzer'
 import { addReport, loadReports, saveReports, toDecisions, type GameReport, type ReportRound } from './report/report'
 import { HelpScreen } from './screens/HelpScreen'
 import { ReportScreen } from './screens/ReportScreen'
@@ -107,7 +108,7 @@ export function App() {
     setScreen('help')
   }
 
-  const onRoundFinished = (s: GameState, fb: Feedback[]) => {
+  const onRoundFinished = (s: GameState, fb: Feedback[], events: RoundEvent[] = []) => {
     recordRound(s)
     setStats((st) => {
       const n = structuredClone(st)
@@ -121,7 +122,17 @@ export function App() {
       for (const f of fb) n.verdicts[f.verdict]++
       return n
     })
-    draftRounds.current.push({ label: roundLabel(s), decisions: toDecisions(fb), delta: s.roundResult?.scoreDelta[0] ?? 0 })
+    const res = s.roundResult
+    const delta = res?.scoreDelta[0] ?? 0
+    draftRounds.current.push({
+      label: roundLabel(s),
+      decisions: toDecisions(fb),
+      delta,
+      events,
+      ...(res?.wins.some((w) => w.winner === 0) ? { win: delta } : {}),
+      ...(res?.wins.some((w) => w.from === 0) ? { dealIn: -delta } : {}),
+      ...(res ? { rankAfter: ranking(s, res.scoresAfter).indexOf(0) + 1 } : {}),
+    })
   }
 
   const onGameFinished = (s: GameState) => {

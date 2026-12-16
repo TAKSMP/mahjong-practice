@@ -73,3 +73,14 @@
 .cpu-stats-foot { margin-top: 8px; display: flex; gap: 8px; align-items: center; }
 .cpu-stats-foot button { min-height: 32px; padding: .2em .9em; border-radius: 8px; border: 1px solid #ffffff40; background: #ffffff12; color: inherit; font: inherit; }
 .cpu-stats .cs-hint { font-size: .85em; opacity: .85; margin: 6px 0; line-height: 1.5; }
+/* 押し引きの再出題 */
+.cs-pf-info { display:grid; gap:4px; padding:6px 8px; border-radius:8px; background:rgba(198,86,75,.12); border:1px solid rgba(198,86,75,.45); }
+.cs-pf-threat { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:12.5px; }
+.cs-pf-river { display:flex; flex-wrap:wrap; gap:1px; }
+.cs-pf-river .tile { --tw:18px; }
+.cs-pf-rtile { transform:rotate(90deg); margin:0 4px; display:inline-block; }
+.cs-pf-table { width:100%; border-collapse:collapse; font-size:12px; margin-top:4px; }
+.cs-pf-table td { padding:2px 6px; border-top:1px solid rgba(255,255,255,.08); white-space:nowrap; }
+.cs-pf-table td.cs-pf-reason { white-space:normal; color:var(--muted); }
+.cs-pf-table tr.best td:first-child { color:#7fd99a; font-weight:700; }
+.cs-pf-table tr.picked td:first-child::after { content:'（あなた）'; color:#f0a39b; font-weight:400; }

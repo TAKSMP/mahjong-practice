@@ -55,3 +55,19 @@
 .report .v-good { color:#9be3a5; }
 .report .v-soso { color:#f0c98f; }
 .report .v-bad { color:#ff9d94; }
+/* 項目別の評価・重要局面 */
+.rp-cats { display:grid; gap:2px; }
+.rp-cat-head { width:100%; display:grid; grid-template-columns:4.5em 1fr 2.4em 3em; gap:8px; align-items:center; padding:4px 2px; background:none; border:0; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.rp-cat-name { font-size:13px; font-weight:700; }
+.rp-cat-score { font-weight:800; text-align:right; font-variant-numeric:tabular-nums; }
+.rp-cat-n { font-size:11px; color:#c9c1ad; text-align:right; }
+.rp-bar-fill.mid { background:linear-gradient(90deg,#b58a2f,#e8c98c); }
+.rp-bar-fill.low { background:linear-gradient(90deg,#a2443b,#e08a7f); }
+.rp-cat-basis { margin:0 0 6px; padding:4px 8px 6px 22px; font-size:12px; line-height:1.6; color:#ddd5c2; background:#ffffff0a; border-radius:6px; }
+.rp-scene { display:grid; gap:3px; padding:8px 10px; border-radius:8px; background:#ffffff0c; border-left:3px solid #e8c98c; }
+.rp-scene.sc-pushfold, .rp-scene.sc-defense { border-left-color:#e08a7f; }
+.rp-scene.sc-call { border-left-color:#7fb8e0; }
+.rp-scene.sc-riichi { border-left-color:#c79be3; }
+.rp-scene.sc-allLast { border-left-color:#9be3a5; }
+.rp-scene-tag { font-size:11px; padding:1px 7px; border-radius:9px; background:#ffffff1c; }
+.rp-scene-title { font-size:13px; }

@@ -30,6 +30,15 @@ export interface MistakeRecord {
   meldCount: number
   /** 再出題の結果（正解・不正解の回数） */
   retry?: { ok: number; ng: number }
+  /** 出題の種類：牌効率（既定）・押し引き */
+  mode?: 'efficiency' | 'pushfold'
+  /** 押し引きの局面の情報（リーチ者の河・各牌の危険度など） */
+  pf?: {
+    strategy: string
+    text: string
+    threats: { name: string; discards: number[]; riichiAt: number; dealer: boolean }[]
+    rows: { kind: number; shanten: number; danger: string; reason: string }[]
+  }
 }
 
 /** 対局の復習用に残す、その場面の解説（要点のみ） */

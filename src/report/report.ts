@@ -2,6 +2,7 @@
 // 「AI」はこのアプリの打ち筋サポート（牌効率と安全度の評価）のこと。
 
 import type { Feedback, Verdict } from '../engine/advisor'
+import type { DecisionMeta, RoundEvent } from '../learn/replayAnalyzer'
 
 export interface ReportDecision {
   /** 実際に切った牌の種類 */
@@ -12,6 +13,8 @@ export interface ReportDecision {
   title: string
   /** 理由の1行目 */
   line: string
+  /** 牌譜検討の判断材料（古い記録にはない） */
+  m?: DecisionMeta
 }
 
 export interface ReportRound {
@@ -20,6 +23,13 @@ export interface ReportRound {
   decisions: ReportDecision[]
   /** その局での自分の点数の増減 */
   delta: number
+  /** 鳴きの判断・オーラスの条件 */
+  events?: RoundEvent[]
+  /** 自分が和了した点数・放銃した点数 */
+  win?: number
+  dealIn?: number
+  /** 局の終了時の順位 */
+  rankAfter?: number
 }
 
 export interface GameReport {
@@ -51,7 +61,7 @@ export function gradeOf(score: number): Grade {
 export function toDecisions(fb: Feedback[]): ReportDecision[] {
   return fb
     .filter((f) => f.title !== 'リーチ中')
-    .map((f) => ({ chosen: f.chosenKind, best: f.bestKind, verdict: f.verdict, title: f.title, line: f.lines[0] ?? '' }))
+    .map((f) => ({ chosen: f.chosenKind, best: f.bestKind, verdict: f.verdict, title: f.title, line: f.lines[0] ?? '', ...(f.meta ? { m: f.meta } : {}) }))
 }
 
 export type Counts = Record<Verdict, number>

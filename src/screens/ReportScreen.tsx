@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { TileView } from '../components/Tile'
 import { kindLabel } from '../engine/tiles'
 import { summarize, VERDICT_JP, type GameReport, type Mistake } from '../report/report'
+import { CATEGORY_JP, categoryScores, extractScenes, SCENE_JP, type CategoryScore, type Scene } from '../learn/replayAnalyzer'
 
 interface Props {
   reports: GameReport[]
@@ -49,8 +50,71 @@ function MistakeItem({ m }: { m: Mistake }) {
   )
 }
 
+function CategoryRow({ c }: { c: CategoryScore }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className={`rp-cat ${open ? 'open' : ''}`}>
+      <button className="rp-cat-head" onClick={() => setOpen(!open)} aria-expanded={open} data-testid={`rp-cat-${c.cat}`}>
+        <span className="rp-cat-name">{CATEGORY_JP[c.cat]}</span>
+        <span className="rp-bar" aria-label={c.score === null ? 'データ不足' : `${c.score}点`}>
+          {c.score !== null ? <span className={`rp-bar-fill ${c.score < 50 ? 'low' : c.score < 75 ? 'mid' : ''}`} style={{ width: `${c.score}%` }} /> : null}
+        </span>
+        <span className="rp-cat-score">{c.score === null ? '－' : c.score}</span>
+        <span className="rp-cat-n">{c.resultBased ? '結果' : `${c.n}回`}</span>
+      </button>
+      {open ? (
+        <ul className="rp-cat-basis">
+          {c.basis.map((b, i) => (
+            <li key={i}>{b}</li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  )
+}
+
+function SceneItem({ sc }: { sc: Scene }) {
+  return (
+    <div className={`rp-scene sc-${sc.kind}`}>
+      <div className="rp-mistake-head">
+        <span className="rp-scene-tag">{SCENE_JP[sc.kind]}</span>
+        <span className="rp-where">
+          {sc.roundLabel}
+          {sc.turn > 0 ? ` ${sc.turn}打目${sc.kind === 'call' ? 'のあと' : ''}` : ' 開始時'}
+        </span>
+      </div>
+      <b className="rp-scene-title">{sc.title}</b>
+      {sc.chosen !== undefined && sc.kind !== 'allLast' ? (
+        <div className="rp-swap">
+          <span className="rp-swap-item">
+            <TileView kind={sc.chosen} className="tile-xs" />
+            <small>{sc.kind === 'call' ? '鳴ける牌' : `あなた：${kindLabel(sc.chosen)}`}</small>
+          </span>
+          {sc.best !== undefined && sc.best !== sc.chosen ? (
+            <>
+              <span className="rp-arrow">→</span>
+              <span className="rp-swap-item">
+                <TileView kind={sc.best} className="tile-xs" />
+                <small>AI推奨：{kindLabel(sc.best)}</small>
+              </span>
+            </>
+          ) : null}
+        </div>
+      ) : null}
+      {sc.lines.map((l, i) => (
+        <div key={i} className="rp-reason">
+          {l}
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function Detail({ report }: { report: GameReport }) {
   const s = summarize(report)
+  const cats = categoryScores(report)
+  const scenes = extractScenes(report)
+  const hasMeta = report.rounds.some((r) => r.events !== undefined || r.decisions.some((d) => d.m))
   if (s.total === 0) return <div className="rp-empty">この対局には、分析できる打牌がありませんでした。</div>
   return (
     <div className="rp-detail">
@@ -97,6 +161,29 @@ function Detail({ report }: { report: GameReport }) {
         </ul>
       </section>
 
+      {hasMeta ? (
+        <section className="rp-card" data-testid="rp-cats">
+          <h3>項目別の評価</h3>
+          <div className="rp-cats">
+            {cats.map((c) => (
+              <CategoryRow key={c.cat} c={c} />
+            ))}
+          </div>
+          <p className="rp-note">各項目をタップすると根拠が出ます。着順以外は、打牌・鳴き・リーチの時点で見えていた情報だけで評価しています（放銃や和了の結果では減点しません）。対象の判断が3回未満の項目は「－」です。</p>
+        </section>
+      ) : null}
+
+      {scenes.length > 0 ? (
+        <section className="rp-card" data-testid="rp-scenes">
+          <h3>重要局面</h3>
+          <div className="rp-mistakes">
+            {scenes.map((sc, i) => (
+              <SceneItem key={i} sc={sc} />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       {s.mistakes.length > 0 ? (
         <section className="rp-card">
           <h3>見直したい打牌</h3>
@@ -126,7 +213,7 @@ function Detail({ report }: { report: GameReport }) {
       </section>
 
       <p className="rp-note">
-        ※「AI」はこのアプリの打ち筋サポート（牌効率と安全度の評価）です。一致率は、あなたの打牌が「最善」と判定された割合です。鳴きの判断や、リーチ後のツモ切りは含みません。
+        ※「AI」はこのアプリの打ち筋サポート（牌効率と安全度の評価）です。一致率は、あなたの打牌が「最善」と判定された割合です。鳴きの判断や、リーチ後のツモ切りは含みません（鳴きは「項目別の評価」と「重要局面」で見られます）。
       </p>
     </div>
   )
