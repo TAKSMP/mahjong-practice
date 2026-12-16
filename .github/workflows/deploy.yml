@@ -38,6 +38,9 @@ jobs:
 
       - name: ビルド（1ファイルにまとめる＝更新直後の真っ白を防ぐ）
         run: npm run build:single
+        env:
+          # プロ雀士モデルの画像（AI生成のイメージ）も入れる
+          VITE_PRO_IMAGES: '1'
 
       - name: Pages の設定（未設定なら有効化）
         uses: actions/configure-pages@v5
