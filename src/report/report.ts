@@ -30,6 +30,8 @@ export interface ReportRound {
   dealIn?: number
   /** 局の終了時の順位 */
   rankAfter?: number
+  /** 通算の局数（牌譜の局と対応させる） */
+  rn?: number
 }
 
 export interface GameReport {
@@ -98,6 +100,7 @@ export interface Mistake {
   /** 局の中で何打目か（1始まり） */
   turn: number
   decision: ReportDecision
+  rn?: number
 }
 
 export interface ReportSummary {
@@ -130,7 +133,7 @@ export function summarize(r: GameReport): ReportSummary {
   const flagged: Mistake[] = []
   for (const rd of r.rounds) {
     rd.decisions.forEach((d, i) => {
-      if (d.verdict === 'bad' || d.verdict === 'soso') flagged.push({ roundLabel: rd.label, turn: i + 1, decision: d })
+      if (d.verdict === 'bad' || d.verdict === 'soso') flagged.push({ roundLabel: rd.label, turn: i + 1, decision: d, rn: rd.rn })
     })
   }
   // 要注意 → もう一歩 の順。同じ評価なら対局の順

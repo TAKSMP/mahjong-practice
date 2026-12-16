@@ -9,6 +9,7 @@ import { EMPTY_QUIZ, loadQuizProgress, saveQuizProgress, summarize, type QuizPro
 import { QUESTIONS } from './quiz'
 import type { RoundEvent } from './learn/replayAnalyzer'
 import { saveCpuLog, type CpuLogEntry } from './learn/cpuLog'
+import { saveKifu, type LiveKifu } from './learn/kifu'
 import { addReport, loadReports, saveReports, toDecisions, type GameReport, type ReportRound } from './report/report'
 import { HelpScreen } from './screens/HelpScreen'
 import { ReportScreen } from './screens/ReportScreen'
@@ -127,6 +128,7 @@ export function App() {
     const delta = res?.scoreDelta[0] ?? 0
     draftRounds.current.push({
       label: roundLabel(s),
+      rn: s.roundNo,
       decisions: toDecisions(fb),
       delta,
       events,
@@ -136,7 +138,7 @@ export function App() {
     })
   }
 
-  const onGameFinished = (s: GameState, cpuLog: CpuLogEntry[] = []) => {
+  const onGameFinished = (s: GameState, cpuLog: CpuLogEntry[] = [], kifu?: LiveKifu) => {
     recordGame(s)
     const order = s.final?.order ?? ranking(s)
     setStats((st) => {
@@ -157,6 +159,7 @@ export function App() {
       lastReportId.current = rep.id
       setReports((list) => addReport(list, rep))
       saveCpuLog(rep.id, cpuLog)
+      if (kifu) saveKifu({ id: rep.id, date: now, rounds: kifu.rounds })
     }
     draftRounds.current = []
     setSaved(null)

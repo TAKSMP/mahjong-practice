@@ -48,7 +48,7 @@ import { MeldView, Table, isRedTile, setRedTiles } from '../components/Table'
 import { useDealFlow, RoundFlow, FinalFlow } from '../components/RoundFlow'
 import { CoachPopup } from '../components/CoachPopup'
 import { useCoach } from '../hooks/useCoach'
-import { visibleCounts, isDiscardFuriten, displayName } from '../engine/game'
+import { visibleCounts, isDiscardFuriten, displayName, setKifuHook } from '../engine/game'
 import { waitDetails } from '../engine/analysis'
 import { TileName, TileView } from '../components/Tile'
 import { GameEndOverlay, RoundResultOverlay } from '../components/ResultOverlay'
@@ -59,6 +59,7 @@ import type { Policy } from '../engine/analysis'
 import { useGameSounds } from '../hooks/useGameSounds'
 import { playSound } from '../sound'
 import { saveGame, type AppSettings, type HintMode } from '../settings'
+import { liveMark, loadLive, recordOp, resumeLive, rewindLive, saveLive, type LiveKifu } from '../learn/kifu'
 
 interface Props {
   initial: GameState
@@ -66,7 +67,7 @@ interface Props {
   onSettingsChange: (s: AppSettings) => void
   onExit: () => void
   onNewGame: () => void
-  onGameFinished: (s: GameState, cpuLog: CpuLogEntry[]) => void
+  onGameFinished: (s: GameState, cpuLog: CpuLogEntry[], kifu: LiveKifu) => void
   onRoundFinished: (s: GameState, feedback: Feedback[], events: RoundEvent[]) => void
   onOpenHelp: () => void
   onOpenReport: () => void
@@ -78,6 +79,7 @@ interface Snap {
   feedbackLen: number
   eventsLen: number
   logLen: number
+  kifu: { n: number; ops: number }
 }
 
 const SPEED = { slow: 1.7, normal: 1, fast: 0.45 }
@@ -92,6 +94,18 @@ const VERDICT_LABEL = { best: '最善', good: '良い', soso: 'もう一歩', ba
 
 export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewGame, onGameFinished, onRoundFinished, onOpenHelp, onOpenReport, onOpenCoach }: Props) {
   const gameRef = useRef<GameState>(initial)
+  // 牌譜：この対局の全操作を記録する（途中から開いたときは保存中の記録を引き継ぐ）
+  const [kifu] = useState<LiveKifu>(() => resumeLive(initial, loadLive()))
+  useEffect(() => {
+    setKifuHook((st, op) => {
+      if (st === gameRef.current) recordOp(kifu, st, op)
+    })
+    return () => setKifuHook(null)
+  }, [kifu])
+  const persist = (st: GameState | null) => {
+    saveGame(st)
+    saveLive(st ? kifu : null)
+  }
   const [ver, setVer] = useState(0)
   const bump = useCallback(() => setVer((v) => v + 1), [])
   const [selected, setSelected] = useState<Tile | null>(null)
@@ -293,21 +307,21 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
       if (reportedRound.current !== st.roundNo) {
         reportedRound.current = st.roundNo
         onRoundFinished(st, roundFeedback, roundEvents.current.list)
-        saveGame(st)
+        persist(st)
       }
       return
     }
     if (p.type === 'gameEnd') {
       if (!reportedGame.current) {
         reportedGame.current = true
-        onGameFinished(st, cpuLog.current)
-        saveGame(null)
+        onGameFinished(st, cpuLog.current, kifu)
+        persist(null)
       }
       return
     }
     const f = SPEED[settings.speed]
     if (p.type === 'action' && st.turn === 0) {
-      saveGame(st)
+      persist(st)
       // リーチ中は自動でツモ切り（ツモ・暗槓ができるときは待つ）
       const pl = st.players[0]
       if (pl.riichi) {
@@ -331,7 +345,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
         }, 50)
         return () => clearTimeout(id)
       }
-      saveGame(st)
+      persist(st)
       return
     }
     let delay = 80
@@ -393,7 +407,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
 
   const pushUndo = () => {
     // 更新関数の中で複製すると、React の実行タイミング次第で「操作後」の状態を保存してしまうため、ここで先に複製する
-    const snap = { state: cloneState(gameRef.current), feedbackLen: roundFeedback.length, eventsLen: roundEvents.current.list.length, logLen: cpuLog.current.length }
+    const snap = { state: cloneState(gameRef.current), feedbackLen: roundFeedback.length, eventsLen: roundEvents.current.list.length, logLen: cpuLog.current.length, kifu: liveMark(kifu) }
     setUndo((u) => [...u.slice(-9), snap])
   }
 
@@ -405,6 +419,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
     setRoundFeedback((f) => f.slice(0, last.feedbackLen))
     roundEvents.current.list = roundEvents.current.list.slice(0, last.eventsLen)
     cpuLog.current = cpuLog.current.slice(0, last.logLen)
+    rewindLive(kifu, last.kifu)
     setFeedback(null)
     setSelected(null)
     setRiichiMode(false)
@@ -1168,7 +1183,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
             <button className="btn btn-sub" onClick={onOpenHelp}>
               📖 役・用語の解説
             </button>
-            <button className="btn btn-sub" onClick={() => { saveGame(gameRef.current); onExit() }}>
+            <button className="btn btn-sub" onClick={() => { persist(gameRef.current); onExit() }}>
               中断してタイトルへ（続きから再開できます）
             </button>
             <button className="btn btn-main" onClick={() => setMenu(false)}>

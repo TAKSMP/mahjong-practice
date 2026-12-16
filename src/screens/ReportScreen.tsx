@@ -1,6 +1,8 @@
 // AI分析レポート画面（対局後の振り返り）
 
-import { useMemo, useState } from 'react'
+import { createContext, useContext, useMemo, useState } from 'react'
+import { kifuIds, loadKifu } from '../learn/kifu'
+import { KifuViewer, type KifuTarget } from './KifuViewer'
 import { loadCpuLog } from '../learn/cpuLog'
 import { TileView } from '../components/Tile'
 import { SnapBoard, type SnapMark } from './SnapBoard'
@@ -23,19 +25,26 @@ const fmtDate = (t: number) => {
 
 const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `${n}` : '±0')
 
-/** 場の状況を持つケースは、タップでそのときの場を開く */
-function useSnap(sn: Snap | undefined, mark: SnapMark) {
+/** 牌譜を開く（この対局の牌譜が残っているときだけ） */
+const KifuCtx = createContext<((t: KifuTarget) => void) | null>(null)
+
+/** 場の状況を持つケースは、タップでそのときの場を開く（牌譜が残っていれば、そこから前後の流れも見られる） */
+function useSnap(sn: Snap | undefined, mark: SnapMark, target?: KifuTarget) {
+  const openKifu = useContext(KifuCtx)
+  const kf = openKifu && target ? () => openKifu(target) : null
   const [open, setOpen] = useState(false)
-  const cls = sn ? ' rp-tappable' : ''
-  const bind = sn ? { role: 'button' as const, tabIndex: 0, onClick: () => setOpen(true), onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter') setOpen(true) } } : {}
-  const hint = sn ? <span className="rp-snap-hint">場の状況を見る ›</span> : null
-  const board = sn && open ? <SnapBoard sn={sn} mark={mark} onClose={() => setOpen(false)} /> : null
+  const can = !!sn || !!kf
+  const go = () => (sn ? setOpen(true) : kf?.())
+  const cls = can ? ' rp-tappable' : ''
+  const bind = can ? { role: 'button' as const, tabIndex: 0, onClick: go, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter') go() } } : {}
+  const hint = can ? <span className="rp-snap-hint">{sn ? '場の状況を見る ›' : '牌譜で見る ›'}</span> : null
+  const board = sn && open ? <SnapBoard sn={sn} mark={mark} onClose={() => setOpen(false)} onKifu={kf ? () => { setOpen(false); kf() } : undefined} /> : null
   return { cls, bind, hint, board }
 }
 
 function MistakeItem({ m }: { m: Mistake }) {
   const d = m.decision
-  const sv = useSnap(d.m?.snap, { chosen: d.chosen, best: d.best, label: `${m.roundLabel} ${m.turn}打目` })
+  const sv = useSnap(d.m?.snap, { chosen: d.chosen, best: d.best, label: `${m.roundLabel} ${m.turn}打目` }, m.rn !== undefined ? { rn: m.rn, turn: m.turn } : undefined)
   return (
     <div className={`rp-mistake${sv.cls}`} {...sv.bind} data-testid="rp-mistake">
       {sv.board}
@@ -90,7 +99,7 @@ function CategoryRow({ c }: { c: CategoryScore }) {
 }
 
 function SceneItem({ sc }: { sc: Scene }) {
-  const sv = useSnap(sc.snap, sc.kind === 'call' ? { callTile: sc.chosen, label: `${sc.roundLabel} ${sc.turn}打目のあと` } : { chosen: sc.chosen, best: sc.best, label: `${sc.roundLabel} ${sc.turn}打目` })
+  const sv = useSnap(sc.snap, sc.kind === 'call' ? { callTile: sc.chosen, label: `${sc.roundLabel} ${sc.turn}打目のあと` } : { chosen: sc.chosen, best: sc.best, label: `${sc.roundLabel} ${sc.turn}打目` }, sc.rn !== undefined ? { rn: sc.rn, turn: sc.kind === 'allLast' ? 1 : sc.turn, call: sc.kind === 'call' } : undefined)
   return (
     <div className={`rp-scene sc-${sc.kind}${sv.cls}`} {...sv.bind} data-testid="rp-scene">
       {sv.board}
@@ -204,6 +213,22 @@ function CpuLogSection({ reportId }: { reportId: string }) {
 }
 
 function Detail({ report }: { report: GameReport }) {
+  const kifu = useMemo(() => loadKifu(report.id), [report.id])
+  const [kf, setKf] = useState<KifuTarget | null | undefined>(undefined)
+  return (
+    <KifuCtx.Provider value={kifu ? (t) => setKf(t) : null}>
+      {kifu ? (
+        <button className="btn rp-kifu-btn" onClick={() => setKf(null)} data-testid="rp-kifu-open">
+          📜 牌譜を見る（全員の手牌を1手ずつ再生）
+        </button>
+      ) : null}
+      <DetailBody report={report} />
+      {kifu && kf !== undefined ? <KifuViewer kifu={kifu} report={report} target={kf ?? undefined} onClose={() => setKf(undefined)} /> : null}
+    </KifuCtx.Provider>
+  )
+}
+
+function DetailBody({ report }: { report: GameReport }) {
   const s = summarize(report)
   const cats = categoryScores(report)
   const scenes = extractScenes(report)
@@ -317,6 +342,7 @@ function Detail({ report }: { report: GameReport }) {
 export function ReportScreen({ reports, initialId, onBack }: Props) {
   const [id, setId] = useState<string | null>(initialId ?? null)
   const current = id ? reports.find((r) => r.id === id) ?? null : null
+  const kifuSet = useMemo(() => kifuIds(), [reports])
 
   return (
     <div className="page report">
@@ -336,13 +362,14 @@ export function ReportScreen({ reports, initialId, onBack }: Props) {
         <div className="rp-list">
           {reports.map((r) => {
             const s = summarize(r)
+            const hasKifu = kifuSet.has(r.id)
             return (
               <button key={r.id} className="rp-list-item" onClick={() => setId(r.id)}>
                 <span className="rp-list-date">{fmtDate(r.date)}</span>
                 <span className={`rp-list-grade grade-${s.grade}`}>{s.total > 0 ? s.grade : '－'}</span>
                 <span className="rp-list-score">{s.total > 0 ? `スコア ${s.score}` : '分析なし'}</span>
                 <span className="rp-list-sub">{s.total > 0 ? `一致率 ${s.matchRate}%・${s.total}打` : ''}</span>
-                <span className="rp-list-rank">{r.rank ? `${r.rank}位` : ''}</span>
+                <span className="rp-list-rank">{hasKifu ? '📜 ' : ''}{r.rank ? `${r.rank}位` : ''}</span>
               </button>
             )
           })}

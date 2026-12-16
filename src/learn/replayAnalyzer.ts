@@ -266,6 +266,7 @@ export interface ReplayRound {
   dealIn?: number
   /** 局の終了時の自分の順位 */
   rankAfter?: number
+  rn?: number
 }
 export interface ReplayGame {
   rounds: ReplayRound[]
@@ -398,6 +399,8 @@ export interface Scene {
   weight: number
   /** そのときの場の状況 */
   snap?: Snap
+  /** 牌譜の局（通算の局数） */
+  rn?: number
 }
 
 const SCENE_LIMIT = 10
@@ -405,6 +408,7 @@ const SCENE_LIMIT = 10
 export function extractScenes(g: ReplayGame): Scene[] {
   const out: Scene[] = []
   for (const r of g.rounds) {
+    const from = out.length
     r.decisions.forEach((d, i) => {
       const m = d.m
       if (!m) return
@@ -458,6 +462,7 @@ export function extractScenes(g: ReplayGame): Scene[] {
         out.push({ kind: 'allLast', roundLabel: r.label, turn: 0, title: `オーラスの条件（開始時${e.rank}位）`, lines: [...e.lines.slice(1), allLastOutcome(e, r)], weight: 7.5 })
       }
     }
+    if (r.rn !== undefined) for (let i = from; i < out.length; i++) out[i].rn = r.rn
   }
   return out
     .map((x, order) => ({ x, order }))

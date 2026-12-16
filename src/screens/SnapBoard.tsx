@@ -65,7 +65,7 @@ function Seat({ sn, seat }: { sn: Snap; seat: number }) {
   )
 }
 
-export function SnapBoard({ sn, mark, onClose }: { sn: Snap; mark: SnapMark; onClose: () => void }) {
+export function SnapBoard({ sn, mark, onClose, onKifu }: { sn: Snap; mark: SnapMark; onClose: () => void; onKifu?: () => void }) {
   const kindName = (k: number) => <TileView kind={k} className="sn-t" />
   // 親の変形・切り抜きの影響を受けないよう、画面の最上位に描く
   return createPortal(
@@ -75,6 +75,7 @@ export function SnapBoard({ sn, mark, onClose }: { sn: Snap; mark: SnapMark; onC
           <b>{mark.label}</b>
           <span>{WIND_JP[sn.w]}場・{sn.h}本場{sn.k > 0 ? `・供託${sn.k}本` : ''}・残り{sn.left}枚</span>
           <span className="sn-dora">ドラ表示 {sn.di.map((v, i) => <T key={i} v={v} className="sn-t" />)}</span>
+          {onKifu ? <button type="button" className="sn-kifu" onClick={onKifu}>📜 牌譜で前後を見る</button> : null}
           <button type="button" className="sn-close" onClick={onClose} aria-label="閉じる">×</button>
         </div>
         <div className="sn-body">

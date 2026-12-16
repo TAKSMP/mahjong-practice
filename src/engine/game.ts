@@ -187,6 +187,44 @@ export interface GameState {
 }
 
 export const SEAT_NAMES = ['あなた', '下家', '対面', '上家']
+
+// ---------- 牌譜の記録 ----------
+// 対局の状態を変える関数（局の開始・ツモ・打牌など・鳴きの応答）が呼ばれるたびに知らせる。
+// 牌譜はこの操作の列から、局の開始時の状態を元に再現する（AI の先読みが複製した状態にも呼ばれるので、受け取り側で対象を選ぶ）。
+export type KifuHook = (s: GameState, op: string) => void
+let kifuHook: KifuHook | null = null
+export function setKifuHook(h: KifuHook | null) {
+  kifuHook = h
+}
+/** 操作を短い文字列にする（牌譜の保存用） */
+export function encodeTurn(a: TurnAction): string {
+  switch (a.type) {
+    case 'discard':
+      return `${a.riichi ? 'R' : 'D'}${a.tile}`
+    case 'tsumo':
+      return 'T'
+    case 'ankan':
+      return `A${a.kind}`
+    case 'kakan':
+      return `K${a.kind}`
+    case 'kyuushu':
+      return 'Q'
+  }
+}
+export function encodeCall(seat: number, a: CallAction): string {
+  switch (a.type) {
+    case 'pass':
+      return `${seat}p`
+    case 'ron':
+      return `${seat}r`
+    case 'pon':
+      return `${seat}P${a.tiles.join('.')}`
+    case 'chi':
+      return `${seat}C${a.tiles.join('.')}`
+    case 'minkan':
+      return `${seat}M`
+  }
+}
 export const WIND_JP = ['東', '南', '西', '北']
 const DEAD_WALL_START = 122
 
@@ -339,6 +377,7 @@ export function startRound(s: GameState) {
   for (const p of s.players) p.hand = sortTiles(p.hand, new Set(s.redTiles))
   s.turn = s.dealer
   s.phase = { type: 'draw' }
+  kifuHook?.(s, 'S')
 }
 
 // ---------- 和了判定 ----------
@@ -594,6 +633,7 @@ export function getCallOptions(s: GameState, seat: number, tile: Tile, from: num
 
 // ---------- 進行 ----------
 export function drawTile(s: GameState) {
+  kifuHook?.(s, 'd')
   if (s.phase.type !== 'draw') throw new Error('draw: phase')
   if (liveRemaining(s) <= 0) {
     exhaustiveDraw(s)
@@ -629,6 +669,7 @@ function sortHand(s: GameState, p: Player) {
 }
 
 export function applyTurnAction(s: GameState, a: TurnAction) {
+  kifuHook?.(s, encodeTurn(a))
   if (s.phase.type !== 'action') throw new Error('action: phase')
   const seat = s.turn
   const p = s.players[seat]
@@ -730,6 +771,7 @@ export function respond(s: GameState, seat: number, a: CallAction) {
   const ph = s.phase
   if (ph.type !== 'response') throw new Error('respond: phase')
   if (ph.responses[seat] !== null) return
+  kifuHook?.(s, encodeCall(seat, a))
   ph.responses[seat] = a
   if (ph.responses.every((r) => r !== null)) resolveResponses(s)
 }
