@@ -136,3 +136,9 @@
 .game .tp-prompt { position:absolute; z-index:25; left:50%; bottom:calc(var(--ht, 60px) * 1.25 + 4dvh); transform:translateX(-50%); padding:4px 12px; border-radius:20px; background:#2a1d4ddd; color:#eadcff; border:1px solid #9a7bd0; font-size:clamp(10px,2.6dvh,14px); pointer-events:none; animation: tp-blink 1.6s ease-in-out infinite; white-space:nowrap; }
 @keyframes tp-in { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
 @keyframes tp-blink { 50% { opacity:.55; } }
+
+/* 左のボタン列（牌名・手牌・狙える役・効率・テレパシー）をしまう */
+.game .names-fab, .game .hands-fab, .game .aim-fab, .game .eff-fab, .game .tp-fab { transition: transform .28s ease, opacity .28s ease; }
+.game.side-fabs-hidden .names-fab, .game.side-fabs-hidden .hands-fab, .game.side-fabs-hidden .aim-fab, .game.side-fabs-hidden .eff-fab, .game.side-fabs-hidden .tp-fab { transform: translateX(calc(-100% - 3vw)); opacity: 0; pointer-events: none; }
+.game .side-fabs-toggle { position:absolute; z-index:8; left:var(--safe-l,0px); top:26%; width:clamp(18px,4.2dvh,28px); height:clamp(40px,10dvh,64px); padding:0; border-radius:0 8px 8px 0; border:1px solid #c9a66b88; border-left:none; background:linear-gradient(#263c62,#16233d); color:#e9d5a8; font-size:clamp(14px,4dvh,24px); line-height:1; box-shadow:2px 2px 6px #0007; }
+.game.side-fabs-hidden .side-fabs-toggle { background:linear-gradient(#8c673b,#5c4022); color:#fff4d9; }

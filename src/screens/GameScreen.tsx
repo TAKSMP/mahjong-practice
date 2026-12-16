@@ -800,7 +800,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
   }
 
   return (
-    <div className={`game ${showHands ? 'hands-on' : ''}`} data-motion-speed={settings.speed} data-deal-count={deal.count}
+    <div className={`game ${showHands ? 'hands-on' : ''} ${settings.sideFabsHidden ? 'side-fabs-hidden' : ''}`} data-motion-speed={settings.speed} data-deal-count={deal.count}
       data-fx-dora={doraKinds.join(' ')} data-fx-match={matchKind}
       data-fx-win-tiles={ph.type === 'roundEnd' ? s.roundResult?.wins.map(w => w.tile).join(' ') ?? '' : ''}>
       <div className="topbar">
@@ -872,6 +872,16 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
             <div className="cp-body"><p className="cp-line">今の局面に該当する学習パターンはありません。</p></div>
           </div>
         )
+      ) : null}
+      {!isEnd ? (
+        <button
+          className="side-fabs-toggle"
+          onClick={() => onSettingsChange({ ...settings, sideFabsHidden: !settings.sideFabsHidden })}
+          aria-label={settings.sideFabsHidden ? '左のボタンを出す' : '左のボタンをしまう'}
+          aria-expanded={!settings.sideFabsHidden}
+        >
+          {settings.sideFabsHidden ? '›' : '‹'}
+        </button>
       ) : null}
       {!isEnd ? (
         <button className={`tp-fab ${telepathy ? 'on' : ''}`} onClick={() => onSettingsChange({ ...settings, telepathy: !telepathy })} aria-pressed={telepathy}>
