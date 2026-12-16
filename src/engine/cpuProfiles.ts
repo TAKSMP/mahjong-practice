@@ -102,7 +102,7 @@ export const PROFILES: CpuProfile[] = [
     style: '先制リーチと積極的な攻撃',
     description: '先制テンパイの価値を高く見て、リーチで攻める。親番の勝負を重視し、勝負手ではリスクも取る。',
     avatar: { mark: '攻', color: '#d0703a' },
-    params: { ...BASE, aggression: 1.2, defense: 1.0, openCall: 0.95, riichi: 1.25, handValue: 1.1, situationReading: 1.05, speed: 1.1, riskTolerance: 1.15, dealerPriority: 1.2, dama: 0.85 },
+    params: { ...BASE, aggression: 1.2, defense: 1.0, openCall: 0.85, riichi: 1.25, handValue: 1.1, situationReading: 1.05, speed: 1.1, riskTolerance: 1.15, dealerPriority: 1.2, dama: 0.85, closedHand: 1.1 },
   },
   {
     id: 'kurosawa',

@@ -161,14 +161,15 @@ export function decidePushFold(s: GameState, seat: number, evals: DiscardEval[],
       dealIn += q
       loss = Math.max(loss, L)
       // リーチしていない相手（鳴き・ダマの推定）は、安手や降りもあるので半分に見る
-      lossTerm += q * -valueOfDelta(s, seat, -L, t.seat, style) * (t.reason === 'riichi' ? 1 : 0.5)
+      lossTerm += q * -valueOfDelta(s, seat, -L, t.seat, style) * (t.reason === 'riichi' ? 1 : Math.max(0.15, (style.defense - 1) * 2.5))
     })
     // 押すなら、テンパイ・和了までに危険牌をあと何枚か切ることになる
     const futurePushes = e.shanten === 0 ? 1.0 : e.shanten === 1 ? 1.6 : 2.4
-    const attackW = style.aggression * (seat === s.dealer ? style.dealerPriority : 1)
+    // 雀風：差が小さい値（1.0〜1.3）でも行動に表れるよう、2乗で効かせる
+    const attackW = style.aggression ** 2 * (seat === s.dealer ? style.dealerPriority ** 2 : 1)
     const gain = a.win * valueOfDelta(s, seat, a.points * style.handValue, null, style) * attackW
     // 守りの価値：安全牌で降りても、他家の和了で失うことはある（横移動は 0 とみなす）
-    const risk = lossTerm * futurePushes * style.defense / Math.max(0.6, style.riskTolerance)
+    const risk = (lossTerm * futurePushes * style.defense ** 2) / Math.max(0.6, style.riskTolerance) ** 1.5
     // 終盤の形式テンパイ：流局時のテンパイ料（ノーテン罰符）の分だけ価値がある
     const dl = drawsLeft(s)
     const tenpaiFee = e.shanten === 0 && dl <= 3 ? 1500 * (1 - a.win) * style.lateGameTenpai : 0
@@ -243,4 +244,35 @@ export function callWorth(
   if (seat === s.dealer) score += 0.2 * style.dealerPriority
   score *= style.openCall * style.speed
   return score >= 0.7
+}
+
+/**
+ * 雀風による選び分け（脅威がないとき）。牌効率がほぼ同じ候補（同じシャンテン・評価差 1.5 枚分以内）の中だけで、
+ * 打点重視・安全牌の保持・牌効率／速度重視などの好みを反映する。明らかな悪手は選ばない。
+ */
+export function styleRefine(s: GameState, seat: number, legal: DiscardEval[]): DiscardEval {
+  const style = styleOf(s, seat)
+  const sorted = legal.slice().sort((a, b) => b.value - a.value)
+  const top = sorted[0]
+  const near = sorted.filter((e) => e.shanten === top.shanten && top.value - e.value <= 150)
+  if (near.length <= 1) return top
+  const vis = visibleCounts(s, seat)
+  const pts = near.map((e) => roughPoints(s, seat, e))
+  const avgPts = pts.reduce((a, b) => a + b, 0) / pts.length
+  let best = top
+  let bestScore = -Infinity
+  near.forEach((e, i) => {
+    const safeTile = e.kind >= 27 && vis[e.kind] >= 1
+    const score =
+      e.value +
+      (style.handValue - 1) * 0.25 * (pts[i] - avgPts) + // 打点が高く残る打牌を好む
+      (style.safeTileRetention - 1) * (safeTile ? -400 : 0) + // 安全牌を手に残す
+      ((style.tileEfficiency + style.speed) / 2 - 1) * e.ukeireTotal * 40 + // 受け入れの広さを好む
+      (style.handFlexibility - 1) * (e.quality?.goodTenpaiRate ?? 0.5) * 300 // 良形になりやすい形を好む
+    if (score > bestScore) {
+      bestScore = score
+      best = e
+    }
+  })
+  return best
 }

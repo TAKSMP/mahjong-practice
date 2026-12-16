@@ -10,7 +10,7 @@ import {
   type TurnAction,
 } from './game'
 import { threats } from './safety'
-import { callWorth, decidePushFold, riichiOrDama, roughPoints } from './pushFold'
+import { callWorth, decidePushFold, riichiOrDama, roughPoints, styleOf, styleRefine } from './pushFold'
 import { shanten } from './shanten'
 import { isDragon, isHonor, isYaochu, kindOf, suitOf, toCounts, type Kind, type Tile } from './tiles'
 
@@ -69,8 +69,10 @@ export function cpuTurnAction(s: GameState, seat: number, level: CpuLevel): Turn
   } else if (level === 'strong') {
     // つよい：和了の見込み×打点と、相手ごとの放銃の見込み×失点を比べて、押し引きを決める
     // 押し引きはリーチ者に対して計算する（鳴き・ダマの推定だけで降りると、和了を逃しすぎるため。自動対局で検証済み）
-    const ths = threats(s, seat).filter((t) => t.reason === 'riichi')
-    choice = ths.length ? decidePushFold(s, seat, evals, ths).best.e : legal.slice().sort((a, b) => b.value - a.value)[0]
+    // 守備志向の高い雀風（守備 1.1 以上）は、鳴き・ダマの相手にも少しだけ押し引きを計算する
+    const defensive = styleOf(s, seat).defense >= 1.1
+    const ths = threats(s, seat).filter((t) => t.reason === 'riichi' || (defensive && t.weight >= 0.6))
+    choice = ths.length ? decidePushFold(s, seat, evals, ths).best.e : styleRefine(s, seat, legal)
   } else {
     const rec = recommend(s, seat, evals)
     if (rec.mode === 'defend' && rec.attackBest.shanten >= 2) choice = rec.best
