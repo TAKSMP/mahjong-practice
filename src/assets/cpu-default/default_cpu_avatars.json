@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "kind": "default_cpu_cosmetic",
+  "difficultyIndependent": true,
+  "characters": [
+    {
+      "id": "cpu_01",
+      "name": "猫宮 まい",
+      "slug": "nekonomiya_mai",
+      "icon": "assets/cpu/default/icons/cpu_01.webp",
+      "card": "assets/cpu/default/cards/cpu_01.webp"
+    },
+    {
+      "id": "cpu_02",
+      "name": "水無月 すみれ",
+      "slug": "minazuki_sumire",
+      "icon": "assets/cpu/default/icons/cpu_02.webp",
+      "card": "assets/cpu/default/cards/cpu_02.webp"
+    },
+    {
+      "id": "cpu_03",
+      "name": "天野 ひより",
+      "slug": "amano_hiyori",
+      "icon": "assets/cpu/default/icons/cpu_03.webp",
+      "card": "assets/cpu/default/cards/cpu_03.webp"
+    },
+    {
+      "id": "cpu_04",
+      "name": "神崎 りん",
+      "slug": "kanzaki_rin",
+      "icon": "assets/cpu/default/icons/cpu_04.webp",
+      "card": "assets/cpu/default/cards/cpu_04.webp"
+    },
+    {
+      "id": "cpu_05",
+      "name": "桜沢 こはる",
+      "slug": "sakurazawa_koharu",
+      "icon": "assets/cpu/default/icons/cpu_05.webp",
+      "card": "assets/cpu/default/cards/cpu_05.webp"
+    },
+    {
+      "id": "cpu_06",
+      "name": "九条 ひかる",
+      "slug": "kujo_hikaru",
+      "icon": "assets/cpu/default/icons/cpu_06.webp",
+      "card": "assets/cpu/default/cards/cpu_06.webp"
+    },
+    {
+      "id": "cpu_07",
+      "name": "白石 つばき",
+      "slug": "shiraishi_tsubaki",
+      "icon": "assets/cpu/default/icons/cpu_07.webp",
+      "card": "assets/cpu/default/cards/cpu_07.webp"
+    },
+    {
+      "id": "cpu_08",
+      "name": "黒川 みお",
+      "slug": "kurokawa_mio",
+      "icon": "assets/cpu/default/icons/cpu_08.webp",
+      "card": "assets/cpu/default/cards/cpu_08.webp"
+    },
+    {
+      "id": "cpu_09",
+      "name": "風間 えいと",
+      "slug": "kazama_eito",
+      "icon": "assets/cpu/default/icons/cpu_09.webp",
+      "card": "assets/cpu/default/cards/cpu_09.webp"
+    },
+    {
+      "id": "cpu_10",
+      "name": "月島 さや",
+      "slug": "tsukishima_saya",
+      "icon": "assets/cpu/default/icons/cpu_10.webp",
+      "card": "assets/cpu/default/cards/cpu_10.webp"
+    }
+  ]
+}

@@ -274,7 +274,7 @@ export function GameEndOverlay({ s, onAgain, onTitle, onHide, onReport, onCoach 
           {f.order.map((seat, rank) => (
             <div key={seat} className={`final-row ${seat === 0 ? 'final-me' : ''}`}>
               <span className="final-rank">{rank + 1}位</span>
-              <span className="final-name">{s.players[seat].cpu ? <CpuAvatar className="final-ava" profileId={s.players[seat].cpu!.profileId} real={s.players[seat].cpu!.real} mark={s.players[seat].cpu!.icon} color={s.players[seat].cpu!.color} label={displayName(s, seat)} /> : null}{displayName(s, seat)}</span>
+              <span className="final-name">{s.players[seat].cpu ? <CpuAvatar className="final-ava" profileId={s.players[seat].cpu!.profileId} real={s.players[seat].cpu!.real} avatarId={s.players[seat].cpu!.avatarId} mark={s.players[seat].cpu!.icon} color={s.players[seat].cpu!.color} label={displayName(s, seat)} /> : null}{displayName(s, seat)}</span>
               <span className="final-score">{f.scores[seat]}</span>
               <span className={`final-pt ${f.points[seat] >= 0 ? 'plus' : 'minus'}`}>
                 {f.points[seat] >= 0 ? '+' : ''}

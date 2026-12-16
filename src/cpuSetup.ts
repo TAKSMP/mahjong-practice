@@ -3,6 +3,7 @@
 import type { CpuLevel } from './engine/ai'
 import { PROFILES, profileById, profileLabel } from './engine/cpuProfiles'
 import type { CpuIdentity } from './engine/game'
+import { defaultAvatarById, drawAvatars } from './defaultAvatars'
 
 export const CPU_SETUP_VERSION = 1
 const KEY = 'mj-practice:cpu-setup'
@@ -36,7 +37,7 @@ export function defaultSeat(level: CpuLevel = 'normal'): CpuSeatSetup {
 }
 
 export function defaultSetup(level: CpuLevel = 'normal'): CpuSetup {
-  return { version: CPU_SETUP_VERSION, realNames: false, seats: { 1: defaultSeat(level), 2: defaultSeat(level), 3: defaultSeat(level) } }
+  return { version: CPU_SETUP_VERSION, realNames: true, seats: { 1: defaultSeat(level), 2: defaultSeat(level), 3: defaultSeat(level) } }
 }
 
 const LEVELS: CpuLevel[] = ['weak', 'normal', 'strong']
@@ -46,7 +47,8 @@ export function normalizeSetup(raw: unknown, fallbackLevel: CpuLevel = 'normal')
   const base = defaultSetup(fallbackLevel)
   if (!raw || typeof raw !== 'object') return base
   const r = raw as Partial<CpuSetup>
-  const out: CpuSetup = { version: CPU_SETUP_VERSION, realNames: r.realNames === true, seats: { ...base.seats } }
+  // プロ雀士モデルは実名表記のみ（匿名表記は廃止）
+  const out: CpuSetup = { version: CPU_SETUP_VERSION, realNames: true, seats: { ...base.seats } }
   for (const seat of [1, 2, 3] as CpuSeat[]) {
     const s = (r.seats as Record<string, Partial<CpuSeatSetup>> | undefined)?.[seat]
     if (!s || typeof s !== 'object') continue
@@ -141,11 +143,12 @@ export function applyPreset(cur: CpuSetup, preset: Preset, rnd: () => number = M
 }
 
 /** 対局に渡す CPU の名前・アイコン・強さ（風とは別に、席ごとに持つ） */
-export function toIdentity(setup: CpuSetup, seat: CpuSeat): CpuIdentity {
+export function toIdentity(setup: CpuSetup, seat: CpuSeat, avatars?: SeatAvatars): CpuIdentity {
   const s = setup.seats[seat]
   const p = profileById(s.profileId)
   const name = s.customName.trim() || profileLabel(p, setup.realNames)
-  return { profileId: p.id, level: p.pro ? 'strong' : s.level, name, icon: s.icon || p.avatar.mark, color: p.avatar.color, pro: p.pro, real: p.pro && setup.realNames && !s.icon }
+  const avatarId = !p.pro && !s.icon ? avatars?.[seat] : undefined
+  return { profileId: p.id, level: p.pro ? 'strong' : s.level, name, icon: s.icon || p.avatar.mark, color: p.avatar.color, pro: p.pro, real: p.pro && setup.realNames && !s.icon, avatarId }
 }
 
 const LEVEL_JP: Record<CpuLevel, string> = { weak: 'よわい', normal: 'ふつう', strong: 'つよい' }
@@ -194,4 +197,14 @@ export function saveFavorites(ids: string[]) {
   } catch {
     /* noop */
   }
+}
+
+/** 標準CPUの見た目の割り当て（席ごと）。3席に別々のキャラクターを引いておき、標準CPUの席だけが使う */
+export type SeatAvatars = Record<CpuSeat, string>
+export function drawSeatAvatars(rnd: () => number = Math.random): SeatAvatars {
+  const [a, b, c] = drawAvatars(3, rnd)
+  return { 1: a, 2: b, 3: c }
+}
+export function avatarName(id: string | undefined): string | undefined {
+  return defaultAvatarById(id)?.name
 }

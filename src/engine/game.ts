@@ -47,6 +47,8 @@ export interface CpuIdentity {
   pro: boolean
   /** 実名表示で始めた対局か（画像の表示に使う。AI の判断には使わない） */
   real?: boolean
+  /** 標準CPUの見た目（cpu_01 など）。対局の開始時に決め、局が進んでも変えない。AI の判断には使わない */
+  avatarId?: string
 }
 
 export interface Player {

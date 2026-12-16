@@ -18,6 +18,9 @@ import {
   type CpuSeat,
   type CpuSetup,
   type Preset,
+  type SeatAvatars,
+  avatarName,
+  drawSeatAvatars,
 } from '../cpuSetup'
 import garden from '../lobby-assets/garden.webp'
 import { CpuAvatar, HAS_PRO_IMAGES, proAvatarUrl, proCardUrl } from '../components/CpuAvatar'
@@ -45,7 +48,7 @@ interface Props {
   rules: Rules
   onRules: (r: Rules) => void
   onBack: () => void
-  onStart: (setup: CpuSetup) => void
+  onStart: (setup: CpuSetup, avatars: SeatAvatars) => void
 }
 
 export function CpuSetupScreen({ initial, rules, onRules, onBack, onStart }: Props) {
@@ -54,6 +57,8 @@ export function CpuSetupScreen({ initial, rules, onRules, onBack, onStart }: Pro
   const [iconFor, setIconFor] = useState<CpuSeat | null>(null)
   const [editName, setEditName] = useState<CpuSeat | null>(null)
   const [tables, setTables] = useState(false)
+  // 標準CPUの見た目：この画面を開いたときに1回だけ抽選し、そのまま対局へ引き継ぐ（再描画では変わらない）
+  const [avatars, setAvatars] = useState<SeatAvatars>(() => drawSeatAvatars())
   const hasLast = !!loadLastSetup()
 
   useEffect(() => saveSetup(setup), [setup])
@@ -82,10 +87,9 @@ export function CpuSetupScreen({ initial, rules, onRules, onBack, onStart }: Pro
             </button>
           ))}
         </div>
-        <label className="cs-real">
-          <input type="checkbox" checked={setup.realNames} onChange={(e) => setSetup({ ...setup, realNames: e.target.checked })} />
-          プロ雀士名で表示
-        </label>
+        {CPU_SEATS.some((seat) => !profileById(setup.seats[seat].profileId).pro) ? (
+          <button type="button" className="cs-reroll" onClick={() => { tap(); setAvatars(drawSeatAvatars()) }}>🎲 標準CPUの見た目</button>
+        ) : null}
       </header>
 
       <nav className="cs-presets" aria-label="一括設定">
@@ -111,13 +115,15 @@ export function CpuSetupScreen({ initial, rules, onRules, onBack, onStart }: Pro
           const name = conf.customName.trim() || profileLabel(prof, setup.realNames)
           const bars = prof.pro ? tendencyValues(prof) : radarValues(prof, conf.level)
           const keys = prof.pro ? TENDENCY_KEYS : RADAR_KEYS
+          const avId = !prof.pro && !conf.icon ? avatars[seat] : undefined
+          const seatImg = proAvatarUrl(prof.id, prof.pro && !conf.icon, avId)
           return (
             <section key={seat} className={`cs-card ${prof.pro ? 'is-pro' : ''}`} style={{ '--i': idx, '--cs-color': prof.avatar.color } as CSSProperties}>
               <div className="cs-seat">{SEAT_LABEL[seat]}</div>
               <div className="cs-who">
-                <button type="button" className={`cs-ava ${proAvatarUrl(prof.id, prof.pro && setup.realNames && !conf.icon) ? 'has-img' : ''}`} onClick={() => { tap(); setIconFor(iconFor === seat ? null : seat) }} aria-label="アイコンを変える">
-                  {proAvatarUrl(prof.id, prof.pro && setup.realNames && !conf.icon) ? (
-                    <CpuAvatar className="cs-ava-img" profileId={prof.id} real mark={prof.avatar.mark} color={prof.avatar.color} label={name} />
+                <button type="button" className={`cs-ava ${seatImg ? 'has-img' : ''}`} onClick={() => { tap(); setIconFor(iconFor === seat ? null : seat) }} aria-label="アイコンを変える">
+                  {seatImg ? (
+                    <CpuAvatar className="cs-ava-img" profileId={prof.id} real={prof.pro} avatarId={avId} mark={prof.avatar.mark} color={prof.avatar.color} label={name} />
                   ) : (
                     conf.icon || prof.avatar.mark
                   )}
@@ -138,7 +144,7 @@ export function CpuSetupScreen({ initial, rules, onRules, onBack, onStart }: Pro
                       {name}<span aria-hidden="true"> ✎</span>
                     </button>
                   )}
-                  <div className="cs-style">{prof.pro && !setup.realNames ? prof.tags.join('・') : prof.style}</div>
+                  <div className="cs-style">{prof.pro ? prof.style : avId ? `見た目：${avatarName(avId)}` : prof.style}</div>
                 </div>
               </div>
               <p className="cs-desc">{prof.description}</p>
@@ -188,8 +194,8 @@ export function CpuSetupScreen({ initial, rules, onRules, onBack, onStart }: Pro
       </main>
 
       <footer className="cs-foot">
-        <p className="cs-note">{anyPro || setup.realNames ? PROFILE_DISCLAIMER : '「キャラクター変更」で、雀風の違うCPUを選べます。強さ・表示名・アイコンも席ごとに変えられます。'}</p>
-        <button type="button" className="cs-start" onClick={() => { playSound('gameStart'); onStart(setup) }}>
+        <p className="cs-note">{anyPro ? PROFILE_DISCLAIMER : '「キャラクター変更」で、雀風の違うCPUを選べます。強さ・表示名・アイコンも席ごとに変えられます。'}</p>
+        <button type="button" className="cs-start" onClick={() => { playSound('gameStart'); onStart(setup, avatars) }}>
           対局開始 ▶
         </button>
       </footer>
@@ -243,7 +249,7 @@ function CharacterPicker({ seat, current, realNames, onPick, onClose }: { seat: 
     return !q.trim() || name.includes(q.trim())
   })
   // 実名表示＋画像入りの版では、名前入りのカード画像で選ぶ（1ページ 10 名）
-  const cardMode = realNames && HAS_PRO_IMAGES
+  const cardMode = HAS_PRO_IMAGES
   const per = cardMode ? 10 : PER_PAGE
   const pages = Math.max(1, Math.ceil(list.length / per))
   const pg = Math.min(page, pages - 1)

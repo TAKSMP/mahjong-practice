@@ -18,7 +18,7 @@ import { SettingsScreen } from './screens/SettingsScreen'
 import { TitleScreen } from './screens/TitleScreen'
 import { CpuSetupScreen } from './screens/CpuSetupScreen'
 import { proAvatarUrl } from './components/CpuAvatar'
-import { CPU_SEATS, loadLastSetup, loadSetup, saveLastSetup, toIdentity, type CpuSetup } from './cpuSetup'
+import { CPU_SEATS, drawSeatAvatars, loadLastSetup, loadSetup, saveLastSetup, toIdentity, type CpuSetup, type SeatAvatars } from './cpuSetup'
 import {
   EMPTY_STATS,
   loadRules,
@@ -72,13 +72,14 @@ export function App() {
   useEffect(() => saveQuizProgress(quiz), [quiz])
   useEffect(() => saveReports(reports), [reports])
 
-  const startNew = (setup: CpuSetup) => {
+  const startNew = (setup: CpuSetup, avatars: SeatAvatars = drawSeatAvatars()) => {
     const g = createGame(rules)
     // 席ごとの CPU（キャラクター・強さ・名前・アイコン）。風は局ごとに変わるので別管理
-    for (const seat of CPU_SEATS) g.players[seat].cpu = toIdentity(setup, seat)
+    // 標準CPUの見た目は、新しい対局ごとに抽選する（対局の乱数とは別）。局が進んでも変えない
+    for (const seat of CPU_SEATS) g.players[seat].cpu = toIdentity(setup, seat, avatars)
     // 選んだ3名の画像を先に読み込んでおく（実名表示・画像入りの版だけ）
     for (const seat of CPU_SEATS) {
-      const u = proAvatarUrl(g.players[seat].cpu?.profileId, g.players[seat].cpu?.real)
+      const u = proAvatarUrl(g.players[seat].cpu?.profileId, g.players[seat].cpu?.real, g.players[seat].cpu?.avatarId)
       if (u) new Image().src = u
     }
     saveLastSetup(setup)

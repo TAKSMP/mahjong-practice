@@ -32,8 +32,8 @@ describe('CPU設定', () => {
   it('表示名はIDと分離：匿名表記と実名表記で名前だけが変わる', () => {
     const s = defaultSetup()
     s.seats[3] = withProfile(s.seats[3], 'kurosawa')
-    expect(toIdentity(s, 3)).toMatchObject({ profileId: 'kurosawa_saki', name: '門前高打点型', level: 'strong' })
-    expect(toIdentity({ ...s, realNames: true }, 3).name).toBe('黒沢咲モデル')
+    expect(toIdentity(s, 3)).toMatchObject({ profileId: 'kurosawa_saki', name: '黒沢咲モデル', level: 'strong' }) // 実名表記のみ
+    expect(toIdentity({ ...s, realNames: false }, 3).name).toBe('門前高打点型')
     s.seats[3].customName = 'サキ'
     expect(toIdentity(s, 3).name).toBe('サキ')
   })

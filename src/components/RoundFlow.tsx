@@ -193,7 +193,7 @@ function WinPanel({ s, win, index, total, onNext, onDetails }: { s: GameState; w
         <div className="fx-band-inner">
           <div className="fx-winner">
             <div className={`fx-winner-call ${tsumo ? 'fx-emblem-tsumo' : 'fx-emblem-ron'}`}>{tsumo ? 'ツモ' : 'ロン'}</div>
-            <div className="fx-winner-name">{s.players[win.winner].cpu ? <CpuAvatar className="final-ava big" profileId={s.players[win.winner].cpu!.profileId} real={s.players[win.winner].cpu!.real} mark={s.players[win.winner].cpu!.icon} color={s.players[win.winner].cpu!.color} label={displayName(s, win.winner)} /> : null}{displayName(s, win.winner)}</div>
+            <div className="fx-winner-name">{s.players[win.winner].cpu ? <CpuAvatar className="final-ava big" profileId={s.players[win.winner].cpu!.profileId} real={s.players[win.winner].cpu!.real} avatarId={s.players[win.winner].cpu!.avatarId} mark={s.players[win.winner].cpu!.icon} color={s.players[win.winner].cpu!.color} label={displayName(s, win.winner)} /> : null}{displayName(s, win.winner)}</div>
             {!tsumo ? <div className="fx-winner-from">{displayName(s, win.from!)}から</div> : null}
             {total > 1 ? <div className="fx-winner-count">{index + 1} / {total}</div> : null}
           </div>
@@ -320,7 +320,7 @@ function ScoreTransfer({ s, onNext, onDetails }: { s: GameState; onNext: () => v
         const rest = Math.round(delta * (1 - progress))
         return (
           <div key={i} className={`fx-seat-score fx-seat-score-${i} ${i === 0 ? 'fx-self' : ''}`} style={pos(SCORE_POS[i])}>
-            <small className="fx-seat-name">{displayName(s, i)}</small>
+            <small className="fx-seat-name">{s.players[i].cpu ? <CpuAvatar className="final-ava sm" profileId={s.players[i].cpu!.profileId} real={s.players[i].cpu!.real} avatarId={s.players[i].cpu!.avatarId} mark={s.players[i].cpu!.icon} color={s.players[i].cpu!.color} label={displayName(s, i)} /> : null}{displayName(s, i)}</small>
             <div className="fx-seat-row">
               <b key={`${rank}-${rankHidden}`} className={`fx-rank ${rankHidden ? 'fx-rank-hide' : ''} ${step >= 4 && newRank !== oldRank ? 'fx-rank-change' : ''}`}>
                 {rank}
@@ -402,7 +402,7 @@ export function FinalFlow({ s, details, onAgain, onTitle, onReport, onCoach }: {
               {i + 1}
               <small>位</small>
             </b>
-            <span className="fx-final-name">{s.players[seat].cpu ? <CpuAvatar className="final-ava" profileId={s.players[seat].cpu!.profileId} real={s.players[seat].cpu!.real} mark={s.players[seat].cpu!.icon} color={s.players[seat].cpu!.color} label={displayName(s, seat)} /> : null}{displayName(s, seat)}</span>
+            <span className="fx-final-name">{s.players[seat].cpu ? <CpuAvatar className="final-ava" profileId={s.players[seat].cpu!.profileId} real={s.players[seat].cpu!.real} avatarId={s.players[seat].cpu!.avatarId} mark={s.players[seat].cpu!.icon} color={s.players[seat].cpu!.color} label={displayName(s, seat)} /> : null}{displayName(s, seat)}</span>
             <strong>{f.scores[seat]}</strong>
             <em className={f.points[seat] >= 0 ? 'fx-positive' : 'fx-negative'}>
               {f.points[seat] >= 0 ? '+' : ''}
