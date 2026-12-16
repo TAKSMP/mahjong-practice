@@ -184,15 +184,19 @@ export function decidePushFold(s: GameState, seat: number, evals: DiscardEval[],
   // 方針の名前
   let strategy: Strategy
   const why: string[] = []
+  const minDeal = Math.min(...scores.map((x) => x.dealIn))
   if (threatsList.length === 0) {
     strategy = best.e.shanten <= 1 ? '積極攻撃' : '攻撃優先'
     why.push('他家に目立った脅威がないので、手を進めることを最優先にします。')
+  } else if (best.dealIn <= minDeal + 0.002 && best.e.shanten > attackBest.e.shanten) {
+    strategy = 'ベタオリ'
+    why.push('手が遠いか安いわりに、押すと危険な牌を何枚も切ることになるので、降りるほうが得です。')
+  } else if (best.dealIn <= minDeal + 0.002 && best.e.shanten >= 2) {
+    strategy = '守備優先'
+    why.push('手がまだ遠いので、安全な牌を切りながら様子を見ます（手を進める牌と安全な牌が同じなら、それを選びます）。')
   } else if (best.e === attackBest.e) {
     strategy = best.dealIn > 0.04 ? '積極攻撃' : '攻撃優先'
     why.push(`和了の見込み×打点（${best.points}点前後）が、放銃の危険を上回ると判断しました。`)
-  } else if (best.e === safest.e && best.e.shanten > attackBest.e.shanten) {
-    strategy = 'ベタオリ'
-    why.push('手が遠いか安いわりに、押すと危険な牌を何枚も切ることになるので、降りるほうが得です。')
   } else if (best.e.shanten === attackBest.e.shanten) {
     strategy = '回し打ち'
     why.push('手の形は保ちつつ、より安全な牌を選びます。')

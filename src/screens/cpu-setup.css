@@ -86,8 +86,8 @@
 .cs-icons button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #ffffff40; background: #ffffff12; font-size: 1.1em; }
 .cs-icons button.on { border-color: var(--gold); background: #e8c98a44; }
 
-.cs-foot { display: flex; align-items: center; gap: 12px; min-height: 0; }
-.cs-note { margin: 0; flex: 1; font-size: .74em; line-height: 1.35; color: #cfc6b2; }
+.cs-root .cs-foot { display: flex; align-items: center; gap: 12px; min-height: 0; }
+.cs-root .cs-note { margin: 0; flex: 1; font-size: .74em; line-height: 1.35; color: #cfc6b2; }
 .cs-root .cs-start {
   flex: none; min-height: 40px; padding: .35em 1.6em; border-radius: 999px; border: 1px solid #fff3c9;
   background: linear-gradient(#f3d58f, #c08a36); color: #2a1604; font-weight: 900; font-size: 1.1em; letter-spacing: .08em;
@@ -127,7 +127,7 @@
 .cs-item-main small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cs-fav { flex: none; width: 36px; border: 0; background: none; font-size: 1.15em; color: #c9b88f; }
 .cs-fav.on { color: #f5c542; }
-.cs-empty { grid-column: 1 / -1; text-align: center; opacity: .7; }
+.cs-root .cs-empty { grid-column: 1 / -1; text-align: center; opacity: .7; }
 .cs-pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px 8px; font-size: .8em; flex: none; }
 .cs-pager button { min-height: 30px; padding: .2em .9em; border-radius: 8px; border: 1px solid #ffffff30; background: #ffffff10; }
 .cs-pager button:disabled { opacity: .35; }

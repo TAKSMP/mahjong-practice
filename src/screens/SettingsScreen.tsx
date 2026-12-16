@@ -127,14 +127,25 @@ export function SettingsScreen({ rules, settings, onRules, onSettings, onBack }:
           desc="対局中に、手牌や河の形に合わせた解説を自動で出します。「通常対局」は自動のポップアップを出しません（右の📘ボタンでいつでも確認できます）"
           value={settings.coachMode}
           options={[
-            { v: 'normal', label: '通常対局' },
-            { v: 'beginner', label: '初心者' },
-            { v: 'intermediate', label: '中級者' },
-            { v: 'advanced', label: '上級者' },
+            { v: 'normal', label: '通常対局（自動なし）' },
+            { v: 'beginner', label: '初級サポート' },
+            { v: 'intermediate', label: '中級サポート' },
+            { v: 'advanced', label: '上級サポート' },
             { v: 'mistakes', label: 'ミス指摘' },
-            { v: 'review', label: '対局後復習' },
+            { v: 'review', label: '実戦モード（終局後に振り返り）' },
           ]}
           onChange={(v) => st('coachMode', v)}
+        />
+        <Choice
+          label="通知の頻度"
+          desc="少なめ：重要な局面だけ（1回に1件）／ふつう／多め：学べる局面を積極的に出します。同じ内容は続けて出しません"
+          value={settings.coachFreq ?? 'normal'}
+          options={[
+            { v: 'low', label: '少なめ' },
+            { v: 'normal', label: 'ふつう' },
+            { v: 'high', label: '多め' },
+          ]}
+          onChange={(v) => st('coachFreq', v)}
         />
         <Choice
           label="解説のタイミング"

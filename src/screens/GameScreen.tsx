@@ -18,6 +18,8 @@ import {
 import { autoStep } from '../engine/controller'
 import { cpuThink, type Thought } from '../engine/telepathy'
 import { TelepathyBubble, tpJustDragged } from '../components/TelepathyBubble'
+import { AiMonitor } from '../components/AiMonitor'
+import { reviewPushFold } from '../learn/pushFoldReview'
 import {
   applyTurnAction,
   canDiscard,
@@ -145,6 +147,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
   const [guide, setGuide] = useState<GuideTerm | null>(null)
   // 卓の代わりに「狙える役」の一覧を出す
   const [aimView, setAimView] = useState(false)
+  const [supportTab, setSupportTab] = useState<'hint' | 'ai'>('hint')
   // 結果画面を隠して、最後の卓（河）を見る
   const [hideResult, setHideResult] = useState(false)
   // 結果画面で再開した局は、成績を二重に数えない
@@ -398,7 +401,16 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
     pushUndo()
     let fb: Feedback | null = null
     // ヒントの設定に関係なく、AI分析レポートのために評価は記録する
-    if (!st.players[0].riichi) fb = discardFeedback(st, 0, tile, riichi, settings.policy)
+    if (!st.players[0].riichi) {
+      fb = discardFeedback(st, 0, tile, riichi, settings.policy)
+      // リーチを受けているときは、押し引きの判断も一緒に振り返る（打牌した時点の情報だけで評価）
+      const pfn = reviewPushFold(st, tile)
+      if (fb && pfn) {
+        // 押しすぎ・降りすぎは、牌効率が良くても振り返りの対象にする（AI分析レポートの重要局面に残る）
+        const worse = pfn.kind !== 'ok' && (fb.verdict === 'best' || fb.verdict === 'good')
+        fb = { ...fb, verdict: worse ? 'soso' : fb.verdict, title: worse ? (pfn.kind === 'pushTooMuch' ? '押しすぎに注意' : '降りすぎかも') : fb.title, lines: [...fb.lines, pfn.text] }
+      }
+    }
     const source = document.querySelector<HTMLElement>(`.game [data-hand-id="${tile}"] .tile`)
     if (source) flight.current = { tile, source: source.getBoundingClientRect(), node: source.cloneNode(true) as HTMLElement }
     const handBefore = st.players[0].hand.slice()
@@ -912,6 +924,11 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
           onTouchStart={(e) => { coachTouch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY } }}
           onTouchEnd={(e) => { const start = coachTouch.current; coachTouch.current = null; const end = e.changedTouches[0]; if (start && end.clientX - start.x > 55 && Math.abs(end.clientY - start.y) < 50) setCoachOpen(false) }}>
           <div className="wide-coach-title">打ち筋サポート <button className="coach-close" onClick={() => setCoachOpen(false)} aria-label="サポートを閉じる">×</button></div>
+          <div className="coach-tabs" role="tablist">
+            <button role="tab" aria-selected={supportTab === 'hint'} className={supportTab === 'hint' ? 'on' : ''} onClick={() => setSupportTab('hint')}>ヒント</button>
+            <button role="tab" aria-selected={supportTab === 'ai'} className={supportTab === 'ai' ? 'on' : ''} onClick={() => setSupportTab('ai')}>🧠 AI思考</button>
+          </div>
+          {supportTab === 'ai' ? <AiMonitor s={s} ver={ver} /> : (<>
         <div className="hint-switch">
           {(['before', 'after', 'off'] as HintMode[]).map((m) => (
             <button key={m} className={hintMode === m ? 'on' : ''} onClick={() => setHintMode(m)}>
@@ -939,6 +956,7 @@ export function GameScreen({ initial, settings, onSettingsChange, onExit, onNewG
           {aimView && hintMode !== 'off' && !isEnd ? <AimPanel s={s} onClose={() => setAimView(false)} /> : (
             <div className="panel-wrap">{panel ?? <div className="wide-coach-empty">{hintMode === 'off' ? 'サポートなしで対局中' : '相手の打牌を待っています。'}</div>}</div>
           )}
+          </>)}
         </aside>
         <div className="actions">
           {buttons}

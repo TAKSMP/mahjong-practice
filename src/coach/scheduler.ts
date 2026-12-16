@@ -13,6 +13,8 @@ export interface CoachPrefs {
   offCategories: CoachCategory[]
   /** 打つ前のヒント・打った後の解説 */
   when: 'before' | 'after' | 'both'
+  /** 通知の頻度：少なめ＝重要な局面だけ／ふつう／多め＝学べる局面を積極的に */
+  freq?: 'low' | 'normal' | 'high'
 }
 
 export interface SchedulerState {
@@ -39,6 +41,7 @@ export function allowed(m: CoachMatch, prefs: CoachPrefs, store: CoachStore): bo
   if (store.muted.includes(m.ruleId)) return false
   const r = ruleOf(m.ruleId)
   const diff = r?.difficulty ?? 1
+  if (prefs.freq === 'low' && !critical(m) && m.importance < 4) return false
   if (prefs.mode === 'mistakes') return critical(m)
   if (prefs.mode === 'beginner') return (diff <= 1 && m.importance >= 2) || critical(m)
   if (prefs.mode === 'intermediate') return diff <= 2 && (m.importance >= 2 || critical(m))
@@ -63,16 +66,17 @@ export function pick(ms: CoachMatch[], prefs: CoachPrefs, store: CoachStore, st:
     if (seenKeys.has(m.dedupeKey)) continue
     // 同じ内容は、しばらく（打牌6回）出さない。重大なものは2回
     const lastKey = st.shownAt.get(m.dedupeKey)
-    const gapKey = critical(m) ? 2 : 6
+    const f = prefs.freq === 'low' ? 2 : prefs.freq === 'high' ? 0.5 : 1
+    const gapKey = critical(m) ? 2 : Math.round(6 * f)
     if (lastKey !== undefined && st.clock - lastKey < gapKey) continue
     // ルールごとのクールダウン（習得済みは3倍に延ばす）
     const r = ruleOf(m.ruleId)
-    const cd = (r?.cooldown ?? 0) * (level === 'mastered' ? 3 : 1)
+    const cd = (r?.cooldown ?? 0) * (level === 'mastered' ? 3 : 1) * f
     const lastRule = st.ruleAt.get(m.ruleId)
     if (!critical(m) && lastRule !== undefined && st.clock - lastRule < cd) continue
     seenKeys.add(m.dedupeKey)
     out.push(m)
-    if (out.length >= 3) break
+    if (out.length >= (prefs.freq === 'low' ? 1 : 3)) break
   }
   return out
 }

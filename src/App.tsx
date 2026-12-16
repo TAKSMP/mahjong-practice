@@ -18,6 +18,7 @@ import { SettingsScreen } from './screens/SettingsScreen'
 import { TitleScreen } from './screens/TitleScreen'
 import { CpuSetupScreen } from './screens/CpuSetupScreen'
 import { proAvatarUrl } from './components/CpuAvatar'
+import { recordGame, recordRound } from './stats/cpuStats'
 import { CPU_SEATS, drawSeatAvatars, loadLastSetup, loadSetup, saveLastSetup, toIdentity, type CpuSetup, type SeatAvatars } from './cpuSetup'
 import {
   EMPTY_STATS,
@@ -107,6 +108,7 @@ export function App() {
   }
 
   const onRoundFinished = (s: GameState, fb: Feedback[]) => {
+    recordRound(s)
     setStats((st) => {
       const n = structuredClone(st)
       n.rounds++
@@ -123,6 +125,7 @@ export function App() {
   }
 
   const onGameFinished = (s: GameState) => {
+    recordGame(s)
     const order = s.final?.order ?? ranking(s)
     setStats((st) => {
       const n = structuredClone(st)

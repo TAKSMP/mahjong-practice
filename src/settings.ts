@@ -40,6 +40,8 @@ export interface AppSettings {
   coachPause: boolean
   /** 学習コーチ：打つ前のヒント／打った後の解説 */
   coachWhen: 'before' | 'after' | 'both'
+  /** 学習コーチ：通知の頻度 */
+  coachFreq: 'low' | 'normal' | 'high'
   /** 効果音 */
   se: boolean
   /** 効果音の大きさ（0〜100） */
@@ -63,6 +65,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   showEff: true,
   coachEnabled: true,
   coachMode: 'intermediate',
+  coachFreq: 'normal',
   coachOff: [],
   coachPause: false,
   coachWhen: 'both',

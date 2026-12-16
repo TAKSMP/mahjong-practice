@@ -53,7 +53,7 @@ export function useCoach(
   // 対局ごとの復習の記録のまとまり（この画面を開いた時刻）
   const gameId = useRef(Date.now())
   const selectShownAt = useRef(-1)
-  const prefs: CoachPrefs = { mode: settings.coachMode, offCategories: settings.coachOff, when: settings.coachWhen }
+  const prefs: CoachPrefs = { mode: settings.coachMode, offCategories: settings.coachOff, when: settings.coachWhen, freq: settings.coachFreq ?? 'normal' }
   const prefsRef = useRef(prefs)
   prefsRef.current = prefs
   const enabled = settings.coachEnabled !== false

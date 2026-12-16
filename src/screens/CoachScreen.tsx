@@ -1,5 +1,6 @@
 // 学習記録（コーチ）：習得状況・パターン一覧・間違えた場面の再出題・対局の復習
 
+import { CpuStatsTab } from './CpuStatsTab'
 import { useMemo, useState } from 'react'
 import { TileView } from '../components/Tile'
 import { COACH_CATEGORIES } from '../coach/categories'
@@ -8,7 +9,7 @@ import { loadCoachStore, saveCoachStore, type CoachStore, type MistakeRecord, ty
 import type { CoachCategory } from '../coach/types'
 import { kindLabel } from '../engine/tiles'
 
-export type CoachTab = 'status' | 'patterns' | 'quiz' | 'review'
+export type CoachTab = 'status' | 'patterns' | 'quiz' | 'review' | 'cpustats'
 
 interface Props {
   initialTab?: CoachTab
@@ -20,6 +21,7 @@ const TABS: { id: CoachTab; label: string }[] = [
   { id: 'patterns', label: 'パターン一覧' },
   { id: 'quiz', label: '間違えた場面' },
   { id: 'review', label: '対局の復習' },
+  { id: 'cpustats', label: 'CPU戦績' },
 ]
 const BASIS_JP = { rule: 'ルール', calc: '計算', heuristic: '経験則' } as const
 const fmtDate = (t: number) => {
@@ -313,6 +315,7 @@ export function CoachScreen({ initialTab = 'status', onBack }: Props) {
       {tab === 'patterns' ? <PatternsTab store={store} category={category} setCategory={setCategory} /> : null}
       {tab === 'quiz' ? <QuizTab store={store} onStore={update} /> : null}
       {tab === 'review' ? <ReviewTab store={store} /> : null}
+      {tab === 'cpustats' ? <CpuStatsTab /> : null}
       <div className="cs-foot">
         {confirm ? (
           <>

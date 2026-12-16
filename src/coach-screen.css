@@ -62,3 +62,14 @@
 .cs-rv-cat { font-size:11px; color:var(--muted); } .cs-rv-title { font-size:13px; font-weight:700; }
 .cs-rv-body { padding:0 10px 8px; font-size:12.5px; line-height:1.6; } .cs-rv-body p { margin:3px 0; }
 .cs-foot { margin-top:16px; font-size:12px; color:var(--muted); display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+
+/* CPU戦績 */
+.cpu-stats-table { display: grid; gap: 2px; overflow-x: auto; font-size: .85em; }
+.cpu-stats-table .row { display: grid; grid-template-columns: minmax(10em, 1.8fr) repeat(10, minmax(3.6em, 1fr)); gap: 4px; align-items: center; padding: 4px 6px; border-radius: 6px; background: #ffffff0a; min-width: 760px; }
+.cpu-stats-table .row.head { background: transparent; font-weight: 700; color: #e8c98a; }
+.cpu-stats-table .row.me { background: #e8c98a1f; }
+.cpu-stats-table .nm { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.cpu-stats-table .unstable { font-size: .75em; color: #ffcf8a; }
+.cpu-stats-foot { margin-top: 8px; display: flex; gap: 8px; align-items: center; }
+.cpu-stats-foot button { min-height: 32px; padding: .2em .9em; border-radius: 8px; border: 1px solid #ffffff40; background: #ffffff12; color: inherit; font: inherit; }
+.cpu-stats .cs-hint { font-size: .85em; opacity: .85; margin: 6px 0; line-height: 1.5; }
