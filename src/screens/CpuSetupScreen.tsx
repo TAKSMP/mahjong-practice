@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import type { CpuLevel } from '../engine/ai'
-import { condSummary, PROFILES, PROFILE_DISCLAIMER, RADAR_KEYS, TENDENCY_KEYS, profileById, profileLabel, radarValues, tendencyValues } from '../engine/cpuProfiles'
+import { PROFILES, PROFILE_DISCLAIMER, RADAR_KEYS, TENDENCY_KEYS, profileById, profileLabel, radarValues, tendencyValues } from '../engine/cpuProfiles'
 import type { Rules } from '../engine/rules'
 import {
   CPU_SEATS,
@@ -23,6 +23,7 @@ import {
   drawSeatAvatars,
 } from '../cpuSetup'
 import garden from '../lobby-assets/garden.webp'
+import { DEFAULT_AVATARS } from '../defaultAvatars'
 import { CpuAvatar, HAS_PRO_IMAGES, proAvatarUrl, proCardUrl } from '../components/CpuAvatar'
 import { playSound } from '../sound'
 import './cpu-setup.css'
@@ -57,7 +58,7 @@ export function CpuSetupScreen({ initial, rules, onRules, onBack, onStart }: Pro
   const [iconFor, setIconFor] = useState<CpuSeat | null>(null)
   const [editName, setEditName] = useState<CpuSeat | null>(null)
   const [tables, setTables] = useState(false)
-  // 標準CPUの見た目：この画面を開いたときに1回だけ抽選し、そのまま対局へ引き継ぐ（再描画では変わらない）
+  // 標準AIの見た目：この画面を開いたときに抽選し、「キャラクター変更」で席ごとに選び直せる
   const [avatars, setAvatars] = useState<SeatAvatars>(() => drawSeatAvatars())
   const hasLast = !!loadLastSetup()
 
@@ -87,9 +88,6 @@ export function CpuSetupScreen({ initial, rules, onRules, onBack, onStart }: Pro
             </button>
           ))}
         </div>
-        {CPU_SEATS.some((seat) => !profileById(setup.seats[seat].profileId).pro) ? (
-          <button type="button" className="cs-reroll" onClick={() => { tap(); setAvatars(drawSeatAvatars()) }}>🎲 標準CPUの見た目</button>
-        ) : null}
       </header>
 
       <nav className="cs-presets" aria-label="一括設定">
@@ -144,11 +142,10 @@ export function CpuSetupScreen({ initial, rules, onRules, onBack, onStart }: Pro
                       {name}<span aria-hidden="true"> ✎</span>
                     </button>
                   )}
-                  <div className="cs-style">{prof.pro ? prof.style : avId ? `見た目：${avatarName(avId)}` : prof.style}</div>
+                  <div className="cs-style">{prof.pro ? prof.style : avId ? avatarName(avId) : prof.style}</div>
                 </div>
               </div>
-              <p className="cs-desc">{prof.description}</p>
-              {prof.pro ? <div className="cs-tend-note" title={condSummary(prof).length ? `条件別の傾向：${condSummary(prof).join('・')}` : undefined}>雀風の傾向（{prof.source === 'mleague_kifu' ? 'Mリーグ牌譜から較正・中央＝30名平均' : '牌譜なし・仮説のみ'}）{prof.tuned ? <b className="cs-tuned">★この端末で調整中</b> : null}{condSummary(prof).length ? <span className="cs-cond">・{condSummary(prof)[0]}</span> : null}</div> : null}
+              {prof.pro ? (prof.tuned ? <div className="cs-tend-note"><b className="cs-tuned">★この端末で調整中</b></div> : null) : <p className="cs-desc">{prof.description}</p>}
               <div className={`cs-bars ${prof.pro ? 'is-tend' : ''}`} aria-label={prof.pro ? '雀風の傾向（牌譜より・30名平均が中央）' : 'CPUの能力値'}>
                 {keys.map((k, i) => (
                   <div key={k.key} className="cs-bar">
@@ -205,7 +202,9 @@ export function CpuSetupScreen({ initial, rules, onRules, onBack, onStart }: Pro
           seat={picker}
           current={setup.seats[picker].profileId}
           realNames={setup.realNames}
+          avatar={avatars[picker]}
           onPick={(id) => { tap(); updateSeat(picker, (s) => withProfile(s, id)); setPicker(null) }}
+          onPickAI={(aid) => { tap(); updateSeat(picker, (s) => withProfile(s, 'standard')); setAvatars((cur) => ({ ...cur, [picker]: aid })); setPicker(null) }}
           onClose={() => setPicker(null)}
         />
       ) : null}
@@ -235,7 +234,51 @@ const TAGS = ['副露多め', '門前', 'リーチ', 'ダマ', '押し', '慎重
 const PER_PAGE = 9
 
 /** キャラクター一覧（検索・雀風タグ・お気に入り・ページ送り・ランダム） */
-function CharacterPicker({ seat, current, realNames, onPick, onClose }: { seat: CpuSeat; current: string; realNames: boolean; onPick: (id: string) => void; onClose: () => void }) {
+function CharacterPicker({ seat, current, realNames, avatar, onPick, onPickAI, onClose }: { seat: CpuSeat; current: string; realNames: boolean; avatar: string; onPick: (id: string) => void; onPickAI: (avatarId: string) => void; onClose: () => void }) {
+  // 1段目：AI かプロ雀士か。AI はイラストキャラ、プロ雀士は従来の一覧
+  const [kind, setKind] = useState<'choose' | 'ai' | 'pro'>('choose')
+  if (kind === 'choose') {
+    return (
+      <div className="cs-picker" role="dialog" aria-label="キャラクターの種類を選ぶ" onClick={onClose}>
+        <div className="cs-picker-box" onClick={(e) => e.stopPropagation()}>
+          <div className="cs-picker-head">
+            <span>{SEAT_LABEL[seat]}のキャラクター</span>
+            <button type="button" onClick={onClose} aria-label="閉じる">×</button>
+          </div>
+          <div className="cs-kind">
+            <button type="button" onClick={() => setKind('ai')}><b>AI</b><small>イラストのキャラクター</small></button>
+            <button type="button" onClick={() => setKind('pro')}><b>プロ雀士</b><small>Mリーグ選手モデル</small></button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+  if (kind === 'ai') {
+    return (
+      <div className="cs-picker" role="dialog" aria-label="AIのキャラクターを選ぶ" onClick={onClose}>
+        <div className="cs-picker-box cs-picker-wide" onClick={(e) => e.stopPropagation()}>
+          <div className="cs-picker-head">
+            <span>{SEAT_LABEL[seat]}のAI</span>
+            <button type="button" className="cs-std" onClick={() => setKind('choose')}>‹ もどる</button>
+            <button type="button" className="cs-std" onClick={() => onPickAI(DEFAULT_AVATARS[Math.floor(Math.random() * DEFAULT_AVATARS.length)].id)}>🎲 ランダム</button>
+            <button type="button" onClick={onClose} aria-label="閉じる">×</button>
+          </div>
+          <div className="cs-grid cs-ai-grid">
+            {DEFAULT_AVATARS.map((a) => (
+              <button key={a.id} type="button" className={`cs-ai-item ${current === 'standard' && avatar === a.id ? 'on' : ''}`} onClick={() => onPickAI(a.id)}>
+                {a.icon ? <img src={a.icon} alt={a.name} draggable={false} /> : null}
+                <small>{a.name}</small>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    )
+  }
+  return <ProPicker seat={seat} current={current} realNames={realNames} onPick={onPick} onBack={() => setKind('choose')} onClose={onClose} />
+}
+
+function ProPicker({ seat, current, realNames, onPick, onBack, onClose }: { seat: CpuSeat; current: string; realNames: boolean; onPick: (id: string) => void; onBack: () => void; onClose: () => void }) {
   const [q, setQ] = useState('')
   const [tag, setTag] = useState<string | null>(null)
   const [favOnly, setFavOnly] = useState(false)
@@ -265,7 +308,7 @@ function CharacterPicker({ seat, current, realNames, onPick, onClose }: { seat: 
         <div className="cs-picker-head">
           <span>{SEAT_LABEL[seat]}のキャラクター</span>
           <input className="cs-search" type="search" placeholder="名前・雀風で検索" value={q} onChange={(e) => { setQ(e.target.value); setPage(0) }} />
-          <button type="button" className="cs-std" onClick={() => onPick('standard')}>標準AI</button>
+          <button type="button" className="cs-std" onClick={onBack}>‹ もどる</button>
           <button type="button" className="cs-std" onClick={() => onPick(list.length ? list[Math.floor(Math.random() * list.length)].id : pros[0].id)}>🎲 ランダム</button>
           <button type="button" onClick={onClose} aria-label="閉じる">×</button>
         </div>

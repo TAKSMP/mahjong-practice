@@ -162,3 +162,13 @@
 .cs-root .cs-reroll { min-height: 30px; padding: .25em .8em; border-radius: 999px; border: 1px solid #ffffff40; background: #ffffff14; font-size: .85em; white-space: nowrap; }
 .cs-tuned { margin-left:6px; color:#f2c46b; font-weight:700; }
 .cs-cond { margin-left:4px; color:#e8c98c; }
+
+/* キャラクター選択：1段目（AI／プロ雀士）とAIのイラスト一覧 */
+.cs-kind { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px; }
+.cs-kind button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 84px; border-radius: 12px; border: 1px solid #e8c98a88; background: #2a2142; font-size: 1.1em; }
+.cs-kind button small { opacity: .75; font-size: .7em; }
+.cs-grid.cs-ai-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.cs-ai-item { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 0; padding: 4px; border-radius: 10px; border: 1px solid #ffffff2a; background: #ffffff10; overflow: hidden; }
+.cs-ai-item.on { border-color: var(--gold); background: #e8c98a26; }
+.cs-ai-item img { flex: 1; min-height: 0; max-width: 100%; object-fit: contain; border-radius: 8px; }
+.cs-ai-item small { font-size: .72em; white-space: nowrap; }
