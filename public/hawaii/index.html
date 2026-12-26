@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ハワイ旅アプリ</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#007780">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="ハワイ旅">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="claude:search" content="スマホで使うハワイ旅行の日程表アプリ。確定した予定が時間割に並び、空いている時間をタップして自分の予定を書き込めます。注意事項を検索できる旅のしおり、荷物チェックリスト、準備リスト、支出とドル換算、お土産・メモのタブ付き。海とダイヤモンドヘッドの絵が目印のtrip planner。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:only light;--bg:#fff;--ink:#10312f;--sub:#4d6866;--line:#dbe5e2;--sea:#007780;--on:#fff;--fix:#d5f1ec;--sun:#fff0c2;--hib:#d3264a;--card:#fff;--x0:#0c2f35;--x1:#ffd7a3;--x2:#fff9;--x3:#fff;--x4:#ffe9bd;--x5:#ffb58c;--x6:#12a5a8;--x7:#00616c;--x8:#e79a86;--x9:#a8665f;--x10:#874a50;--x11:#0b4a4c}
+:root[data-look=dark]{color-scheme:dark;--bg:#06262b;--ink:#eaf7f4;--sub:#a5c4c0;--line:#1d4549;--sea:#4fd0d0;--on:#06262b;--fix:#0d454a;--sun:#4b4013;--hib:#ff8098;--card:#0a3238;--x0:#fff3dc;--x1:#123247;--x2:#0007;--x3:#0c2f35;--x4:#0d2a40;--x5:#7d4a5c;--x6:#0c6470;--x7:#06303a;--x8:#5b3f55;--x9:#3d2c43;--x10:#2b2036;--x11:#041c22}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 'Zen Maru Gothic','Hiragino Maru Gothic ProN',sans-serif;overflow-x:clip;padding-bottom:96px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;min-height:44px}
+input,select,textarea{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px}
+textarea{min-height:84px;resize:vertical;display:block}
+a{color:var(--sea);font-weight:700}
+:focus-visible{outline:3px solid var(--hib);outline-offset:2px}
+h2{font-size:22px;font-weight:900;line-height:1.3;margin:0}h3{font-size:17px;font-weight:900;margin:28px 0 8px}p{margin:0}
+.wrap{max-width:760px;margin:auto;padding:20px 16px}.sub{color:var(--sub);font-size:14px}
+.main{background:var(--sea);color:var(--on);border-radius:14px;padding:0 18px;font-weight:700}
+.ghost{border:1.5px solid var(--sea);color:var(--sea);border-radius:14px;padding:0 14px;font-weight:700}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+</style></head><body>
+
+<style>
+.hero{position:relative;height:312px;overflow:hidden;color:var(--x0);background:var(--x1)}
+.hero .hd{display:flex;justify-content:space-between;align-items:center;gap:10px}.mode{display:flex;background:var(--x2);border-radius:22px;flex:none}.mode button{padding:0 12px;border-radius:22px;font-size:13px;font-weight:700}.mode [aria-pressed=true]{background:var(--x0);color:var(--x3)}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .in{position:relative;max-width:760px;margin:auto;padding:16px}
+.hero h1{font-size:16px;font-weight:900;margin:0}
+.big{font-size:34px;font-weight:900;line-height:1.15;margin-top:6px;overflow-wrap:anywhere}
+.nx{font-weight:700;font-size:15px;margin-top:4px;white-space:pre-line}.big.e{font-size:24px}
+.clk{position:absolute;left:0;right:0;bottom:10px;color:#fff}
+.clk div{max-width:760px;margin:auto;padding:0 16px;display:flex;gap:26px;font-size:14px;font-weight:700}
+.clk b{font-size:21px;font-weight:900;margin-left:6px;font-variant-numeric:tabular-nums}
+.hero.s{height:158px}.hero.s .nx,.hero.s .clk{display:none}.hero.s .big{font-size:25px}
+</style>
+<header class="hero" id="hero">
+<svg viewBox="0 0 760 290" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--x4)"/><stop offset="1" style="stop-color:var(--x5)"/></linearGradient><linearGradient id="se" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--x6)"/><stop offset="1" style="stop-color:var(--x7)"/></linearGradient></defs>
+<path fill="url(#sk)" d="M0 0h760v220H0z"/>
+<circle cx="505" cy="140" r="40" fill="#fff6dc"/>
+<path style="fill:var(--x8)" d="M0 200c60-14 110-34 170-30s90 22 150 20 120-6 180 10H0z"/>
+<path style="fill:var(--x9)" d="M300 206c40-6 66-22 92-40 18-13 30-30 46-33 14-2 20 7 36 8 24 2 44-3 66 3 26 8 44 30 74 42 40 14 90 16 146 20z"/>
+<path style="fill:var(--x10)" d="M392 206c22-14 34-40 50-68 8 20 10 42 30 68zM500 206c6-20 12-42 22-60 14 22 24 40 48 60zM590 206c-4-12-6-22-6-32 16 12 34 24 60 32z"/>
+<path fill="url(#se)" d="M0 203h760v87H0z"/>
+<path fill="#fff6dc" opacity=".55" d="M452 210h106v3H452zM470 220h72v3h-72zM484 231h44v3h-44z"/>
+<path fill="none" stroke="#8fe3dc" stroke-width="3" stroke-linecap="round" d="M30 232q22-8 44 0t44 0M250 226q18-7 36 0t36 0M610 240q22-8 44 0t44 0"/>
+<g style="fill:var(--x11)"><path d="M566 290c10-60 6-120-14-178l9-3c24 58 30 118 24 181z"/><path d="M556 112c-26-22-58-22-82 4 28-10 54-8 82-4zM556 112c-30-6-58 12-66 44 20-24 40-38 66-44zM556 112c-8-32 10-52 40-60-14 20-28 34-40 60zM556 112c18-28 50-34 78-14-28-2-52 2-78 14zM556 112c30-6 58 14 62 48-16-24-36-40-62-48zM556 112c-24-26-24-48-14-66 4 24 10 40 14 66z"/></g>
+</svg>
+<div class="in"><div class="hd"><h1>ハワイ旅アプリ</h1><div class="mode" id="mode" role="group" aria-label="表示モード"></div></div><div class="big" id="big">2027年1月3日〜8日</div><p class="nx" id="nx"></p></div>
+<div class="clk"><div><span>ハワイ<b id="ch">--:--</b></span><span>日本<b id="cj">--:--</b></span></div></div>
+</header>
+
+<main class="wrap">
+<style>
+.days{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:18px}
+.days button{border-radius:14px;padding:7px 0;line-height:1.25;font-weight:700;font-size:16px;border:1.5px solid var(--line)}
+.days small{display:block;font-size:13px;font-weight:500}
+.days [aria-pressed=true]{background:var(--sea);color:var(--on);border-color:var(--sea)}
+.meals{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0 16px;font-size:14px;color:var(--sub)}.meals b{color:var(--ink)}
+.seg{display:flex;align-items:center;gap:10px;margin:18px 0 8px;font-weight:700;font-size:14px;color:var(--sub)}.seg::after{content:"";flex:1;border-top:1.5px dashed var(--line)}
+.row{display:grid;grid-template-columns:50px minmax(0,1fr);gap:8px;border-top:1px solid var(--line);padding:4px 0}
+.row>span{font-size:14px;color:var(--sub);padding-top:11px;font-variant-numeric:tabular-nums}
+.row.now>span{color:var(--hib);font-weight:900}
+.add{width:100%;text-align:left;color:var(--sub);font-size:14px;padding:0 12px;border-radius:12px;display:flex;align-items:center;gap:6px}
+.add:hover{background:var(--sun);color:var(--ink)}.add svg{width:16px;height:16px;color:var(--sea)}
+.ev{border-radius:14px;padding:11px 12px;background:var(--sun);margin:2px 0 6px}
+.ev.f{background:var(--fix);display:block}
+.ev{position:relative}.ev.r{padding-bottom:17px}
+.grip{position:absolute;left:50%;bottom:-7px;width:150px;margin-left:-75px;height:30px;min-height:0;display:grid;place-items:center;cursor:ns-resize;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.grip::before{content:"";width:44px;height:5px;border-radius:3px;background:var(--sub);opacity:.55}.ev.drag{box-shadow:0 0 0 2.5px var(--hib);z-index:2}.drag .grip::before{background:var(--hib);opacity:1}.drag time{color:var(--hib)}
+.ev .h{display:flex;gap:10px;align-items:flex-start}.ev .h svg{margin-top:2px}
+.ev .t{flex:1}.ev time{font-weight:900;font-size:15px;margin-right:8px;font-variant-numeric:tabular-nums}.ev b{font-weight:900}
+.ev p{font-size:14px;margin-top:4px;white-space:pre-line;overflow-wrap:anywhere}.ev .my{border-top:1px dashed var(--sub);padding-top:6px;margin-top:8px}
+.ev .b{display:flex;flex:none;margin:-10px -8px -10px -4px}.ev .b>*{width:40px;height:44px;display:grid;place-items:center;font-size:19px;text-decoration:none;border-radius:10px}.ev .b>:hover{background:var(--card)}
+</style>
+<section id="s-plan"><div class="days" id="days"></div><div class="top"><h2 id="dt"></h2><button class="main" data-a="addplan" aria-label="予定を追加">追加</button></div><div class="meals" id="meals"></div><div id="tl"></div>
+<div class="top" style="margin-top:22px"><button class="ghost" data-a="copy">全日程を文字でコピー</button></div></section>
+
+<style>
+#s-guide h3{margin-top:22px}details{border-top:1px solid var(--line)}summary{min-height:52px;padding:13px 32px 13px 2px;font-weight:700;cursor:pointer;list-style:none;position:relative}summary::-webkit-details-marker{display:none}summary::after{content:"";position:absolute;right:8px;top:20px;width:9px;height:9px;border:solid var(--sea);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}[open]>summary::after{transform:rotate(225deg);top:25px}
+.bd{padding:0 2px 16px;font-size:15px}.bd p{margin:0 0 10px}.bd ul,.bd ol{margin:0 0 10px;padding-left:1.4em}.bd li{margin-bottom:6px}.bd h4{margin:12px 0 2px;font-size:15px;font-weight:900}.bd img{display:block;width:100%;height:auto;border-radius:12px;background:#fff;margin:0 0 10px}.bd a[href^=tel]{font-size:18px;display:inline-block;padding:6px 0}
+.must{background:var(--sun);border-radius:18px;padding:14px 16px;margin-top:12px}.must h3{margin:0 0 6px!important}.must ul{margin:0;padding-left:1.3em;font-size:15px}.must li{margin-bottom:4px}
+.ho{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}.ho.on{border-color:var(--sea);background:var(--fix)}.ho p{margin:4px 0}.ho button{width:100%;margin-top:4px}
+</style><section id="s-guide" hidden><h2>旅のしおり</h2>
+<div class="must"><h3>出発前に必ず</h3><ul><li>宣誓書（エボラ関連）を記入。全員1枚ずつ、チェックイン時に提出</li><li>スーツケースは施錠せず、HIS荷物タグを付ける</li><li>モバイルバッテリーは手荷物へ</li><li>1日目の夕食に着る服は手荷物へ（スーツケースが届くのは夕方以降）</li></ul></div>
+<input id="gq" type="search" placeholder="しおりを検索（例：液体、チップ）" aria-label="しおりを検索" style="margin-top:14px"><div class="pick" id="gpick" role="group" aria-label="分類"></div><div id="gl"><h3 data-c="連絡先">連絡先</h3><details data-c="連絡先"><summary>遅れそう・当日キャンセルのとき</summary><div class="bd"><ul><li>添乗員（出発当日）<br>番号は「メモ」の「引率スタッフの連絡先」に控えておく</li><li>旅行綜研 成田国際空港事業所（出発当日の緊急連絡先・7:00〜22:00）<br><a href="tel:0476328960">0476-32-8960</a></li><li>成田空港インフォメーション（24時間）<br><a href="tel:0476348000">0476-34-8000</a></li></ul><p>旅行綜研は空港業務専門なので、現地のことはHISの担当へ聞いてください。</p></div></details><details data-c="連絡先"><summary>ハワイで困ったとき</summary><div class="bd"><ul><li>H.I.S.ホノルル支店 緊急連絡先<br><a href="tel:+18089226136">+1-808-922-6136</a></li><li>H.I.S.ホノルル支店（8:00〜20:00）<br><a href="tel:+18089233412">+1-808-923-3412</a><br>Royal Hawaiian Center 3F, 2201 Kalakaua Ave. B308</li></ul><p>トラブルや契約と違うサービスがあったら、その場ですぐ現地へ連絡を。帰国後では対応できないことがあります。</p><p>入国審査で別室に案内されたら、係官に頼んでホノルル支店へ連絡してもらってください。連絡がないと、出口でスタッフが待てないことがあります。</p></div></details><details data-c="連絡先"><summary>HIS 日本の担当</summary><div class="bd"><p>連絡先は配布された旅のしおりを確認してください。</p></div></details><details data-c="連絡先"><summary>電話のかけ方</summary><div class="bd"><ul><li>日本のスマホから：「0」か「＊」を長押しして「＋」を出し、国番号、番号の順に入力。ハワイは +1-808-…、日本は +81 のあと最初の0を除いた番号。</li><li>現地SIMやホテルの電話から：ハワイの番号なら「＋」と国番号は不要。</li><li>空港の公衆電話：50セント硬貨を入れてかける。</li></ul><p>通話料は自己負担です。ホテルの電話は手数料がかかることがあります。出発前に操作を確認しておいてください。</p></div></details><h3 data-c="空港">空港</h3><details data-c="空港"><summary>宣誓書（エボラ関連）は全員提出</summary><div class="bd"><p>米国行きの全員に義務づけられています。1人1枚、家族でもそれぞれ必要です。</p><ul><li>eチケットに同封の用紙へ、便名（NH182）、出発日、氏名を記入</li><li>「本人による宣誓」の欄にチェック</li><li>ローマ字氏名、署名、日付を記入</li><li>チェックイン時にANA係員へ提出</li></ul><p>入国日からさかのぼって21日以内にコンゴ民主共和国、ウガンダ、南スーダンに滞在した人は、原則として入国も乗り継ぎもできません。</p></div></details><details data-c="空港"><summary>集合場所と持ち物</summary><div class="bd"><p><b>1/3（日）18:00　成田空港 第1ターミナル 南ウイング4階 出発ロビー、ワーキングスペース「ITOKI」付近</b></p><p>チェックインと荷物預けを済ませてから集合。</p><p>持ち物：宣誓書、パスポート、eチケット、HIS荷物タグ</p><p>しおりには「eチケット・荷物タグ・宣誓書は出発空港で渡す」という記載もあります。事前に届いていなければ、HISの担当に受け取り方法を確認してください。</p></div></details><details data-c="空港"><summary>出国手続きの流れ</summary><div class="bd"><ol><li>搭乗手続き：パスポートとeチケットを見せて荷物を預ける。荷物引換証は紛失時の証明になるので保管。マイレージカードもここで提示。</li><li>手荷物検査</li><li>税関：外国製の時計やネックレスなどを持ち出す人は「外国製品持ち出し届け」を。届けがないと帰国時に課税されることがあります。規定額を超える現金も届け出が必要。</li><li>出国審査：パスポートと搭乗券</li><li>搭乗口へ：ゲートや時刻は変わることがあるので電光掲示板で確認</li></ol><p>eチケットは帰りの搭乗券の引き換えでも使います。なくさないように。</p></div></details><details data-c="空港"><summary>ホノルル空港に着いたら</summary><div class="bd"><ol><li>入国審査（2階）</li><li>手荷物受取所（1階）</li><li>税関</li><li><b>必ず「団体ツアー出口（EXIT1）」から出る</b></li><li>正面右手の角へ。HISの荷物タグが見えるように</li></ol><p>スーツケースは別の車でホテルへ。届くのは夕方以降です。</p></div></details><h3 data-c="荷物">荷物</h3><details data-c="荷物"><summary>預ける荷物</summary><div class="bd"><ul><li>エコノミー・プレミアムエコノミー：23kgまでを2個</li><li>ビジネス：32kgまでを2個</li><li>ファースト：32kgまでを3個</li><li>1個の3辺合計は158cm以内（キャスター・持ち手を含む）</li></ul><p><b>鍵はかけないでください。</b>米国の空港では無作為に開けて検査されます。破損や紛失は航空会社もHISも補償しません。TSAロックなら壊さず開けられ、検査後に施錠されます。</p><p>預けられないもの：現金、パスポートなどの書類、カード類、鍵、パソコン、スマホ、カメラ、薬、時計、宝石などの貴重品。</p></div></details><details data-c="荷物"><summary>機内に持ち込む荷物</summary><div class="bd"><ul><li>荷物1個（55×25×40cm以内、3辺合計115cm以内）と身の回り品1個</li><li>合計10kgまで</li></ul></div></details><details data-c="荷物"><summary>機内・預け入れの可否</summary><div class="bd"><h4>機内だけOK（預けられない）</h4><p>モバイルバッテリー、予備のリチウム電池、電子たばこ（機内での使用は禁止）、ライターか安全マッチ（1人どちらか1個、身につける場合）</p><h4>預けるだけOK（機内は不可）</h4><p>ナイフ、はさみ、工具、先のとがったもの、ゴルフクラブ</p><h4>どちらも不可</h4><p>日用品・スポーツ用のスプレー缶（化粧品・医療品を除く）、カセットガス、スポーツ用酸素缶、殺虫剤、花火、クラッカー、漂白剤、ペイント類、ライター用燃料、瞬間冷却剤</p><h4>どちらもOK</h4><p>ノートパソコンやタブレット。預けるときは電源を切り、衣類などで保護。160Whを超える電池はどちらも不可です。コードレスのヘアアイロンや水中ライトは、電池か熱源を外せば可。</p><p>電池は種類や容量で扱いが変わるので、係員に伝えてください。</p></div></details><details data-c="荷物"><summary>液体と粉末の制限</summary><div class="bd"><ul><li>液体は1つ100ml以下の容器に。100mlを超える容器は、中身が少なくても不可</li><li>すべてを1L以内のジッパー付き透明袋（20×20cmほど）に入れる。1人1袋まで</li><li>薬は検査場で申告すれば別に持ち込み可。処方箋や診断書があると安心</li><li>保安検査後に買ったものは基本的に持ち込み可</li><li>粉末は350ml以上だと断られることがあります。食品の粉末はスーツケースへ</li></ul></div></details><h3 data-c="現地">現地</h3><details data-c="現地"><summary>罰金に注意：道路の横断</summary><div class="bd"><p>横断歩道のない場所での横断と信号無視は禁止です。横断中の歩きスマホも違法で、高額な罰金になります。</p></div></details><details data-c="現地"><summary>お酒とたばこ</summary><div class="bd"><ul><li>どちらも21歳から。お酒は写真付きの身分証を求められることがあります</li><li>ビーチなど屋外の公共の場での飲酒は禁止</li><li>空港、バスやタクシー、レストラン、バー、商業施設、ビーチ、ホテルのロビーや通路は禁煙。電子たばこも同じ扱い</li><li>宿泊ホテルは4軒とも全室禁煙</li></ul></div></details><details data-c="現地"><summary>治安</summary><div class="bd"><ul><li>スリと置き引きに注意。荷物は手の届く範囲に置き、大金は持ち歩かない</li><li>夜のひとり歩きは避ける</li><li>「写真を撮ってあげる」と声をかけて代金を請求する手口や、寄付金詐欺が増えています。知らない人の誘いには応じない</li><li>公衆トイレや人通りの少ない場所は日中でも避け、ホテルなどを利用</li></ul><p><a href="https://www.ezairyu.mofa.go.jp/tabireg/index.html" target="_blank" rel="noopener">たびレジ（外務省の安全情報メール）</a></p></div></details><details data-c="現地"><summary>チップ・お金・買い物</summary><div class="bd"><ul><li>レストランは15〜20%、タクシーは15%が目安。セルフサービスの店は不要</li><li>レジ袋は有料。エコバッグが便利</li><li>しおりのレートは1ドル157.71円（2026年10月22日時点）</li></ul></div></details><details data-c="現地"><summary>気候・電気・水・交通</summary><div class="bd"><ul><li>1月は最高26.7℃、最低19.1℃。半袖に薄手の羽織りもの</li><li>日本との時差は−19時間</li><li>電圧は120V・60Hz、プラグは日本と同じAタイプ</li><li>水道水は飲めますが、ミネラルウォーターがおすすめ</li><li>空港からワイキキはタクシーで30〜40分、バスで約45分</li><li>レストランやカフェのトイレは鍵がかかっていることが多いので、店員に頼む</li></ul></div></details><details data-c="現地"><summary>食事会の服装</summary><div class="bd"><h4>スマートカジュアル</h4><p>ヒナヒナ、ベルニーニ、ZIGU、ヘブンリー。水着、タンクトップ、ビーチサンダルは不可。</p><h4>リゾートカジュアル</h4><p>1/5のウルフギャング。上の3つに加えて、Tシャツ、スニーカー、ジーンズ、キャップも不可。つま先が隠れる靴と、アロハ、襟付きシャツ、ワンピースなどがおすすめ。</p><p>どの会も、開始時刻までに各自で会場へ。住所と地図は「日程」のカードにあります。</p></div></details><h3 data-c="ホテル">ホテル</h3><details data-c="ホテル"><summary>宿泊ホテル（自分のホテルを選ぶ）</summary><div class="bd"><p>しおりには4軒載っています。自分のホテルを選ぶと、日程とメモにも入ります。</p><div id="hotels"></div><p>共通であるもの：ドライヤー、冷蔵庫、セーフティボックス、タオル、石けん・シャンプー、アイロン、コーヒーメーカー、プール、フィットネス、ランドリーサービス。</p><p>日本語スタッフは常駐ではありません。設備は部屋タイプで異なり、変わることがあります。</p></div></details><h3 data-c="帰国">帰国</h3><details data-c="帰国"><summary>税関の申告は全員必要</summary><div class="bd"><p>免税範囲内でも申告が必要です。方法は次のどれか。</p><ul><li><a href="https://www.vjw.digital.go.jp/" target="_blank" rel="noopener">Visit Japan Web</a>で電子申告（おすすめ）</li><li>機内や空港でもらう申告書に記入（家族で1枚）</li><li>税関サイトの様式を印刷して記入</li></ul><h4>電子申告の流れ</h4><ol><li>Visit Japan Webで申告情報を登録</li><li>到着時に税関用の二次元コード（水色）を用意</li><li>電子申告端末にパスポートとスマホをかざす</li><li>電子申告ゲートを顔認証で通過</li></ol><p>お土産はできるだけ1つにまとめ、レシートやカードの控えも出せるように。</p></div></details><details data-c="帰国"><summary>免税の範囲（1人あたり）</summary><div class="bd"><ul><li>お酒：760mlほどのものを3本</li><li>たばこ：紙巻だけなら200本、加熱式だけなら個装等10個、葉巻だけなら50本、その他は250g</li><li>香水：2オンス（約50cc）。オーデコロン、オードトワレは除く</li><li>その他：海外市価の合計20万円まで</li></ul><p>1個で20万円を超える品物は全額が課税対象。1品目の合計が1万円以下のものは原則免税です。</p><h4>超えたときの税率</h4><ul><li>ウイスキー・ブランデー 800円/L、ラム・ジン・ウォッカ 500円/L、リキュール 400円/L、焼酎 300円/L、ワイン・ビールなど 200円/L</li><li>紙巻たばこ、加熱式スティック 15円/本、加熱式カプセル 50円/個</li><li>その他 15%（関税が無税の品物は消費税のみ）</li></ul><p><a href="https://www.customs.go.jp/kaigairyoko/menzei.htm" target="_blank" rel="noopener">税関の公式ページ</a></p></div></details></div><p class="empty" id="gno" hidden>見つかりませんでした。別の言葉で試してください。</p></section>
+<style>
+.qa{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:14px 0 6px}
+.pick{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.pick button{padding:0 14px;border:1.5px solid var(--line);border-radius:22px;font-size:14px;font-weight:700}.pick [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--hib);border-radius:6px}
+.li{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);min-height:52px}
+.ck{width:44px;display:grid;place-items:center;flex:none}.ck i{width:26px;height:26px;border:2px solid var(--sea);border-radius:8px;display:grid;place-items:center;color:var(--on)}.ck svg{width:18px;height:18px;stroke-width:3;visibility:hidden}
+.done .ck i{background:var(--sea)}.done .ck svg{visibility:visible}.done .nm{color:var(--sub);text-decoration:line-through}
+.nm{flex:1;text-align:left;padding:8px 0;overflow-wrap:anywhere}.nm small{display:block;font-size:13px;color:var(--sub);white-space:pre-line}.nm .late{color:var(--hib);font-weight:700}
+.sug{background:var(--sun);border-radius:18px;padding:14px;margin-top:26px}.sug h3{margin:0 0 2px}.sug div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.sug button{background:var(--card);border-radius:14px;padding:6px 14px;font-size:14px;font-weight:700;text-align:left}
+.tip{background:var(--fix);border-radius:14px;padding:12px 14px;font-size:14px;margin-top:14px}
+.empty{padding:18px 0;color:var(--sub);border-top:1px solid var(--line)}
+</style>
+<section id="s-pack" hidden><h2>荷物リスト</h2><div class="bar"><i id="pbar"></i></div><p class="sub" id="pct" style="margin-top:6px"></p>
+<form class="qa" data-q="pack"><input id="q-pack" placeholder="荷物を書く（例：サングラス）" aria-label="荷物" enterkeyhint="done"><button class="main">追加</button></form>
+<div class="pick" id="bagpick" role="group" aria-label="入れる場所"></div>
+<p class="tip">1日目、スーツケースは別の車でホテルへ運ばれ、届くのは夕方以降です。17:00の夕食（スマートカジュアル）に間に合わないことがあるので、着替えも「手荷物」へ。預けるスーツケースには鍵をかけないでください。</p>
+<div id="packl"></div><div class="sug" id="packs"></div></section>
+
+<section id="s-todo" hidden><h2>出発までの準備</h2><p class="sub" id="tct"></p>
+<form class="qa" data-q="todo"><input id="q-todo" placeholder="やることを書く" aria-label="やること" enterkeyhint="done"><button class="main">追加</button></form>
+<div id="todol"></div><div class="sug" id="todos"></div>
+<h3>手続きの公式サイト</h3><p><a href="https://esta.cbp.dhs.gov/" target="_blank" rel="noopener">ESTA（アメリカの電子渡航認証）</a></p><p class="sub">遅くとも出発の72時間前までの申請・取得がすすめられています。代行をうたう別サイトに注意してください。</p><p style="margin-top:10px"><a href="https://www.vjw.digital.go.jp/" target="_blank" rel="noopener">Visit Japan Web（日本帰国時の税関申告）</a></p><p style="margin-top:10px"><a href="https://www.ana.co.jp/int/guide/baggage.html" target="_blank" rel="noopener">ANA 国際線の手荷物ルール</a></p><p class="sub">モバイルバッテリーは1人2個まで、預け入れはできません。機内持ち込みは手荷物1個と身の回り品1個、合計10kg以内です。</p></section>
+
+<style>
+.conv{background:var(--fix);border-radius:18px;padding:16px;margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.conv label,.f label{font-size:14px;font-weight:700;display:grid;gap:4px}.conv output{grid-column:1/-1;font-weight:700}.conv output b{font-size:30px;font-weight:900;margin-right:8px}.conv table{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}.conv td{padding:5px 0;border-top:1px solid var(--line)}.conv td+td{text-align:right;font-variant-numeric:tabular-nums}
+.sum{display:flex;gap:28px;flex-wrap:wrap;margin:12px 0}.sum b{display:block;font-size:26px;font-weight:900;line-height:1.2}
+.amt{font-weight:900;font-variant-numeric:tabular-nums}
+</style>
+<section id="s-cost" hidden><h2>お金</h2>
+<div class="conv"><label>ドル<input id="usd" inputmode="decimal" placeholder="例 25"></label><label>1ドル＝何円<input id="rate" inputmode="decimal" placeholder="例 157.71"></label><output id="cv"></output></div>
+<div class="top" style="margin-top:26px"><h2>使ったお金</h2><button class="main" data-a="addcost">支出を追加</button></div><div class="sum" id="sum"></div><div id="costl"></div></section>
+
+<style>.f{display:grid;gap:12px}.sos{background:var(--hib);color:var(--on);border-radius:18px;padding:14px 16px;margin-top:26px}.sos a{color:inherit;font-size:20px;font-weight:900}.sos h3{margin:0 0 6px}.sos p{font-size:14px;margin-bottom:6px}</style>
+<section id="s-memo" hidden><h2>大事な情報</h2><p class="sub" style="margin:4px 0 12px">入力すると自動で保存されます。パスポート番号やカード番号は書かないでください。</p><div class="f" id="info"></div>
+<h3>お土産・買うもの</h3><form class="qa" data-q="buy"><input id="q-buy" placeholder="例：コーヒー（会社用）" aria-label="買うもの" enterkeyhint="done"><button class="main">追加</button></form><div id="buyl"></div>
+<div class="top" style="margin-top:28px"><h2>メモ</h2><button class="main" data-a="addmemo">メモを書く</button></div><div id="memol" style="margin-top:10px"></div>
+<div class="sos"><h3>困ったとき</h3><p>H.I.S.ホノルル支店 緊急連絡先<br><a href="tel:+18089226136">+1-808-922-6136</a></p><p>警察・救急・消防（ハワイ）<br><a href="tel:911">911</a></p><p>在ホノルル日本国総領事館<br><a href="tel:+18085433111">+1-808-543-3111</a><br>1742 Nuuanu Avenue, Honolulu</p></div></section>
+<p class="sub" id="st" role="status" style="margin-top:28px"></p>
+</main>
+
+<style>
+nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom,0)}
+nav div{max-width:760px;margin:auto;display:grid;grid-template-columns:repeat(6,1fr)}
+nav button{display:grid;justify-items:center;gap:1px;padding:8px 0 7px;font-size:13px;font-weight:700;color:var(--sub);min-height:60px}
+nav [aria-current=page]{color:var(--hib)}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:92%;border-radius:24px 24px 0 0;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0428}
+dialog form{padding:20px 16px 24px;display:grid;gap:14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.act{display:grid;grid-template-columns:auto 1fr;gap:10px}.act .main{min-height:50px}.del{color:var(--hib);font-weight:700}
+@media(min-width:600px){dialog{margin:auto;border-radius:24px}}
+#toast{position:fixed;left:16px;right:16px;bottom:84px;margin:auto;max-width:460px;background:var(--ink);color:var(--bg);border-radius:14px;padding:4px 16px;display:flex;justify-content:space-between;align-items:center;min-height:50px;z-index:6}#toast button{font-weight:900;text-decoration:underline;padding:0 8px;flex:none}
+</style>
+<nav aria-label="メニュー"><div id="nav"></div></nav>
+<dialog id="dlg" aria-labelledby="dh"><form id="fm" class="f"></form></dialog>
+<div id="toast" role="status" hidden><span></span><button data-a="undo">元に戻す</button></div>
+
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const P={plane:'M3 13l18-8-6 16-3-7-9-1z',bus:'M5 4h14v13H5zM5 11h14M8 17v3M16 17v3',food:'M7 3v18M4 3v5a3 3 0 006 0V3M17 21V3c-3 2-4 6-3 10h3',bed:'M3 5v15M3 16h18v4M21 16v-3a3 3 0 00-3-3H9v6M6 11h.01',flag:'M5 21V4h13l-3 4 3 4H5',pin:'M12 21s7-6 7-12a7 7 0 10-14 0c0 6 7 12 7 12zM12 11a2 2 0 100-4 2 2 0 000 4',cal:'M4 6h16v14H4zM4 11h16M8 3v4M16 3v4',bag:'M5 8h14v12H5zM9 8V4h6v4M9 12v4M15 12v4',ok:'M5 12l5 5 9-10',book:'M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14',yen:'M6 4l6 8 6-8M12 12v8M7 13h10M7 17h10',memo:'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3',plus:'M12 5v14M5 12h14'};
+const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[k]}"/></svg>`;
+const DAYS=[
+{d:3,w:'日',n:'出発・ホノルル到着',m:{夕食:'機内食',朝食:'機内食',昼食:'あり',夕食2:'あり'},s:[{z:'J',a:12,b:21},{z:'H',a:9,b:22,l:'日付変更線を通過。ここからハワイ時間（1/3）'}],stay:'ホノルル泊'},
+{d:4,w:'月',n:'終日自由行動',m:{朝食:'各自',昼食:'各自',夕食:'各自'},s:[{z:'H',a:7,b:22}],stay:'ホノルル泊'},
+{d:5,w:'火',n:'自由行動・合同夕食',m:{朝食:'各自',昼食:'各自',夕食:'あり'},s:[{z:'H',a:7,b:22}],stay:'ホノルル泊'},
+{d:6,w:'水',n:'自由行動・夕食会',m:{朝食:'各自',昼食:'各自',夕食:'あり'},s:[{z:'H',a:7,b:23}],stay:'ホノルル泊'},
+{d:7,w:'木',n:'ホノルル出発',m:{朝食:'各自',昼食:'機内食',夕食:'なし'},s:[{z:'H',a:6,b:12}],stay:'機内泊（日付変更線を通過）'},
+{d:8,w:'金',n:'成田到着・解散',m:null,s:[{z:'J',a:16,b:22}]}];
+const walk='各自、徒歩などでレストランへ移動。';
+const FIX=[
+['nrt',0,'J','','ANAチェックイン','各自でチェックインし、スーツケースを預ける。カウンターで記入済みの宣誓書（エボラ関連）を提出。パスポートとeチケットを用意し、スーツケースにはHIS荷物タグを付ける。','flag'],
+['meet',0,'J','18:00','集合・出発式','チェックインと荷物預けを済ませてから集合。集合写真を撮影。手荷物検査場を通る前です。','flag'],
+['nh182',0,'J','21:10','NH182便 成田発 → ホノルルへ','出発の1時間〜1時間30分後に機内食。','plane'],
+['hnl',0,'H','09:00','ホノルル到着','入国審査（2階）→ 荷物受取（1階）→ 税関 → 「団体ツアー出口（EXIT1）」を出て正面右手の角へ。','plane'],
+['bus1',0,'H','10:00','専用車で移動','デューク・カハナモク像周辺へ','bus'],
+['duke',0,'H','10:30','デューク・カハナモク像で集合写真','グループ①と合流後に撮影。スーツケースはホテルへ別送（届くのは夕方以降）。それまでに必要なものは出して持つ。','flag','デューク・カハナモク像 ワイキキ'],
+['lunch1',0,'H','11:30','「ヒナヒナ」でランチ','','food','ヒナヒナ レストラン ホノルル'],
+['hotel',0,'H','15:00','ホテルチェックイン','15時以降にチェックイン可。15:30までにホテルへ。','bed'],
+['din1',0,'H','17:00','「ベルニーニ」で夕食',walk,'food','ベルニーニ レストラン ホノルル'],
+['din3',2,'H','18:00','「ウルフギャングステーキハウス」で合同夕食',walk,'food','ウルフギャング ステーキハウス ワイキキ'],
+['din4',3,'H','17:00','「ZIGU」で夕食',walk,'food','ZIGU ホノルル'],
+['ni4',3,'H','19:30','「ヘブンリー」で二次会','','food','ヘブンリー レストラン ホノルル'],
+['san4',3,'H','22:00','三次会','','food'],
+['out',4,'H','','ホテルチェックアウト','出発までに各自で済ませる。','bed'],
+['bus5',4,'H','','専用車でホノルル空港へ','お迎え時間は4日目（1/6）にスタッフから案内。わかったら✏️で時刻を入れてください。到着後チェックイン手続き。','bus'],
+['nh181',4,'H','12:30','NH181便 ホノルル発 → 帰国','','plane'],
+['back',5,'J','16:55','成田到着','入国手続き、受託手荷物の受け取り、通関。到着ロビーで「簡易解団式」のあと解散。','plane']
+].map(([id,day,tz,t,title,note,k,q])=>({id,day,tz,t,title,note,k,q}));
+const SC='服装：スマートカジュアル（水着・タンクトップ・ビーチサンダルは不可）',RC='服装：リゾートカジュアル（水着・タンクトップ・ビーチサンダル・Tシャツ・スニーカー・ジーンズ・キャップは不可）';
+const EX={nrt:{place:'成田空港 第1ターミナル 南ウイング 4階'},meet:{place:'南ウイング4階 出発ロビー ワーキングスペース「ITOKI」付近'},hnl:{place:'ダニエル・K・イノウエ国際空港'},
+lunch1:{place:'HINA HINA / 2255 Kalākaua Ave',u:'https://maps.app.goo.gl/LifLGKb6eEYtsfB9A',note:SC},din1:{place:'Bernini Honolulu / 1218 Waimanu Street',u:'https://maps.app.goo.gl/gpgW5CjUSZAzNioG6',note:walk+'\n'+SC},
+din3:{place:'Wolfgang’s Steakhouse Waikiki / Royal Hawaiian Center C棟3階, 2301 Kalakaua Ave',u:'https://maps.app.goo.gl/LQ8s7asCxVmQ9t3i8',note:walk+'\n'+RC},din4:{place:'ZIGU / 413 Seaside Ave 1階',u:'https://maps.app.goo.gl/k6WkNetyCEARg2i28',note:walk+'\n'+SC},ni4:{place:'Heavenly Island Lifestyle / 342 Seaside Ave',u:'https://maps.app.goo.gl/iFERAtNLKLbUqENF8',note:SC}};
+const HOTELS=[
+['ritz','ザ・リッツ・カールトン・レジデンス ワイキキビーチ','383 Kalaimoku Street','+1-808-922-8111','16:00','12:00','歯ブラシ・バスタブ・バルコニー・電子レンジ・ポット・ルームサービスあり。スパなし。Wi-Fi全館無料。'],
+['sher','シェラトン ワイキキ ビーチリゾート','2255 Kalakaua Avenue','+1-808-922-4422','15:00','11:00','歯ブラシ・バスタブ・ポット・スパ・ルームサービスあり。バルコニーは一部客室。電子レンジなし。'],
+['hale','ハレプナ ワイキキ バイ ハレクラニ','2233 Helumoa Road','+1-808-921-7272','15:00','11:00','バスタブ・バルコニーあり。歯ブラシ・ポット・電子レンジ・スパ・ルームサービスなし。Wi-Fi全館無料。'],
+['kaiu','シェラトン プリンセスカイウラニ','120 Kaiulani Avenue','+1-808-922-5811','15:00','11:00','歯ブラシ・バスタブは一部客室。バルコニー・ポット・電子レンジ・スパ・ルームサービスなし。']];
+const myH=()=>HOTELS.find(h=>h[0]===D['set-hotel']?.v);
+const exOf=id=>{const h=myH(),x={...EX[id]};if(h&&(id==='hotel'||id==='out')){x.place=h[1]+' / '+h[2];x.q=h[1]+' '+h[2]+' Honolulu';x.note=id==='hotel'?`15:30までにホテルへ。${h[1]}のチェックインは通常${h[4]}からです。`:`出発までに各自で済ませる。ホテルのチェックアウトは${h[5]}まで。`}return x};
+const LB={nrt:'18:00まで',out:'出発まで'};
+const PACK={手荷物:['パスポート','宣誓書（エボラ関連・記入済み）','eチケット','ESTAの控え','1日目の夕食に着る服','液体用の透明ジッパー袋（1L以内）','財布・クレジットカード','スマホ','モバイルバッテリー（2個まで）','充電ケーブル','羽織りもの','日焼け止め（100ml以下）','水着','サングラス','常備薬','イヤホン','ボールペン'],スーツケース:['着替え','下着・靴下','HIS荷物タグ（外側に付ける）','襟付きシャツ・アロハ・ワンピース（1/5夕食）','つま先が隠れる靴（1/5夕食・スニーカー不可）','歩きやすい靴','ビーチサンダル','帽子','ラッシュガード','洗面用具','虫よけ','エコバッグ','防水ケース']};
+const TODO=[['宣誓書（エボラ関連）を記入','2027-01-02'],['スーツケースにHIS荷物タグを付ける','2027-01-02'],['たびレジに登録','2027-01-02'],['スマホで「+」を付けた国際電話のかけ方を確認','2027-01-02'],['パスポートの有効期限を確認',''],['ESTAを確認・申請','2026-12-31'],['海外旅行保険に入る','2027-01-02'],['スマホの海外通信（ローミング・eSIM）を準備','2027-01-02'],['クレジットカードの海外利用と暗証番号を確認','2027-01-02'],['ドルの現金を用意','2027-01-02'],['成田空港までの行き方を決める','2027-01-02'],['自由行動の行き先・お店を予約',''],['Visit Japan Webに登録','2027-01-07']];
+const INFO=[['hotel','ホテル名'],['addr','ホテルの住所・電話'],['room','部屋番号'],['staff','引率スタッフの連絡先'],['ins','保険会社の緊急連絡先'],['book','予約番号など']];
+const BAG=['手荷物','スーツケース'],CAT=['食事','買い物','交通','遊び','その他'];
+const TABS=[['plan','日程','cal'],['guide','しおり','book'],['pack','荷物','bag'],['todo','準備','ok'],['cost','お金','yen'],['memo','メモ','memo']];
+
+/* 保存：端末に即保存し、つながったらアカウントにも保存 */
+const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+let D=ls('hw-data')||{},pend=ls('hw-pend')||{},col=null,busy=false,undo=null,tid,seq=0,drag=null;
+let ui=Object.assign({tab:'plan',day:null,bag:'手荷物'},ls('hw-ui')||{});ui.day=null;
+const uid=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const stat=()=>{const n=window.claude?.use?Object.keys(pend).length:0;$('st').textContent=!col&&n?'未同期の入力があります（この端末には保存済み）':''};
+function put(id,v,quiet){if(v)D[id]=v;else delete D[id];pend[id]=v||null;ls('hw-data',D);ls('hw-pend',pend);stat();flush();if(!quiet)draw()}
+async function flush(){if(!col||busy)return;busy=true;try{let k;while((k=Object.keys(pend)[0])){const v=pend[k],r=col.doc(k);v?await r.set(v):await r.delete();if(pend[k]===v){delete pend[k];ls('hw-pend',pend)}}}catch(e){setTimeout(flush,8000)}busy=false;stat()}
+async function connect(){try{const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=await user?.id();if(!db||!id)return stat();const c=db.collection('data/users/'+id);
+c.onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;const n={};s.docs.forEach(x=>n[x.id]={...x.data()});for(const k in pend)pend[k]?n[k]=pend[k]:delete n[k];const ch=JSON.stringify(n)!==JSON.stringify(D);D=n;ls('hw-data',D);if(ch)draw();if(!col){col=c;flush()}stat()},()=>{col=null;stat()})}catch(e){stat()}}
+addEventListener('online',flush);
+
+/* 時刻 */
+const at=(day,z,t)=>{const [h,m]=t.split(':').map(Number);return Date.UTC(2027,0,DAYS[day].d,h-(z==='J'?9:-10),m)};
+const zone=(ms,z)=>new Date(ms+(z==='J'?9:-10)*36e5),hm=d=>String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0');
+const today=n=>{if(n>=Date.UTC(2027,0,7,22,30))return 5;for(let i=4;i>0;i--)if(n>=at(i,'H','00:00'))return i;return 0};
+const list=k=>Object.entries(D).filter(([,v])=>v&&v.kind===k).map(([id,v])=>({...v,id})).sort((a,b)=>(a.at||0)-(b.at||0));
+const evs=()=>[...FIX.map(f=>{const o=D['fix-'+f.id];return{...f,...exOf(f.id),fix:1,t:o?.t??f.t,end:o?.end||'',memo:o?.memo||'',org:f.t}}),...list('plan').map(p=>({...p,k:'pin',q:p.place?p.place+' ハワイ':''}))];
+
+function hero(){const n=Date.now();$('big').classList.remove('e');$('ch').textContent=hm(zone(n,'H'));$('cj').textContent=hm(zone(n,'J'));
+const j=zone(n,'J'),left=Math.round((Date.UTC(2027,0,3)-Date.UTC(j.getUTCFullYear(),j.getUTCMonth(),j.getUTCDate()))/864e5);
+const x=evs().filter(e=>e.t).map(e=>({...e,ms:at(e.day,e.tz,e.t)})).filter(e=>e.ms>n).sort((a,b)=>a.ms-b.ms)[0];
+if(!x){$('big').textContent='おかえりなさい';$('nx').textContent='お疲れ様でした。';return}
+const w=`1/${DAYS[x.day].d} ${x.t}（${x.tz==='J'?'日本':'ハワイ'}時間）`;
+if(left>0){$('big').textContent=`出発まであと${left}日`;$('nx').textContent=`最初の予定　${x.title}\n${w}`}
+else{const m=Math.round((x.ms-n)/6e4);$('big').textContent=x.title;$('big').classList.add('e');$('nx').textContent=`次の予定　${w}\nあと${m>=60?Math.floor(m/60)+'時間':''}${m%60}分`}}
+
+/* 予定の長さ：1時間を超えた分だけカードを伸ばす */
+const HH=53,mi=t=>+t.slice(0,2)*60+ +t.slice(3),tm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const nextOf=e=>Math.min(1425,...evs().filter(x=>x.day===e.day&&x.tz===e.tz&&x.t>e.t).map(x=>mi(x.t)));
+const pad=(e,end)=>Math.max(0,Math.min(end,nextOf(e))-mi(e.t)-60)*HH/60;
+const canPull=e=>e.t&&e.k!=='plane'&&nextOf(e)-mi(e.t)>=15;
+const card=e=>`<div class="ev ${e.fix?'f':''} ${canPull(e)?'r':''}"><div class="h">${ic(e.k)}<div class="t"><time>${e.t?esc(e.t)+(e.end?'〜'+esc(e.end):''):LB[e.id]||'時刻未定'}</time><b>${esc(e.title)}</b></div><div class="b"><button id="e-${esc(e.id)}" data-a="${e.fix?'editfix':'editplan'}" data-i="${esc(e.id)}" aria-label="${e.fix?'時刻・メモを編集':'編集'}" title="編集">✏️</button>${e.q?`<a target="_blank" rel="noopener" aria-label="地図で検索" title="地図で検索" href="${e.u||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(e.q)}">🗺️</a>`:''}</div></div>${e.place?`<p>${esc(e.place)}</p>`:''}${e.note?`<p>${esc(e.note)}</p>`:''}${e.fix&&e.t!==e.org?`<p>自分で時刻を変更（${e.org?'日程表では '+e.org:'日程表では未定'}）</p>`:''}${e.memo?`<p class="my">${esc(e.memo)}</p>`:''}<div class="sp" style="height:${e.t&&e.end?pad(e,mi(e.end)):0}px"></div>${canPull(e)?`<button class="grip" id="g-${esc(e.id)}" data-g="${esc(e.id)}" role="slider" aria-label="${esc(e.title)}の終了時刻" aria-valuemin="${mi(e.t)+15}" aria-valuemax="${nextOf(e)}" aria-valuenow="${mi(e.end||e.t)}" aria-valuetext="${esc(e.end||'終了未定')}" title="下に引っ張って時間を延ばす"></button>`:''}</div>`;
+function plan(){if(drag)return;const d=DAYS[ui.day],n=Date.now(),E=evs().filter(e=>e.day===ui.day);
+$('days').innerHTML=DAYS.map((x,i)=>`<button id="d-${i}" data-a="day" data-i="${i}" aria-pressed="${i===ui.day}">1/${x.d}<small>${x.w}</small></button>`).join('');
+$('dt').textContent=`${ui.day+1}日目　${d.n}`;
+$('meals').innerHTML=(d.m?Object.entries(d.m).map(([k,v])=>`<span>${k.replace('2','')} <b>${v}</b></span>`).join(''):'')+(d.stay?`<span>${d.stay}</span>`:'');
+$('tl').innerHTML=d.s.map(s=>{const L=E.filter(e=>e.tz===s.z||d.s.length===1),T=L.filter(e=>e.t).sort((a,b)=>a.t<b.t?-1:1),H=T.map(e=>+e.t.slice(0,2));
+let o=`<div class="seg">${s.l||(s.z==='J'?'日本時間':'ハワイ時間')}</div>`+L.filter(e=>!e.t).map(card).join('');
+for(let h=Math.min(s.a,...H);h<=Math.max(s.b,...H);h++){const hh=String(h).padStart(2,'0'),A=T.filter(e=>+e.t.slice(0,2)===h);
+const cov=!A.length&&T.some(e=>e.end&&e.t<hh+':00'&&e.end>=hh+':59'),ms=at(ui.day,s.z,hh+':00'),now=(n>=ms&&n<ms+36e5)||A.some(e=>e.end&&n>=at(ui.day,s.z,e.t)&&n<at(ui.day,s.z,e.end));o+=`<div class="row ${now?'now':''}" ${cov?'hidden':''} ${A.length?'':`data-h="${h}" data-z="${s.z}"`}><span>${now?'いま':h+':00'}</span><div>${A.length?A.map(card).join(''):`<button class="add" id="h-${s.z}${h}" data-a="addplan" data-t="${hh}:00" data-z="${s.z}" aria-label="${h}時に予定を入れる">${ic('plus')}予定を入れる</button>`}</div></div>`}return o}).join('')}
+
+const li=(x,sub,a)=>`<div class="li ${x.done?'done':''}"><button class="ck" id="c-${esc(x.id)}" data-a="tog" data-i="${esc(x.id)}" role="checkbox" aria-checked="${!!x.done}" aria-label="${esc(x.name)}"><i>${ic('ok')}</i></button><button class="nm" data-a="${a}" data-i="${esc(x.id)}">${esc(x.name)}${sub||''}</button></div>`;
+const md=s=>s?s.slice(5).replace('-','/').replace(/^0/,'').replace('/0','/'):'';
+const num=s=>{const n=parseFloat(String(s??'').normalize('NFKC').replace(/[,，$¥円]/g,''));return isFinite(n)?n:0},yen=n=>'¥'+Math.round(n).toLocaleString('ja-JP'),usd=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function sug(el,title,L,a){$(el).hidden=!L.length;$(el).innerHTML=`<h3>${title}</h3><p class="sub">タップで追加できます。</p><div>${L.map((x,i)=>`<button data-a="${a}" data-n="${esc(x[0])}" data-x="${esc(x[1])}">＋ ${esc(x[0])}</button>`).join('')}${L.length>1?`<button data-a="${a}all">すべて追加</button>`:''}</div>`}
+let packS=[],todoS=[];
+function conv(){const r=num($('rate').value),u=num($('usd').value);$('cv').innerHTML=u?`${r?`<b>${yen(u*r)}</b>`:'レートを入れると円がわかります。'}<table>${[15,18,20].map(p=>`<tr><td>チップ${p}%込み</td><td>${usd(u*(1+p/100))}${r?'　'+yen(u*(1+p/100)*r):''}</td></tr>`).join('')}</table>`:'金額を入れると、円とチップ込みの金額が出ます。'}
+function draw(){const f=document.activeElement?.id;hero();plan();hotels();
+const pk=list('pack'),pd=pk.filter(x=>x.done).length;$('pbar').style.width=(pk.length?pd/pk.length*100:0)+'%';$('pct').textContent=pk.length?`${pk.length}個のうち${pd}個 準備できました`:'まだ荷物がありません。';
+$('bagpick').innerHTML=BAG.map((b,i)=>`<button type="button" id="b-${i}" data-a="bag" data-i="${b}" aria-pressed="${b===ui.bag}">${b}に入れる</button>`).join('');
+$('packl').innerHTML=BAG.map(b=>{const L=pk.filter(x=>x.bag===b);return L.length?`<h3>${b}</h3>`+L.map(x=>li(x,x.note?`<small>${esc(x.note)}</small>`:'','editpack')).join(''):''}).join('');
+packS=BAG.flatMap(b=>PACK[b].map(n=>[n,b])).filter(([n])=>!pk.some(x=>x.name===n));sug('packs','ハワイの定番',packS,'spack');
+const td=list('todo'),j=zone(Date.now(),'J').toISOString().slice(0,10);$('tct').textContent=td.length?`残り${td.filter(x=>!x.done).length}件`:'まだありません。下の候補からも選べます。';
+$('todol').innerHTML=td.sort((a,b)=>(!!a.done-!!b.done)||((a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:0)).map(x=>li(x,(x.due?`<small class="${!x.done&&x.due<j?'late':''}">${md(x.due)}まで</small>`:'')+(x.note?`<small>${esc(x.note)}</small>`:''),'edittodo')).join('');
+todoS=TODO.filter(([n])=>!td.some(x=>x.name===n));sug('todos','やっておくと安心',todoS,'stodo');
+const r=D['set-rate']?.v||'';if(f!=='rate')$('rate').value=r;conv();
+const co=list('cost').reverse(),U=co.filter(x=>x.cur!=='円').reduce((s,x)=>s+num(x.amt),0),Y=co.filter(x=>x.cur==='円').reduce((s,x)=>s+num(x.amt),0);
+$('sum').innerHTML=co.length?`<div><span class="sub">ドル</span><b>${usd(U)}</b></div><div><span class="sub">円</span><b>${yen(Y)}</b></div>${num(r)&&U?`<div><span class="sub">合計（円換算）</span><b>${yen(Y+U*num(r))}</b></div>`:''}`:'';
+$('costl').innerHTML=co.map(x=>`<div class="li"><button class="nm" data-a="editcost" data-i="${esc(x.id)}">${esc(x.name)}<small>${esc(x.day||'')}　${esc(x.cat||'')}</small></button><span class="amt">${x.cur==='円'?yen(num(x.amt)):usd(num(x.amt))}</span></div>`).join('')||'<p class="empty">旅行中の支払いを記録すると、ここに合計が出ます。</p>';
+INFO.forEach(([k])=>{const e=$('n-'+k);if(f!==e.id)e.value=D['info-'+k]?.v||''});
+$('buyl').innerHTML=list('buy').map(x=>li(x,x.note?`<small>${esc(x.note)}</small>`:'','editbuy')).join('');
+$('memol').innerHTML=list('memo').reverse().map(x=>`<div class="ev"><div class="h"><b class="t">${esc(x.name)}</b><div class="b"><button data-a="editmemo" data-i="${esc(x.id)}" aria-label="メモを編集" title="編集">✏️</button></div></div><p>${esc(x.note)}</p></div>`).join('')||'<p class="empty">行きたいお店、集合場所、思い出などを自由に。</p>';
+if(f&&document.activeElement?.id!==f)$(f)?.focus({preventScroll:true})}
+function tab(t){ui.tab=t;ls('hw-ui',{tab:t,bag:ui.bag});TABS.forEach(([k])=>$('s-'+k).hidden=k!==t);$('hero').classList.toggle('s',t!=='plan');$('nav').innerHTML=TABS.map(([k,n,i])=>`<button id="t-${k}" data-a="tab" data-i="${k}" ${k===t?'aria-current="page"':''}>${ic(i)}${n}</button>`).join('')}
+
+/* 入力シート */
+let F=null;
+const fld=([k,l,t,o],v)=>`<label>${l}${t==='area'?`<textarea id="f-${k}">${esc(v)}</textarea>`:t==='sel'?`<select id="f-${k}">${o.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select>`:`<input id="f-${k}" type="${t||'text'}" ${o||''} value="${esc(v)}">`}</label>`;
+const Z={J:'日本時間',H:'ハワイ時間'};
+const FORMS={
+plan:a=>({h:a.id?'予定を編集':`1/${DAYS[a.day].d} の予定を追加`,f:[['title','予定','text','required placeholder="例：カイルアビーチ"'],['t','開始','time'],['end','終了（なくてもOK）','time'],['place','場所','text','placeholder="地図の検索に使います"'],['note','メモ','area'],...(DAYS[a.day].s.length>1?[['tz','どちらの時間？','sel',['日本時間','ハワイ時間']]]:[])]}),
+fix:a=>({h:FIX.find(f=>f.id===a.id).title,f:[['t','開始','time'],['end','終了（なくてもOK）','time'],['memo','自分用メモ','area']],del:D['fix-'+a.id]?'日程表の内容に戻す':0}),
+pack:()=>({h:'荷物を編集',f:[['name','荷物','text','required'],['bag','入れる場所','sel',BAG],['note','メモ・個数','area']]}),
+todo:()=>({h:'やることを編集',f:[['name','やること','text','required'],['due','いつまでに','date'],['note','メモ','area']]}),
+buy:()=>({h:'買うものを編集',f:[['name','買うもの','text','required'],['note','メモ（誰に・お店など）','area']]}),
+memo:a=>({h:a.id?'メモを編集':'メモを書く',f:[['name','タイトル','text','required'],['note','内容','area']]}),
+cost:a=>({h:a.id?'支出を編集':'支出を追加',f:[['name','内容','text','required placeholder="例：ランチ"'],['amt','金額','text','required inputmode="decimal"'],['cur','通貨','sel',['ドル','円']],['cat','種類','sel',CAT],['day','日付','sel',['出発前',...DAYS.map(d=>'1/'+d.d)]]]})};
+function open_(n,a,v){F={n,a};const s=FORMS[n](a);v=v||(n==='fix'?{t:D['fix-'+a.id]?.t??FIX.find(f=>f.id===a.id).t,end:D['fix-'+a.id]?.end,memo:D['fix-'+a.id]?.memo}:a.id?{...D[a.id]}:{...a.v});if(v.tz&&Z[v.tz])v.tz=Z[v.tz];
+const L=s.f.map(x=>fld(x,v[x[0]]??'')),i=s.f.findIndex(x=>x[0]==='t'),c=n==='cost'?1:i;if(n==='plan'||n==='cost'||n==='fix')L.splice(c,2,`<div class="two">${L[c]}${L[c+1]}</div>`);
+const del=s.del||(n!=='fix'&&a.id?'削除':0);
+$('fm').innerHTML=`<h2 id="dh">${esc(s.h)}</h2>${L.join('')}<p class="del" id="err" role="alert" hidden></p><div class="act"><button type="button" class="ghost" data-a="close">やめる</button><button class="main">保存</button></div>${del?`<button type="button" class="del" data-a="del">${del}</button>`:''}`;if(!$('dlg').open)$('dlg').showModal()}
+const vals=()=>Object.fromEntries(FORMS[F.n](F.a).f.map(([k])=>[k,$('f-'+k).value.trim()]));
+const bad=m=>{$('err').hidden=false;$('err').textContent=m};
+$('fm').onsubmit=e=>{e.preventDefault();const {n,a}=F,v=vals();
+if('end' in v&&v.end&&(!v.t||v.end<=v.t))return bad('終了は開始より後の時刻にしてください。');
+if(n==='fix'){const g=FIX.find(f=>f.id===a.id);put('fix-'+a.id,v.t===g.t&&!v.memo&&!v.end?null:{kind:'fix',...v});return $('dlg').close()}
+if(('title' in v&&!v.title)||('name' in v&&!v.name))return bad('名前を入れてください。');
+if(n==='cost'&&!num(v.amt))return bad('金額を数字で入れてください。');
+if(n==='plan'){v.day=a.day;v.tz=v.tz?(v.tz==='日本時間'?'J':'H'):DAYS[a.day].s[0].z}
+const old=a.id?D[a.id]:null;put(a.id||uid(),{at:Date.now(),...old,kind:n,...v});$('dlg').close()};
+$('dlg').onclose=()=>{F=null};
+function toast(m,u){undo=u;const t=$('toast');t.firstChild.textContent=m;t.lastChild.hidden=!u;t.hidden=false;clearTimeout(tid);tid=setTimeout(()=>t.hidden=true,6000)}
+const add=(kind,name,x)=>put(uid(),{kind,name,at:Date.now()+(seq+=.001),...x},true);
+function text(){return DAYS.map((d,i)=>`【${i+1}日目 1/${d.d}（${d.w}）】${d.n}\n`+evs().filter(e=>e.day===i).sort((a,b)=>(a.t?at(i,a.tz,a.t):0)-(b.t?at(i,b.tz,b.t):0)).map(e=>`${e.t||LB[e.id]||'時刻未定'}${e.end?'〜'+e.end:''}${i===0?(e.tz==='J'?'（日本）':'（ハワイ）'):''} ${e.title}${e.place?' / '+e.place:''}${e.memo||(!e.fix&&e.note)?'\n　'+(e.memo||e.note):''}`).join('\n')).join('\n\n')+'\n\n【連絡先】\n添乗員 '+(D['info-staff']?.v||'（メモ欄に未入力）')+'\n旅行綜研 成田（出発当日） 0476-32-8960\nHISホノルル支店 +1-808-923-3412（緊急 +1-808-922-6136）\n警察・救急・消防 911\n総領事館 +1-808-543-3111'}
+/* しおり */
+let gc='すべて';const GC=['すべて','連絡先','空港','荷物','現地','ホテル','帰国'];
+function guide(){const q=$('gq').value.normalize('NFKC').trim().toLowerCase();$('gpick').innerHTML=GC.map((c,i)=>`<button id="gc-${i}" data-a="gcat" data-i="${c}" aria-pressed="${c===gc}">${c}</button>`).join('');let k=0;const on={};
+document.querySelectorAll('#gl details').forEach(d=>{const ok=(gc==='すべて'||d.dataset.c===gc)&&(!q||d.textContent.normalize('NFKC').toLowerCase().includes(q));d.hidden=!ok;if(ok){k++;on[d.dataset.c]=1}});document.querySelectorAll('#gl h3').forEach(h=>h.hidden=!on[h.dataset.c]);$('gno').hidden=k>0}
+function hotels(){const m=myH();$('hotels').innerHTML=HOTELS.map(h=>`<div class="ho ${m===h?'on':''}"><b>${h[1]}</b><p>チェックイン ${h[4]}／チェックアウト ${h[5]}</p><p>${h[2]}, Honolulu　<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h[1]+' '+h[2]+' Honolulu')}">地図</a></p><p><a href="tel:${h[3].replace(/-/g,'')}">${h[3]}</a></p><p>${h[6]}</p><button class="${m===h?'main':'ghost'}" id="ho-${h[0]}" data-a="hotel" data-i="${h[0]}" aria-pressed="${m===h}">${m===h?'ここに泊まります':'このホテルを選ぶ'}</button></div>`).join('')}
+$('gq').oninput=guide;
+const MODE=[['auto','自動'],['light','ライト'],['dark','ダーク']];
+let MD='auto';const root=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)');
+function look(){const t=root.dataset.theme,k=MD!=='auto'?MD:t==='dark'||t==='light'?t:mq.matches?'dark':'light';if(root.dataset.look!==k)root.dataset.look=k;for(const e of [root,document.body])e.style.setProperty('color-scheme',k==='dark'?'dark':'only light','important')}
+function mode(m){MD=MODE.some(x=>x[0]===m)?m:'auto';ls('hw-mode',MD);look();$('mode').innerHTML=MODE.map(([k,n])=>`<button id="mo-${k}" data-a="mode" data-i="${k}" aria-pressed="${k===MD}">${n}</button>`).join('')}
+const themeObs=new MutationObserver(look);themeObs.observe(root,{attributes:true,attributeFilter:['data-theme']});mq.addEventListener?.('change',look);
+mode(ls('hw-mode'));
+const A={gcat:d=>{gc=d.i;guide();$('gc-'+GC.indexOf(gc)).focus({preventScroll:true})},hotel:d=>{const was=myH(),off=was?.[0]===d.i,h=HOTELS.find(x=>x[0]===d.i),val=x=>[x[1],x[2]+', Honolulu / '+x[3]];
+['hotel','addr'].forEach((k,i)=>{const c=D['info-'+k]?.v||'';if(!c||(was&&c===val(was)[i]))put('info-'+k,{kind:'info',v:off?'':val(h)[i]},true)});put('set-hotel',off?null:{kind:'set',v:d.i})},mode:d=>{mode(d.i);$('mo-'+d.i).focus({preventScroll:true})},tab:d=>{tab(d.i);scrollTo(0,0)},day:d=>{ui.day=+d.i;draw()},bag:d=>{ui.bag=d.i;ls('hw-ui',{tab:ui.tab,bag:ui.bag});draw()},
+addplan:d=>open_('plan',{day:ui.day,v:{t:d.t||'',tz:d.z||'H'}}),editplan:d=>open_('plan',{day:D[d.i].day,id:d.i}),editfix:d=>open_('fix',{id:d.i}),
+editpack:d=>open_('pack',{id:d.i}),edittodo:d=>open_('todo',{id:d.i}),editbuy:d=>open_('buy',{id:d.i}),editmemo:d=>open_('memo',{id:d.i}),editcost:d=>open_('cost',{id:d.i}),addmemo:()=>open_('memo',{}),
+addcost:()=>{const n=Date.now();open_('cost',{v:{cur:'ドル',day:n<at(0,'J','00:00')?'出発前':'1/'+DAYS[today(n)].d}})},
+tog:d=>put(d.i,{...D[d.i],done:!D[d.i].done}),close:()=>$('dlg').close(),
+del:()=>{const id=F.n==='fix'?'fix-'+F.a.id:F.a.id,o=D[id];$('dlg').close();put(id,null);toast(o?'削除しました':'',()=>put(id,o))},
+undo:()=>{undo?.();$('toast').hidden=true},
+spack:d=>{add('pack',d.n,{bag:d.x});draw()},stodo:d=>{add('todo',d.n,{due:d.x});draw()},
+spackall:()=>{packS.forEach(([n,b])=>add('pack',n,{bag:b}));draw()},stodoall:()=>{todoS.forEach(([n,x])=>add('todo',n,{due:x}));draw()},
+copy:async()=>{const t=text();try{await navigator.clipboard.writeText(t);toast('コピーしました。スマホのメモに貼ると圏外でも見られます')}catch(e){$('fm').innerHTML=`<h2 id="dh">全日程</h2><p class="sub">長押しで全部選んでコピーしてください。</p><textarea readonly style="height:50vh">${esc(t)}</textarea><button type="button" class="main" data-a="close">閉じる</button>`;$('dlg').showModal()}}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset);else if(e.target===$('dlg')&&!F)$('dlg').close()});
+/* 引っ張って長さを変える */
+function setEnd(e,end){const id=e.fix?'fix-'+e.id:e.id,old=D[id]?{...D[id]}:null;put(id,e.fix?{t:e.t,memo:e.memo,...old,kind:'fix',end}:{...old,end});toast(`${e.t}〜${end} にしました`,()=>put(id,old))}
+function pull(){const g=drag,y=g.y+scrollY,max=nextOf(g.e),end=Math.max(mi(g.e.t)+15,Math.min(max,Math.round((g.base+(y-g.y0)/HH*60)/15)*15));g.end=end;g.box.querySelector('time').textContent=g.e.t+'〜'+tm(end);g.box.querySelector('.sp').style.height=pad(g.e,end)+'px';
+const s=mi(g.e.t);document.querySelectorAll(`.row[data-z="${g.e.tz}"]`).forEach(x=>{const h=x.dataset.h*60;if(h>s&&h<max)x.hidden=h+60<=end})}
+function edge(){if(!drag)return;const b=innerHeight-120,v=drag.y>b?Math.min(9,(drag.y-b)/6+2):drag.y<60?-6:0;if(v&&drag.moved){scrollBy(0,v);pull()}requestAnimationFrame(edge)}
+const TL=$('tl');
+TL.addEventListener('pointerdown',ev=>{const b=ev.target.closest('[data-g]');if(!b||ev.button||drag)return;const e=evs().find(x=>x.id===b.dataset.g);ev.preventDefault();b.setPointerCapture(ev.pointerId);drag={e,p:ev.pointerId,box:b.closest('.ev'),y:ev.clientY,y0:ev.clientY+scrollY,base:Math.min(nextOf(e),e.end?mi(e.end):mi(e.t)+60),end:null};drag.box.classList.add('drag');requestAnimationFrame(edge)});
+TL.addEventListener('pointermove',ev=>{if(!drag||ev.pointerId!==drag.p)return;drag.y=ev.clientY;if(drag.moved||Math.abs(ev.clientY+scrollY-drag.y0)>4){drag.moved=1;pull()}});
+const drop=ok=>ev=>{if(!drag||ev.pointerId!==drag.p)return;const g=drag;drag=null;const end=g.end&&tm(g.end);ok&&end&&end!==g.e.end?setEnd(g.e,end):draw()};
+TL.addEventListener('pointerup',drop(1));TL.addEventListener('pointercancel',drop(0));
+TL.addEventListener('contextmenu',e=>{if(e.target.closest('[data-g]'))e.preventDefault()});
+TL.addEventListener('keydown',ev=>{const b=ev.target.closest('[data-g]'),k={ArrowDown:15,ArrowRight:15,ArrowUp:-15,ArrowLeft:-15}[ev.key];if(!b||!k)return;ev.preventDefault();const e=evs().find(x=>x.id===b.dataset.g),c=e.end?mi(e.end):mi(e.t)+(k>0?0:60);setEnd(e,tm(Math.max(mi(e.t)+15,Math.min(nextOf(e),c+k))))});
+document.querySelectorAll('[data-q]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const k=f.dataset.q,i=$('q-'+k),n=i.value.trim();if(!n)return i.focus();i.value='';add(k,n,k==='pack'?{bag:ui.bag}:{});draw()});
+$('info').innerHTML=INFO.map(([k,l])=>`<label>${l}<input id="n-${k}"></label>`).join('');
+INFO.forEach(([k])=>{let t;$('n-'+k).oninput=e=>{clearTimeout(t);const v=e.target.value;t=setTimeout(()=>put('info-'+k,{kind:'info',v},true),500)}});
+$('usd').oninput=conv;{let t;$('rate').oninput=e=>{conv();clearTimeout(t);const v=e.target.value;t=setTimeout(()=>{put('set-rate',{kind:'set',v},true);draw()},500)}}
+
+const hot=window.claude?.hot,Q=['q-pack','q-todo','q-buy','usd'];
+hot?.snapshot?.(()=>({tab:ui.tab,day:ui.day,q:Q.map(i=>$(i).value),F,v:F&&$('dlg').open?vals():null}));
+function start(s){s=s||{};ui.day=s.day??today(Date.now());tab(TABS.some(t=>t[0]===(s.tab||ui.tab))?s.tab||ui.tab:'plan');s.q?.forEach((v,i)=>$(Q[i]).value=v);draw();guide();if(s.F&&s.v&&(!s.F.a.id||s.F.n==='fix'||D[s.F.a.id]))open_(s.F.n,s.F.a,s.v);stat();if(window.claude?.use)connect();setInterval(hero,20000)}
+hot?.ready?hot.ready(start):start(hot?.data);
+navigator.storage?.persist?.();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>
