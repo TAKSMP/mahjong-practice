@@ -1,5 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
+<script>(()=>{const N='https://taksmp.github.io/hawaii-trip/';let left=false;try{left=Object.keys(JSON.parse(localStorage.getItem('hw-pend'))||{}).length>0}catch(e){}
+const app=navigator.standalone||matchMedia('(display-mode:standalone)').matches;if(navigator.onLine&&!(app&&left))location.replace(N+location.hash)})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ハワイ旅アプリ</title>
 <meta name="robots" content="noindex,nofollow">
@@ -63,6 +65,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 </header>
 
 <main class="wrap">
+<div class="tip" style="margin:0 0 18px"><b>アプリの場所が変わりました。</b><br>この端末には、まだ共有していない入力があります。下のボタンからログインすると、新しいアプリに引き継げます。<div class="top" style="margin-top:10px;justify-content:flex-start"><button class="main" data-a="login">ログインして共有</button><a href="https://taksmp.github.io/hawaii-trip/">新しいアプリを開く</a></div></div>
 <style>
 .days{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:18px}
 .days button{border-radius:14px;padding:7px 0;line-height:1.25;font-weight:700;font-size:16px;border:1.5px solid var(--line)}
