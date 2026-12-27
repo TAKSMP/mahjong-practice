@@ -87,7 +87,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .ev .b{display:flex;flex:none;margin:-10px -8px -10px -4px}.ev .b>*{width:40px;height:44px;display:grid;place-items:center;font-size:19px;text-decoration:none;border-radius:10px}.ev .b>:hover{background:var(--card)}
 </style>
 <section id="s-plan"><div class="days" id="days"></div><div class="top"><h2 id="dt"></h2><button class="main" data-a="addplan" aria-label="予定を追加">追加</button></div><div class="meals" id="meals"></div><div id="tl"></div>
-<div class="top" style="margin-top:22px"><button class="ghost" data-a="copy">全日程を文字でコピー</button></div></section>
+<div class="top" style="margin-top:22px"><button class="ghost" data-a="copy">全日程を文字でコピー</button><button class="ghost" id="sharebtn" data-a="login">ほかの端末と共有</button></div></section>
 
 <style>
 #s-guide h3{margin-top:22px}details{border-top:1px solid var(--line)}summary{min-height:52px;padding:13px 32px 13px 2px;font-weight:700;cursor:pointer;list-style:none;position:relative}summary::-webkit-details-marker{display:none}summary::after{content:"";position:absolute;right:8px;top:20px;width:9px;height:9px;border:solid var(--sea);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}[open]>summary::after{transform:rotate(225deg);top:25px}
@@ -131,7 +131,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 
 <style>.f{display:grid;gap:12px}.sos{background:var(--hib);color:var(--on);border-radius:18px;padding:14px 16px;margin-top:26px}.sos a{color:inherit;font-size:20px;font-weight:900}.sos h3{margin:0 0 6px}.sos p{font-size:14px;margin-bottom:6px}</style>
 <section id="s-memo" hidden><h2>大事な情報</h2><p class="sub" style="margin:4px 0 12px">入力すると自動で保存されます。パスポート番号やカード番号は書かないでください。</p><div class="f" id="info"></div>
-<h3>お土産・買うもの</h3><form class="qa" data-q="buy"><input id="q-buy" placeholder="例：コーヒー（会社用）" aria-label="買うもの" enterkeyhint="done"><button class="main">追加</button></form><div id="buyl"></div>
+<h3>ほかの端末と共有</h3><div class="tip" id="share" style="display:grid;gap:8px;margin-top:0"></div><h3>お土産・買うもの</h3><form class="qa" data-q="buy"><input id="q-buy" placeholder="例：コーヒー（会社用）" aria-label="買うもの" enterkeyhint="done"><button class="main">追加</button></form><div id="buyl"></div>
 <div class="top" style="margin-top:28px"><h2>メモ</h2><button class="main" data-a="addmemo">メモを書く</button></div><div id="memol" style="margin-top:10px"></div>
 <div class="sos"><h3>困ったとき</h3><p>H.I.S.ホノルル支店 緊急連絡先<br><a href="tel:+18089226136">+1-808-922-6136</a></p><p>警察・救急・消防（ハワイ）<br><a href="tel:911">911</a></p><p>在ホノルル日本国総領事館<br><a href="tel:+18085433111">+1-808-543-3111</a><br>1742 Nuuanu Avenue, Honolulu</p></div></section>
 <p class="sub" id="st" role="status" style="margin-top:28px"></p>
@@ -150,6 +150,7 @@ dialog form{padding:20px 16px 24px;display:grid;gap:14px}.two{display:grid;grid-
 </style>
 <nav aria-label="メニュー"><div id="nav"></div></nav>
 <dialog id="dlg" aria-labelledby="dh"><form id="fm" class="f"></form></dialog>
+<dialog id="sd" aria-labelledby="sh"><form id="sf"><h2 id="sh">ログインして共有</h2><p class="sub">ちょうむしポイントと同じ、家族のメールアドレスとパスワードを使います。共有したい端末すべてで、同じアカウントを入れてください。</p><div class="f"><label>メールアドレス<input id="smail" type="email" autocomplete="username" required></label><label>パスワード<input id="spass" type="password" autocomplete="current-password" required></label></div><p class="del" id="serr" role="alert" hidden></p><div class="act"><button type="button" class="ghost" data-a="sclose">やめる</button><button class="main" id="sgo">ログイン</button></div></form></dialog>
 <div id="toast" role="status" hidden><span></span><button data-a="undo">元に戻す</button></div>
 
 <script>{
@@ -203,10 +204,10 @@ const TABS=[['plan','日程','cal'],['guide','しおり','book'],['pack','荷物
 
 /* 保存：端末に即保存し、つながったらアカウントにも保存 */
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
-let D=ls('hw-data')||{},pend=ls('hw-pend')||{},col=null,busy=false,undo=null,tid,seq=0,drag=null;
+let D=ls('hw-data')||{},pend=ls('hw-pend')||{},col=null,busy=false,undo=null,tid,seq=0,drag=null,off=false;
 let ui=Object.assign({tab:'plan',day:null,bag:'手荷物'},ls('hw-ui')||{});ui.day=null;
 const uid=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const stat=()=>{const n=window.claude?.use?Object.keys(pend).length:0;$('st').textContent=!col&&n?'未同期の入力があります（この端末には保存済み）':''};
+const stat=()=>{const n=Object.keys(pend).length;$('st').textContent=off&&n?'未同期の入力があります（この端末には保存済み）':''};
 function put(id,v,quiet){if(v)D[id]=v;else delete D[id];pend[id]=v||null;ls('hw-data',D);ls('hw-pend',pend);stat();flush();if(!quiet)draw()}
 async function flush(){if(!col||busy)return;busy=true;try{let k;while((k=Object.keys(pend)[0])){const v=pend[k],r=col.doc(k);v?await r.set(v):await r.delete();if(pend[k]===v){delete pend[k];ls('hw-pend',pend)}}}catch(e){setTimeout(flush,8000)}busy=false;stat()}
 async function connect(){try{const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=await user?.id();if(!db||!id)return stat();const c=db.collection('data/users/'+id);
@@ -337,9 +338,36 @@ $('info').innerHTML=INFO.map(([k,l])=>`<label>${l}<input id="n-${k}"></label>`).
 INFO.forEach(([k])=>{let t;$('n-'+k).oninput=e=>{clearTimeout(t);const v=e.target.value;t=setTimeout(()=>put('info-'+k,{kind:'info',v},true),500)}});
 $('usd').oninput=conv;{let t;$('rate').oninput=e=>{conv();clearTimeout(t);const v=e.target.value;t=setTimeout(()=>{put('set-rate',{kind:'set',v},true);draw()},500)}}
 
+/* ほかの端末と共有（Supabase。ちょうむしポイントと同じ家族アカウント） */
+const SB='https://qadzmphiaxbbajbzzxmq.supabase.co',SK='sb_publishable_0EX2F0ae35C7DV1jtjJ7KQ_H6pbvYgx',TRIP='hawaii-2027-01';
+let au=ls('hw-auth'),fam=null,epoch=0,pulling=false,timer=0,refreshing=null;
+const jf=async(path,o={},tok)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);try{const r=await fetch(SB+path,{...o,signal:c.signal,cache:'no-store',headers:{apikey:SK,'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{}),...o.headers}});const x=await r.text(),b=x?JSON.parse(x):null;if(!r.ok)throw Object.assign(new Error(b?.msg||b?.message||b?.error_description||'error'),{status:r.status});return b}finally{clearTimeout(t)}};
+const keep=b=>{au={a:b.access_token,r:b.refresh_token,x:Date.now()+b.expires_in*1000,e:b.user?.email||au?.e||''};ls('hw-auth',au)};
+function renew(){return refreshing||=(async()=>{const s=ls('hw-auth');if(s&&au&&s.r!==au.r&&s.x>Date.now()+60000){au=s;return}try{keep(await jf('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:au.r})}))}catch(e){if([400,401,403].includes(e.status)){leave();toast('もう一度ログインしてください')}throw e}})().finally(()=>refreshing=null)}
+async function api(path,o){if(!au)throw new Error('signed out');if(au.x<Date.now()+60000)await renew();try{return await jf(path,o,au.a)}catch(e){if(e.status!==401||!au)throw e;await renew();return jf(path,o,au.a)}}
+const T='/rest/v1/trip_items',key=k=>`?family_id=eq.${fam}&trip=eq.${TRIP}&id=eq.${encodeURIComponent(k)}`;
+const cloud={doc:k=>({set:async v=>{await api(T+'?on_conflict=family_id,trip,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({family_id:fam,trip:TRIP,id:k,data:v})});epoch++},delete:async()=>{await api(T+key(k),{method:'DELETE',headers:{Prefer:'return=minimal'}});epoch++}})};
+/* はじめて共有するとき：同じ荷物の重複を省き、食い違う内容はメモに残す */
+function join(n){if(ls('hw-joined')===fam)return;for(const k of Object.keys(pend)){const v=pend[k];if(!v){delete pend[k];continue}
+if(n[k]&&['fix','info','set'].includes(v.kind)){const a=v.kind==='fix'?[v.t,v.end,v.memo].filter(Boolean).join(' '):v.v,b=n[k].kind==='fix'?[n[k].t,n[k].end,n[k].memo].filter(Boolean).join(' '):n[k].v;delete pend[k];
+if(a&&a!==b&&v.kind!=='set'){const nm=v.kind==='fix'?FIX.find(f=>'fix-'+f.id===k)?.title:INFO.find(i=>'info-'+i[0]===k)?.[1];pend[uid()]={kind:'memo',name:'共有前の内容：'+(nm||''),note:a,at:Date.now()}}}
+else if(['pack','todo','buy'].includes(v.kind)&&Object.values(n).some(x=>x.kind===v.kind&&x.name===v.name&&x.bag===v.bag))delete pend[k]}
+ls('hw-pend',pend);ls('hw-joined',fam)}
+async function syncPull(){if(!au||pulling||document.hidden)return;pulling=true;try{if(!fam)fam=await api('/rest/v1/rpc/ensure_family',{method:'POST',body:'{}'});
+let rows,e;do{e=epoch;rows=await api(`${T}?select=id,data&family_id=eq.${fam}&trip=eq.${TRIP}&order=id`)}while(e!==epoch);
+if(!au)return;const n={};rows.forEach(r=>n[r.id]=r.data);join(n);for(const k in pend)pend[k]?n[k]=pend[k]:delete n[k];
+const o=x=>JSON.stringify(Object.keys(x).sort().map(k=>[k,Object.entries(x[k]).sort((a,b)=>a[0]<b[0]?-1:1)]));if(o(n)!==o(D)){D=n;ls('hw-data',D);draw()}
+col=cloud;off=false;flush()}catch(x){off=true}finally{pulling=false;stat();share()}}
+function startSync(){share();clearInterval(timer);if(!au)return;syncPull();timer=setInterval(syncPull,8000)}
+function leave(){au=null;fam=null;col=null;off=false;ls('hw-auth',null);clearInterval(timer);share();stat()}
+function share(){$('sharebtn').hidden=!!au;const k=au?.e+'|'+off;if($('share').dataset.k===k)return;$('share').dataset.k=k;$('share').innerHTML=au?`<p><b>共有中</b>　${esc(au.e)}</p><p class="sub">${off?'いまはつながっていません。つながると自動で共有します。':'同じアカウントの端末に、数秒で反映されます。'}</p><button class="ghost" data-a="logout">この端末の共有をやめる</button>`:`<p class="sub">ログインすると、同じアカウントの端末どうしで予定や荷物が共有されます。</p><button class="main" data-a="login">ログインして共有</button>`}
+A.login=()=>{$('serr').hidden=true;$('sd').showModal()};A.logout=()=>{if(Object.keys(pend).length&&au&&!off){flush()}leave();toast('この端末の共有をやめました。内容は残っています')};A.sclose=()=>$('sd').close();
+$('sf').onsubmit=async e=>{e.preventDefault();const b=$('sgo');b.disabled=true;b.textContent='ログイン中…';$('serr').hidden=true;try{keep(await jf('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:$('smail').value.trim(),password:$('spass').value})}));$('spass').value='';fam=null;$('sd').close();startSync()}catch(x){$('serr').hidden=false;$('serr').textContent=x.status===400?'メールアドレスかパスワードが違います。':x.status===429?'しばらく待ってから、もう一度お試しください。':'つながりませんでした。電波を確認してください。'}b.disabled=false;b.textContent='ログイン'};
+document.addEventListener('visibilitychange',()=>document.hidden||syncPull());addEventListener("online",syncPull);
+
 const hot=window.claude?.hot,Q=['q-pack','q-todo','q-buy','usd'];
 hot?.snapshot?.(()=>({tab:ui.tab,day:ui.day,q:Q.map(i=>$(i).value),F,v:F&&$('dlg').open?vals():null}));
-function start(s){s=s||{};ui.day=s.day??today(Date.now());tab(TABS.some(t=>t[0]===(s.tab||ui.tab))?s.tab||ui.tab:'plan');s.q?.forEach((v,i)=>$(Q[i]).value=v);draw();guide();if(s.F&&s.v&&(!s.F.a.id||s.F.n==='fix'||D[s.F.a.id]))open_(s.F.n,s.F.a,s.v);stat();if(window.claude?.use)connect();setInterval(hero,20000)}
+function start(s){s=s||{};ui.day=s.day??today(Date.now());tab(TABS.some(t=>t[0]===(s.tab||ui.tab))?s.tab||ui.tab:'plan');s.q?.forEach((v,i)=>$(Q[i]).value=v);draw();guide();if(s.F&&s.v&&(!s.F.a.id||s.F.n==='fix'||D[s.F.a.id]))open_(s.F.n,s.F.a,s.v);stat();startSync();setInterval(hero,20000)}
 hot?.ready?hot.ready(start):start(hot?.data);
 navigator.storage?.persist?.();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }</script></body></html>
