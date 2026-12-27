@@ -69,9 +69,10 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .days small{display:block;font-size:13px;font-weight:500}
 .days [aria-pressed=true]{background:var(--sea);color:var(--on);border-color:var(--sea)}
 .meals{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0 16px;font-size:14px;color:var(--sub)}.meals b{color:var(--ink)}
-.seg{display:flex;align-items:center;gap:10px;margin:18px 0 8px;font-weight:700;font-size:14px;color:var(--sub)}.seg::after{content:"";flex:1;border-top:1.5px dashed var(--line)}
-.row{display:grid;grid-template-columns:50px minmax(0,1fr);gap:8px;border-top:1px solid var(--line);padding:4px 0}
-.row>span{font-size:14px;color:var(--sub);padding-top:11px;font-variant-numeric:tabular-nums}
+.seg{display:flex;align-items:center;gap:10px;margin:18px 0 8px;font-weight:700;font-size:14px;color:var(--sub)}.seg .jt{color:var(--hib);flex:none}.seg::after{content:"";flex:1;border-top:1.5px dashed var(--line)}
+.row{display:grid;grid-template-columns:58px minmax(0,1fr);gap:6px;border-top:1px solid var(--line);padding:4px 0}
+.row>span{font-size:14px;color:var(--sub);padding-top:5px;font-variant-numeric:tabular-nums}
+.row small{display:block;font-size:13px;line-height:1.2;color:var(--hib);font-weight:700;white-space:nowrap;letter-spacing:-.02em}
 .row.now>span{color:var(--hib);font-weight:900}
 .add{width:100%;text-align:left;color:var(--sub);font-size:14px;padding:0 12px;border-radius:12px;display:flex;align-items:center;gap:6px}
 .add:hover{background:var(--sun);color:var(--ink)}.add svg{width:16px;height:16px;color:var(--sea)}
@@ -238,9 +239,9 @@ $('days').innerHTML=DAYS.map((x,i)=>`<button id="d-${i}" data-a="day" data-i="${
 $('dt').textContent=`${ui.day+1}日目　${d.n}`;
 $('meals').innerHTML=(d.m?Object.entries(d.m).map(([k,v])=>`<span>${k.replace('2','')} <b>${v}</b></span>`).join(''):'')+(d.stay?`<span>${d.stay}</span>`:'');
 $('tl').innerHTML=d.s.map(s=>{const L=E.filter(e=>e.tz===s.z||d.s.length===1),T=L.filter(e=>e.t).sort((a,b)=>a.t<b.t?-1:1),H=T.map(e=>+e.t.slice(0,2));
-let o=`<div class="seg">${s.l||(s.z==='J'?'日本時間':'ハワイ時間')}</div>`+L.filter(e=>!e.t).map(card).join('');
+let o=`<div class="seg">${s.l||(s.z==='J'?'日本時間':'ハワイ時間')}${s.z==='H'?'<span class="jt">( )は日本時間</span>':''}</div>`+L.filter(e=>!e.t).map(card).join('');
 for(let h=Math.min(s.a,...H);h<=Math.max(s.b,...H);h++){const hh=String(h).padStart(2,'0'),A=T.filter(e=>+e.t.slice(0,2)===h);
-const cov=!A.length&&T.some(e=>e.end&&e.t<hh+':00'&&e.end>=hh+':59'),ms=at(ui.day,s.z,hh+':00'),now=(n>=ms&&n<ms+36e5)||A.some(e=>e.end&&n>=at(ui.day,s.z,e.t)&&n<at(ui.day,s.z,e.end));o+=`<div class="row ${now?'now':''}" ${cov?'hidden':''} ${A.length?'':`data-h="${h}" data-z="${s.z}"`}><span>${now?'いま':h+':00'}</span><div>${A.length?A.map(card).join(''):`<button class="add" id="h-${s.z}${h}" data-a="addplan" data-t="${hh}:00" data-z="${s.z}" aria-label="${h}時に予定を入れる">${ic('plus')}予定を入れる</button>`}</div></div>`}return o}).join('')}
+const cov=!A.length&&T.some(e=>e.end&&e.t<hh+':00'&&e.end>=hh+':59'),ms=at(ui.day,s.z,hh+':00'),now=(n>=ms&&n<ms+36e5)||A.some(e=>e.end&&n>=at(ui.day,s.z,e.t)&&n<at(ui.day,s.z,e.end));o+=`<div class="row ${now?'now':''}" ${cov?'hidden':''} ${A.length?'':`data-h="${h}" data-z="${s.z}"`}><span>${now?'いま':h+':00'}${s.z==='H'?`<small aria-label="日本時間 ${h<5?'':'翌日 '}${(h+19)%24}時">(${h<5?'':'翌'}${(h+19)%24}:00)</small>`:''}</span><div>${A.length?A.map(card).join(''):`<button class="add" id="h-${s.z}${h}" data-a="addplan" data-t="${hh}:00" data-z="${s.z}" aria-label="${h}時に予定を入れる">${ic('plus')}予定を入れる</button>`}</div></div>`}return o}).join('')}
 
 const li=(x,sub,a)=>`<div class="li ${x.done?'done':''}"><button class="ck" id="c-${esc(x.id)}" data-a="tog" data-i="${esc(x.id)}" role="checkbox" aria-checked="${!!x.done}" aria-label="${esc(x.name)}"><i>${ic('ok')}</i></button><button class="nm" data-a="${a}" data-i="${esc(x.id)}">${esc(x.name)}${sub||''}</button></div>`;
 const md=s=>s?s.slice(5).replace('-','/').replace(/^0/,'').replace('/0','/'):'';
